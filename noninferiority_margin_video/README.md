@@ -23,6 +23,7 @@ Run from `noninferiority_margin_video/`. Use Python 3.11, uv, Cairo, Pango, pkg-
 | Reverify delivery and regenerate checksums | `uv run --locked python scripts/build.py verify --decode` |
 | Check the decoded trial interval, threshold lines, treatment bars and planning distances | `uv run --locked python scripts/check_geometry.py` |
 | Inspect the final sequence and scan each frame | `uv run --locked python scripts/review_frames.py --quality final --scan` |
+| Scan a renamed captioned movie against its clean copy | `uv run --locked python scripts/review_frames.py --scan --video captioned.mp4 --clean-video clean.mp4 --output build/review/renamed` |
 
 The supplied narration uses the local macOS Samantha voice used in the companion films. To build with recorded speech, place one WAV per authored cue at `DIRECTORY/NN/beat-id-NN.wav` with each beat's cue numbering starting at 01. Pass `--recordings DIRECTORY` to `audio`, `render`, or `build`. Use `--jobs 1` if the render host benefits from serial execution. Build assets stay under `build/` unless `NI_BUILD_DIR` points elsewhere. After the prerequisites and voice are installed, all production stages run locally. The optional speech review script needs `pywhispercpp` and existing local Whisper model weights. Neither is a build dependency.
 
@@ -32,6 +33,12 @@ The supplied narration uses the local macOS Samantha voice used in the companion
 - `chapters.json` sets the order. `narration/NN.json` contains the spoken phrases and question holds. The builder measures the spoken sentences and uses the same sample clock for scene cues, chapter start times, captions and the transcript. The chapter IDs in viewing order are 03, 06, 04, 07, 05 and 10. Replacing speech triggers timing and render regeneration. Standalone assembly and verification check that the authored narration still matches its measured timing receipt.
 - `build/preview/` contains the individually narrated 480p chapters. `build/video/final/` contains six 1080p picture tracks. The corresponding WAVs, frame-exact timing receipts, reveal timecodes, QA samples and production logs are under `build/audio/`, `build/timing/`, `build/marks/`, `build/review/` and `build/logs/`.
 - `build/deliverables/` contains clean and captioned 1080p MP4s, SRT and VTT captions, a transcript, chapter boundaries, an overview sheet, all five chapter cuts, review evidence and SHA-256 checksums. Generated media is ignored by Git.
+
+The assembly receipt records each chapter's render settings and picture hash in viewing order. Both `assemble` and `verify` check the chapter pictures, measured timing and WAVs. After editing a scene, changing a font or replacing a picture, run `build --decode` to render and verify the complete edition. This command also upgrades older render stamps and assembly receipts.
+
+The builder prepares both movies and their sidecars in one directory under `build/assembly/<quality>/`. Once the requested checks succeed, it switches the public paths to that directory. A failed build leaves the preceding edition available. `assemble` performs the same switch after muxing. Use `build --decode` when delivery requires full verification before the switch. The previous edition and its review evidence stay on disk. Independently rendered `build/preview/NI*.mp4` clips have their own render command and are excluded from the whole-preview checksum inventory.
+
+A frame scan of `*.captioned.mp4` finds the clean `*.mp4` sibling automatically. Supply `--clean-video` for other names. A `{chapter}` placeholder in both paths scans separate chapter pairs on their local clocks. For a whole movie the scanner uses the embedded chapter times, even if you request sample sheets for only one chapter. The scan receipt lists the checks it ran and the timed cues it covered.
 
 ## Method notes
 

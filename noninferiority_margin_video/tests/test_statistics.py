@@ -143,6 +143,35 @@ class DesignTests(unittest.TestCase):
             1.719381850337402,
         )
 
+    def test_integer_precision_boundaries(self):
+        for n in (1, *PLANNING_SIZES):
+            width = PLANNING.half_width(n)
+            for target, expected in ((math.nextafter(width, -math.inf), n + 1), (width, n),
+                                     (math.nextafter(width, math.inf), n)):
+                with self.subTest(n=n, target=target):
+                    actual = PLANNING.n_for_precision(target)
+                    self.assertIs(type(actual), int)
+                    self.assertEqual(actual, expected)
+                    self.assertLessEqual(PLANNING.half_width(actual), target)
+                    if actual > 1:
+                        self.assertGreater(PLANNING.half_width(actual - 1), target)
+        self.assertEqual(PLANNING.n_for_precision(1e200), 1)
+
+    def test_integer_power_boundaries(self):
+        for n in (1, *PLANNING_SIZES):
+            for loss, power in ((0, .9), (2, .9), (-.75, .8)):
+                margin = PLANNING.margin_for_power(n, loss, power)
+                for target, expected in ((math.nextafter(margin, -math.inf), n + 1), (margin, n),
+                                         (math.nextafter(margin, math.inf), n)):
+                    with self.subTest(n=n, loss=loss, power=power, margin=target):
+                        actual = PLANNING.n_for_power(target, loss, power)
+                        self.assertIs(type(actual), int)
+                        self.assertEqual(actual, expected)
+                        self.assertLessEqual(PLANNING.margin_for_power(actual, loss, power), target)
+                        if actual > 1:
+                            self.assertGreater(PLANNING.margin_for_power(actual - 1, loss, power), target)
+        self.assertEqual(PLANNING.n_for_power(1e200, 0), 1)
+
     def test_power_sensitivity_and_edge(self):
         self.assertAlmostEqual(PLANNING.power(1000, 5, 0), .9613704740240, places=12)
         self.assertAlmostEqual(PLANNING.power(1000, 5, 2), .6087659030489, places=12)

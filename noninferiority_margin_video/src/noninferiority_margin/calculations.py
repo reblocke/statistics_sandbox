@@ -1,5 +1,6 @@
 """Pure calculations for three independent, synthetic teaching examples."""
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from math import ceil, erfc, exp, isfinite, pi, sqrt
 from statistics import NormalDist
@@ -143,6 +144,21 @@ def net_benefit(result: ObservedResult, known_gain: float) -> tuple[float, Inter
     return known_gain - result.estimate, Interval(known_gain - ci.upper, known_gain - ci.lower)
 
 
+def _minimum_sample_size(continuous_n: float, meets_target: Callable[[int], bool]) -> int:
+    """Invert a monotone planning target on the integer scale using its forward calculation."""
+    upper = max(1, ceil(continuous_n))
+    lower = 0
+    while not meets_target(upper):
+        lower, upper = upper, 2 * upper
+    while upper - lower > 1:
+        middle = (upper + lower) // 2
+        if meets_target(middle):
+            upper = middle
+        else:
+            lower = middle
+    return upper
+
+
 @dataclass(frozen=True)
 class Design:
     """C. Balanced groups and a fixed binomial variance proxy for planning."""
@@ -184,11 +200,15 @@ class Design:
         gap = margin - true_loss
         if gap <= 0:
             raise ValueError("the target power needs a true loss below the margin")
-        return ceil(self.variance * (PP * self._power_quantile(power) / gap) ** 2)
+        continuous_n = self.variance * (PP * self._power_quantile(power) / gap) ** 2
+        return _minimum_sample_size(
+            continuous_n, lambda n: self.margin_for_power(n, true_loss, power) <= margin
+        )
 
     def n_for_precision(self, half_width: float) -> int:
         _positive(half_width, "target half-width")
-        return ceil(self.variance * (PP * Z / half_width) ** 2)
+        continuous_n = self.variance * (PP * Z / half_width) ** 2
+        return _minimum_sample_size(continuous_n, lambda n: self.half_width(n) <= half_width)
 
     def density(self, estimate: float, n: int, true_loss: float) -> float:
         """Density of the estimator in pp, never a density for the true effect."""

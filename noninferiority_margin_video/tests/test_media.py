@@ -194,7 +194,8 @@ class MediaIntegrationTests(unittest.TestCase):
                 build.run(["ffmpeg", "-nostdin", "-v", "error", "-f", "lavfi", "-i",
                            "color=c=#101820:s=854x480:r=30", "-frames:v", receipt["frames"],
                            "-c:v", "libx264", "-video_track_timescale", "90000", picture])
-                build.write_json(picture.with_suffix(".json"), {"source": build.render_source(chapter, "preview")})
+                build.write_json(picture.with_suffix(".json"), {"source": build.render_source(chapter, "preview"),
+                                                                "picture_sha256": build.sha256(picture)})
                 build.assemble("preview")
                 delivery = products / "preview"
                 for decode in (False, True):

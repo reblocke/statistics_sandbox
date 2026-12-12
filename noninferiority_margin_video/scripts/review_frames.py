@@ -22,8 +22,15 @@ def load(path):
 
 def review_path(path):
     """Keep references to local build artifacts usable when the build folder moves."""
-    path = Path(path).resolve()
-    return str(path.relative_to(BUILD) if path.is_relative_to(BUILD) else path)
+    path = Path(path)
+    resolved = path.resolve()
+    for public in (OUT, BUILD / "preview"):
+        active = public.resolve()
+        if resolved.is_relative_to(active):
+            return str(public.relative_to(BUILD) / resolved.relative_to(active))
+        if path.absolute().is_relative_to(public):
+            return str(path.absolute().relative_to(BUILD))
+    return str(resolved.relative_to(BUILD) if resolved.is_relative_to(BUILD) else resolved)
 
 
 def review_points(timing, marks):
@@ -152,7 +159,7 @@ def contact_sheet(output, runs):
     return path
 
 
-def scan_video(path, clean=None, *, cues=()):
+def scan_video(path, clean=None, *, cues=(), clean_input=False):
     """Read every frame in presentation order and flag brief luma excursions."""
     width, height = 192, 108
     region = int(height * 0.80)
@@ -190,7 +197,7 @@ def scan_video(path, clean=None, *, cues=()):
         base = next(original, None) if clean else picture
         if base is None:
             raise ValueError("Captioned video has more frames than clean video.")
-        if np.count_nonzero(base[region + 1:] > 75) > 25:
+        if (clean or clean_input) and np.count_nonzero(base[region + 1:] > 75) > 25:
             clean_in_caption_zone.append(frame)
         if clean:
             delta = np.abs(picture - base)
@@ -210,13 +217,72 @@ def scan_video(path, clean=None, *, cues=()):
                 stray_captions.append(frame)
     if clean and next(original, None) is not None:
         raise ValueError("Clean video has more frames than captioned video.")
+    paired = clean is not None
     return {
         "video": review_path(path), "frames_scanned": frame + 1, "low_luma_content_frames": blanks,
-        "isolated_large_luma_excursions": flashes, "possible_caption_intrusions": caption_intrusions,
-        "possible_missing_captions": missing_captions, "possible_stray_captions": stray_captions,
-        "max_changed_pixels_above_caption_zone": largest_top_change,
-        "possible_clean_content_in_caption_zone": clean_in_caption_zone,
+        "isolated_large_luma_excursions": flashes, "clean_reference": review_path(clean) if paired else None,
+        "timed_cues_checked": len(cues) if paired else 0,
+        "checks_run": {"blanks": True, "flashes": True, "clean_caption_zone": paired or clean_input,
+                       "caption_intrusions": paired, "missing_captions": paired, "stray_captions": paired},
+        "possible_caption_intrusions": caption_intrusions if paired else None,
+        "possible_missing_captions": missing_captions if paired else None,
+        "possible_stray_captions": stray_captions if paired else None,
+        "max_changed_pixels_above_caption_zone": largest_top_change if paired else None,
+        "possible_clean_content_in_caption_zone": clean_in_caption_zone if paired or clean_input else None,
     }
+
+
+def clean_reference(video, explicit):
+    """Find the clean sibling using the public name or the destination of a symlink."""
+    if not video.is_file():
+        raise ValueError(f"Video is missing: {video}")
+    if explicit is None:
+        aliases = [video, video.resolve()]
+        default = OUT / f"{NAME}.captioned.mp4"
+        if default.is_file() and video.samefile(default):
+            aliases.append(default)
+        companions = [path.with_name(path.name.removesuffix(".captioned.mp4") + ".mp4")
+                      for path in aliases if path.name.endswith(".captioned.mp4")]
+        if not companions:
+            return None
+        reference = next((path for path in companions if path.is_file()), companions[0])
+    else:
+        reference = explicit
+    if not reference.is_file():
+        raise ValueError(f"Clean reference is missing: {reference}. Supply its path with --clean-video.")
+    if reference.samefile(video):
+        raise ValueError(f"The captioned input and clean reference are the same file: {video}")
+    if reference.name.endswith(".captioned.mp4") or reference.resolve().name.endswith(".captioned.mp4"):
+        raise ValueError(f"--clean-video points to a captioned edition: {reference}")
+    return reference
+
+
+def scan_inputs(template, clean_template, chapters, starts):
+    per_chapter = "{chapter}" in template
+    if clean_template and ("{chapter}" in clean_template) != per_chapter and len(starts) > 1:
+        raise ValueError("Use matching {chapter} templates for per-chapter pairs, or two paths for a whole film.")
+    if per_chapter:
+        sources = [(Path(template.format(chapter=chapter)), {chapter: 0}) for chapter in chapters]
+    else:
+        # A whole movie is scanned in full even when only some chapter sheets were requested.
+        sources = [(Path(template), starts)]
+    for video, offsets in sources:
+        chapter = next(iter(offsets))
+        explicit = Path(clean_template.format(chapter=chapter)) if clean_template else None
+        reference = clean_reference(video, explicit)
+        cues = ()
+        clean_input = False
+        if reference is not None:
+            cues = tuple((start + cue["start"], start + cue["end"])
+                         for key, start in offsets.items()
+                         for beat in load(BUILD / "timing" / f"{key}.json")["beats"]
+                         for cue in beat["cues"])
+        else:
+            known_clean = (OUT / f"{NAME}.mp4", BUILD / "preview" / f"{NAME}.mp4",
+                           BUILD / "preview" / f"NI{chapter}.mp4", BUILD / "video" / "preview" / f"NI{chapter}.mp4",
+                           BUILD / "video" / "final" / f"NI{chapter}.mp4")
+            clean_input = any(path.is_file() and video.samefile(path) for path in known_clean)
+        yield video, reference, cues, clean_input
 
 
 def chapter_cuts(video, starts, output):
@@ -246,9 +312,13 @@ def main():
     parser.add_argument("chapters", nargs="*", metavar="NN")
     parser.add_argument("--quality", default="final", choices=("preview", "final"))
     parser.add_argument("--video", help="Video path. For per-chapter videos use a {chapter} placeholder.")
+    parser.add_argument("--clean-video", help="Clean reference for a captioned --scan, optionally with {chapter}. "
+                        "A *.captioned.mp4 input uses its *.mp4 sibling by default.")
     parser.add_argument("--output", type=Path, help="Defaults to build/review/<quality>.")
     parser.add_argument("--scan", action="store_true", help="Also scan every frame for possible flashes or blanks.")
     args = parser.parse_args()
+    if args.clean_video and not args.scan:
+        parser.error("--clean-video is used with --scan.")
     chapters = args.chapters or CHAPTERS
     if any(chapter not in CHAPTERS for chapter in chapters):
         parser.error(f"Choose a chapter from {', '.join(CHAPTERS)}.")
@@ -271,6 +341,10 @@ def main():
             parser.error("an unchaptered video requires one chapter or a {chapter} path")
     else:
         starts = dict.fromkeys(chapters, 0)
+    try:
+        inputs = list(scan_inputs(template, args.clean_video, chapters, starts)) if args.scan else []
+    except ValueError as error:
+        parser.error(str(error))
     output = args.output or BUILD / "review" / args.quality
     output.mkdir(parents=True, exist_ok=True)
     runs = []
@@ -286,17 +360,8 @@ def main():
             if sheet.resolve() != (OUT / sheet.name).resolve():
                 shutil.copyfile(sheet, OUT / sheet.name)
     if args.scan:
-        if not args.video and args.quality == "final":
-            cues = tuple(
-                (starts[chapter] + cue["start"], starts[chapter] + cue["end"])
-                for chapter in CHAPTERS
-                for beat in load(BUILD / "timing" / f"{chapter}.json")["beats"]
-                for cue in beat["cues"]
-            )
-            scans = [scan_video(final, final.with_name(f"{NAME}.mp4"), cues=cues)]
-        else:
-            video_paths = dict.fromkeys(Path(template.format(chapter=chapter)) for chapter in chapters)
-            scans = [scan_video(path) for path in video_paths]
+        scans = [scan_video(path, reference, cues=cues, clean_input=clean_input)
+                 for path, reference, cues, clean_input in inputs]
         (output / "sequence-scan.json").write_text(json.dumps(scans, indent=2) + "\n", encoding="utf-8")
         print(f"Scanned {sum(result['frames_scanned'] for result in scans)} consecutive frames", flush=True)
 

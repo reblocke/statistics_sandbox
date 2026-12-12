@@ -104,6 +104,33 @@ check("Minimal half-width target n", ceiling(precision_n(2.5)) == 1107 &&
       half_width(1106) > 2.5 && half_width(1107) <= 2.5)
 close("Half the width requires four times the continuous n",
       precision_n(1.25) / precision_n(2.5), 4)
+
+# Enumerate every integer candidate. For power, the required margin is the
+# target quantile of the sampling distribution of the upper confidence limit.
+integer_sizes <- seq_len(max(n) + 1L)
+boundary_sizes <- c(1, n)
+check_integer_boundaries <- function(label, forward) {
+  for (size in boundary_sizes) {
+    target <- forward[size]
+    binade <- 2^floor(log2(target))
+    step <- binade * .Machine$double.eps
+    lower_step <- if (target == binade) step / 2 else step
+    limits <- c(target - lower_step, target, target + step)
+    first <- vapply(limits, function(limit) which(forward <= limit)[1L], integer(1))
+    check(paste(label, "at n =", size), all(first == c(size + 1, size, size)))
+  }
+  cat(label, "passed at the tighter, exact and looser targets for n =",
+      paste(boundary_sizes, collapse = ", "), "\n")
+}
+check_integer_boundaries("Anticipated half-width", half_width(integer_sizes))
+power_cases <- data.frame(d = c(0, 2, -.75), p = c(.9, .9, .8))
+for (i in seq_len(nrow(power_cases))) {
+  d <- power_cases$d[i]
+  p <- power_cases$p[i]
+  required <- qnorm(p, mean = d + half_width(integer_sizes), sd = se(integer_sizes))
+  check_integer_boundaries(paste("Margin for power", p, "with true loss", d), required)
+}
+
 p_d <- power(1000, 5, c(0, 2, 5, 6))
 close("Power sensitivity and boundary at 1,000 per arm", p_d,
       c(.9613704740240264, .6087659030488964, alpha, .003411931190374138))

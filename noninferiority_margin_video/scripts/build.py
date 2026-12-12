@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 from array import array
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager, nullcontext
 from functools import cache, lru_cache
 import hashlib
 import inspect
@@ -24,7 +25,7 @@ import shlex
 import shutil
 import subprocess
 import sys
-from tempfile import TemporaryDirectory
+from tempfile import TemporaryDirectory, mkdtemp
 from time import sleep
 import wave
 
@@ -430,6 +431,17 @@ def render_source(chapter, quality):
     )
 
 
+def matching_picture(picture, source):
+    stamp = picture.with_suffix(".json")
+    if not picture.is_file() or not stamp.is_file():
+        return None
+    saved = read_json(stamp)
+    if saved.get("source") != source:
+        return None
+    actual = sha256(picture)
+    return actual if saved.get("picture_sha256") == actual else None
+
+
 def finish_picture(source, destination, expected, size, log):
     """Put one chapter on the shared MP4 clock and publish the verified picture track."""
     info = video_parameters(source)
@@ -460,7 +472,7 @@ def finish_picture(source, destination, expected, size, log):
     return actual
 
 
-def render_video(chapter, quality):
+def render_video(chapter, quality, *, standalone=True):
     receipt = timing(chapter)
     width, height = SIZES[quality]
     video = raw_video(chapter, quality)
@@ -468,7 +480,7 @@ def render_video(chapter, quality):
     scene_entry = ROOT / "src" / "noninferiority_margin" / "scenes.py"
     key = render_source(chapter, quality)
     log = BUILD / "logs" / f"render-{quality}-{chapter}.log"
-    if video.is_file() and stamp.is_file() and read_json(stamp).get("source") == key:
+    if matching_picture(video, key):
         print(f"NI-{chapter} {quality} render cache hit", flush=True)
     else:
         video.parent.mkdir(parents=True, exist_ok=True)
@@ -486,9 +498,10 @@ def render_video(chapter, quality):
                 raise RuntimeError(f"Unable to locate rendered NI-{chapter} file. See {log}")
             expect = receipt["frames"]
             actual = finish_picture(rendered[0], video, expect, (width, height), log)
-        write_json(stamp, {"source": key, "manim_frames": actual, "frames": expect})
+        write_json(stamp, {"source": key, "picture_sha256": sha256(video),
+                           "manim_frames": actual, "frames": expect})
         print(f"NI-{chapter} {quality} rendered ({expect} frames)", flush=True)
-    if quality == "preview":
+    if quality == "preview" and standalone:
         destination = BUILD / "preview" / f"NI{chapter}.mp4"
         if not destination.is_file() or destination.stat().st_mtime < video.stat().st_mtime:
             mux(["-i", video, "-i", BUILD / "audio" / f"{chapter}.wav"],
@@ -544,7 +557,7 @@ def transcript_text(receipts):
     return "\n".join(spoken)
 
 
-def write_sidecars(receipts, cues, output):
+def write_sidecars(receipts, cues, output, chapter_meta):
     rows = []
     chapter_frames = 0
     index = ["# Chapter index", "", "| Start | Duration | Chapter |", "|---|---:|---|"]
@@ -564,9 +577,7 @@ def write_sidecars(receipts, cues, output):
     write_text(output / "transcript.md", transcript_text(receipts))
     write_text(output / "chapters.md", "\n".join(index) + "\n")
     write_json(output / "chapters.json", rows)
-    chapter_meta = BUILD / "assembly" / f"{output.name}-chapters.ffmeta"
     write_text(chapter_meta, "\n".join(metadata) + "\n")
-    return chapter_meta
 
 
 def metadata_value(text):
@@ -602,6 +613,15 @@ def sha256(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def caption_vertical_layout(lines, height, font):
+    step = round(font.size * 1.06)
+    ink_height = max(index * step + font.getbbox(line, anchor="mt")[3]
+                     for index, line in enumerate(lines))
+    # Keep the caption backing above the 5% bottom margin.
+    bottom = height - round(height / 4) - round(font.size * 0.20)
+    return bottom - ink_height, bottom, step
+
+
 def caption_tile(lines, size, font):
     from PIL import Image, ImageDraw
 
@@ -610,14 +630,9 @@ def caption_tile(lines, size, font):
         return image
     draw = ImageDraw.Draw(image)
     width, height = size
-    step = round(font.size * 1.06)
-    ink_height = max(index * step + draw.textbbox((0, 0), line, font=font, anchor="mt")[3]
-                     for index, line in enumerate(lines))
+    top, ink_bottom, step = caption_vertical_layout(lines, height, font)
     gutter = round(font.size * 0.46)
     padding = round(font.size * 0.20)
-    # The tile occupies the lower 20%. Keep its visible backing above the 5% bottom margin.
-    ink_bottom = height - round(height / 4) - padding
-    top = ink_bottom - ink_height
     box_width = max(draw.textlength(line, font=font) for line in lines)
     if box_width + 2 * gutter > width * 0.90 or top < padding:
         raise ValueError(f"Caption exceeds safe area: {lines}")
@@ -639,6 +654,59 @@ def caption_style(size):
 
     height = size[1]
     return round(height * 0.20 / 2) * 2, ImageFont.truetype(str(caption_font()), round(height * 0.059))
+
+
+def caption_token_regions(lines, size, font):
+    """Locate each word and each digit, sign and decimal mark in the rendered line."""
+    width, height = size
+    top, _, step = caption_vertical_layout(lines, height, font)
+    regions = []
+    for row, line in enumerate(lines):
+        y = top + row * step
+        rows = slice(y, y + font.getbbox(line, anchor="mt")[3] + 1)
+        left = (width - font.getlength(line)) / 2
+        for match in re.finditer(r"\S+", line):
+            word = match.group()
+            spans = [(match.start(), match.end(), repr(word))]
+            if len(word) > 1 and any(char.isdecimal() for char in word):
+                for index, char in enumerate(word, match.start()):
+                    if char.isdecimal() or char in "+−±-.,":
+                        spans.append((index, index + 1, f"{char!r} in {word!r}"))
+            for start, end, name in spans:
+                x1 = math.floor(left + font.getlength(line[:start]))
+                x2 = math.ceil(left + font.getlength(line[:end]))
+                regions.append((name, (rows, slice(max(0, x1), min(width, x2)))))
+    return regions
+
+
+def mismatched_centered_word(lines, expected, observed, font):
+    """Identify the changed word when a different line width shifts its neighbors."""
+    import numpy as np
+
+    def word_masks(mask, count):
+        columns = np.flatnonzero(mask.any(axis=0))
+        if not count or len(columns) < count:
+            return []
+        # The widest blank runs delimit the words in each centered line.
+        gaps = np.diff(columns)
+        breaks = sorted(np.argsort(gaps)[-(count - 1):] + 1) if count > 1 else []
+        return [mask[:, group[0]:group[-1] + 1] for group in np.split(columns, breaks)]
+
+    top, _, step = caption_vertical_layout(lines, expected.shape[0], font)
+    weakest, word = 1.0, None
+    for row, line in enumerate(lines):
+        words = line.split()
+        y = top + row * step
+        rows = slice(y, y + font.getbbox(line, anchor="mt")[3] + 1)
+        targets = word_masks(expected[rows], len(words))
+        printed = word_masks(observed[rows], len(words))
+        for name, target, visible in zip(words, targets, printed):
+            width = min(target.shape[1], visible.shape[1])
+            both = np.count_nonzero(target[:, :width] & visible[:, :width])
+            score = both / (np.count_nonzero(target) + np.count_nonzero(visible) - both)
+            if score < weakest:
+                weakest, word = score, repr(name)
+    return weakest, word
 
 
 def burn_captions(source, destination, cues, frames, size, log):
@@ -688,7 +756,7 @@ def verify_burned_captions(clean, captioned, cues, frames, size):
     blank_intervals = 0
     radius = math.ceil(0.35 * FPS)
     previous_end = 0
-    for cue in cues:
+    for cue_index, cue in enumerate(cues):
         start, end = round(cue["start"] * FPS), round(cue["end"] * FPS)
         if not previous_end <= start < end <= frames:
             raise ValueError(f"Invalid burn-in frame boundaries for {cue['text']!r}.")
@@ -697,23 +765,25 @@ def verify_burned_captions(clean, captioned, cues, frames, size):
         if previous_end < start:
             samples.setdefault((previous_end + start - 1) // 2, set())
             blank_intervals += 1
-        samples.setdefault((start + end - 1) // 2, set()).add(lines)
+        samples.setdefault((start + end - 1) // 2, set()).add(cue_index)
         for boundary in (start, end):
             for number in range(max(0, boundary - radius - 1), min(frames, boundary + radius + 1)):
-                samples.setdefault(number, set()).add(lines)
+                samples.setdefault(number, set()).add(cue_index)
         previous_end = end
     if previous_end < frames:
         samples.setdefault((previous_end + frames - 1) // 2, set())
         blank_intervals += 1
 
     @lru_cache(maxsize=4)
-    def glyph_mask(lines):
-        tile = caption_tile(lines, (size[0], tile_height), font)
-        return np.asarray(tile.convert("L")) >= 175
+    def reference(lines):
+        tile_size = (size[0], tile_height)
+        luminance = np.asarray(caption_tile(lines, tile_size, font).convert("L"))
+        return luminance, luminance >= 175, caption_token_regions(lines, tile_size, font)
 
     count = 0
     states = {-1: None, frames: None}
     scores = {}
+    local_scores = {}
     with av.open(str(clean)) as clean_movie, av.open(str(captioned)) as cc_movie:
         pairs = zip(clean_movie.decode(video=0), cc_movie.decode(video=0), strict=True)
         for number, (base, burned) in enumerate(pairs):
@@ -726,22 +796,49 @@ def verify_burned_captions(clean, captioned, cues, frames, size):
             original = base.to_ndarray(format="gray")[-tile_height:].astype(np.int16)
             rendered = burned.to_ndarray(format="gray")[-tile_height:]
             # Bright ink newly visible over the clean film, excluding ordinary codec noise.
-            ink = (rendered >= 175) & (rendered - original > 45)
+            brightening = rendered - original
+            ink = (rendered >= 175) & (brightening > 45)
             if not np.any(ink):
                 states[number] = None
                 continue
-            best, label = 0.0, None
-            for lines in samples[number]:
-                expected = glyph_mask(lines)
+            best, candidate = -1.0, None
+            for index in samples[number]:
+                _, expected, _ = reference(intervals[index][2])
                 overlap = np.count_nonzero(ink & expected) / np.count_nonzero(ink | expected)
                 if overlap > best:
-                    best, label = overlap, lines
-            if best >= 0.80:
-                states[number], scores[number] = label, best
-            elif np.count_nonzero(ink) <= 12:
+                    best, candidate = overlap, index
+            strong_ink = (rendered >= 205) & (brightening > 45)
+            if best < 0.80 and np.count_nonzero(ink) <= 12 and np.count_nonzero(strong_ink) <= 2:
                 states[number] = None
-            else:
-                raise ValueError(f"Burned caption differs at frame {number} ({best:.1%} glyph overlap).")
+                continue
+            if candidate is None:
+                raise ValueError(f"Burned caption differs at frame {number}: unexpected ink in a caption gap.")
+
+            label = intervals[candidate][2]
+            luminance, expected, regions = reference(label)
+            weakest, token = 1.0, ""
+            for name, area in regions:
+                visible, target = ink[area], expected[area]
+                union = np.count_nonzero(visible | target)
+                local = np.count_nonzero(visible & target) / union if union else 0.0
+                if local <= weakest:
+                    weakest, token = local, name
+            # Edges can change with H.264 compression. Check strong foreground
+            # and background separately to catch added or erased marks even in
+            # otherwise matching words or in the space outside their boxes.
+            extra = strong_ink & (luminance < 125)
+            missing = (luminance >= 205) & ((rendered < 125) | (brightening < 20))
+            mismatch = extra | missing
+            if best < 0.80 or weakest < 0.80 or np.count_nonzero(mismatch) > 2:
+                if best < 0.80:
+                    aligned, word = mismatched_centered_word(label, expected, ink, font)
+                    if word and aligned < 0.80:
+                        weakest, token = aligned, word
+                elif weakest >= 0.80 and not any(np.any(mismatch[area]) for _, area in regions):
+                    token = "ink outside the authored words"
+                raise ValueError(f"Burned caption differs for cue {candidate + 1} at frame {number}, "
+                                 f"near {token} (token overlap {weakest:.1%}, whole cue {best:.1%}).")
+            states[number], scores[number], local_scores[number] = label, best, weakest
     if count != frames:
         raise ValueError(f"Incomplete caption verification: {count}/{frames} frames.")
 
@@ -760,7 +857,8 @@ def verify_burned_captions(clean, captioned, cues, frames, size):
     for index, (start, end, lines) in enumerate(intervals):
         midpoint = (start + end - 1) // 2
         if states[midpoint] != lines:
-            raise ValueError(f"Burned caption differs at frame {midpoint}: expected {' '.join(lines)!r}.")
+            raise ValueError(f"Burned caption differs for cue {index + 1} at frame {midpoint}: "
+                             f"expected {' '.join(lines)!r}.")
         # Contiguous identical glyphs have no visible internal transition.
         same_before = index > 0 and intervals[index - 1][1:] == (start, lines)
         same_after = (index + 1 < len(intervals) and intervals[index + 1][0] == end
@@ -771,6 +869,7 @@ def verify_burned_captions(clean, captioned, cues, frames, size):
             raise ValueError(f"Burned caption differs for cue {index + 1}: decoded [{first}, {stop}), "
                              f"expected [{start}, {end}).")
         matches.append({"cue": index + 1, "frame": midpoint, "glyph_overlap": round(scores[midpoint], 4),
+                        "minimum_token_overlap": round(local_scores[midpoint], 4),
                         "scheduled_start_frame": start, "scheduled_end_frame_exclusive": end,
                         "decoded_start_frame": first, "decoded_end_frame_exclusive": stop})
 
@@ -795,48 +894,229 @@ def delivery_timings():
     return receipts
 
 
-def assemble(quality="final"):
-    output = OUT if quality == "final" else BUILD / "preview"
-    receipts = delivery_timings()
+def output_for(quality):
+    return BUILD / ("deliverables" if quality == "final" else "preview")
+
+
+@contextmanager
+def delivery_lock(quality):
+    """Serialize producers and verifiers of the same public package."""
+    import fcntl
+
+    lock_path = BUILD / "assembly" / f"{quality}.lock"
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    with lock_path.open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
+
+
+def checked_renders(receipts, quality):
+    """Bind the current source and exact standalone picture to each chapter."""
+    renders = []
     for receipt in receipts:
         chapter = receipt["chapter"]
         picture = raw_video(chapter, quality)
-        receipt_path = picture.with_suffix(".json")
-        if (not picture.is_file() or not receipt_path.is_file()
-            or read_json(receipt_path)["source"] != render_source(chapter, quality)):
-            raise ValueError(f"NI-{chapter}: {quality} picture is missing or stale. Render that chapter.")
-    cues = list(cue_list(receipts))
-    chapter_meta = write_sidecars(receipts, cues, output)
-    frames = sum(receipt["frames"] for receipt in receipts)
-    log = BUILD / "logs" / f"assembly-{quality}.log"
-    with TemporaryDirectory(prefix="ni-mux-", dir=chapter_meta.parent) as temporary:
-        scratch = Path(temporary)
-        concat = scratch / "picture.ffconcat"
-        write_text(concat, "ffconcat version 1.0\n" + "".join(
-            concat_entry(raw_video(receipt["chapter"], quality))
-            + f"duration {receipt['frames'] / FPS:.9f}\n" for receipt in receipts
-        ))
-        voice = scratch / "narration.ffconcat"
-        voice_entries = ["ffconcat version 1.0\n"]
-        for receipt in receipts:
-            chapter = receipt["chapter"]
-            path = BUILD / "audio" / f"{chapter}.wav"
-            if (wav_frames(path) != receipt["frames"] * FRAME_SAMPLES
-                    or sha256(path) != receipt["audio_sha256"]):
-                raise ValueError(f"NI-{chapter} PCM changed after alignment.")
-            voice_entries.append(concat_entry(path))
-        write_text(voice, "".join(voice_entries))
-        clean = output / f"{NAME}.mp4"
-        mux(["-f", "concat", "-safe", "0", "-i", concat,
-             "-f", "concat", "-safe", "0", "-i", voice], clean,
-            audio_filters(frames), logs=log, chapter_meta=chapter_meta)
-    captioned = output / f"{NAME}.captioned.mp4"
-    burn_captions(clean, captioned, cues, frames, SIZES[quality], log)
-    write_json(BUILD / "assembly" / f"{quality}.json", {
-        "caption_font": {"name": caption_font().name, "sha256": sha256(caption_font())},
-        "finalized_captions_sha256": sha256(output / f"{NAME}.srt"),
-    })
-    print(f"Narrated and captioned {quality} video assembled in {output}", flush=True)
+        source = render_source(chapter, quality)
+        picture_hash = matching_picture(picture, source)
+        if not picture_hash:
+            raise ValueError(f"NI-{chapter}: {quality} picture is missing or stale. Render it and reassemble.")
+        renders.append({"chapter": chapter, "source": source, "picture_sha256": picture_hash})
+    return renders
+
+
+def check_narration_files(receipts):
+    for receipt in receipts:
+        chapter = receipt["chapter"]
+        wav = BUILD / "audio" / f"{chapter}.wav"
+        if wav_frames(wav) != receipt["frames"] * FRAME_SAMPLES or sha256(wav) != receipt["audio_sha256"]:
+            raise ValueError(f"NI-{chapter} PCM changed after alignment.")
+
+
+def check_assembly_inputs(receipts, quality, metadata):
+    if "chapter_renders" not in metadata:
+        raise ValueError("Legacy assembly receipt lacks chapter render signatures. Reassemble the video.")
+    if checked_renders(receipts, quality) != metadata["chapter_renders"] or delivery_timings() != receipts:
+        raise ValueError("Chapter inputs differ from the assembled edition. Reassemble the video.")
+    check_narration_files(receipts)
+
+
+def replace_link(path, target):
+    """Rename a prepared relative symlink into place on the same filesystem."""
+    value = os.path.relpath(target, path.parent)
+    if path.is_symlink() and path.readlink() == Path(value):
+        return
+    with TemporaryDirectory(prefix=".ni-link-", dir=path.parent) as scratch:
+        link = Path(scratch) / "link"
+        link.symlink_to(value)
+        os.replace(link, path)
+
+
+@contextmanager
+def staged_edition(quality):
+    store = BUILD / "assembly" / quality
+    store.mkdir(parents=True, exist_ok=True)
+    edition = Path(mkdtemp(prefix="edition-", dir=store))
+    try:
+        yield edition
+    finally:
+        # A signal after cutover or a build root reached through an alias must not remove live files.
+        if (store / "current").resolve() != edition.resolve():
+            shutil.rmtree(edition)
+
+
+def exchange_legacy_directory(directory, link):
+    """Convert an existing nonempty public directory to a link without a visibility gap."""
+    import ctypes
+
+    libc = ctypes.CDLL(None, use_errno=True)
+    left, right = os.fsencode(directory), os.fsencode(link)
+    if sys.platform == "darwin" and hasattr(libc, "renamex_np"):
+        # Darwin RENAME_SWAP and Linux RENAME_EXCHANGE both have flag value 2.
+        status = libc.renamex_np(left, right, 2)
+    elif hasattr(libc, "renameat2"):
+        status = libc.renameat2(-100, left, -100, right, 2)  # AT_FDCWD
+    else:
+        raise OSError("This filesystem needs atomic directory exchange to migrate an existing delivery. "
+                      "Use a fresh NI_BUILD_DIR for the new build.")
+    if status:
+        number = ctypes.get_errno()
+        raise OSError(number, f"Cannot atomically migrate {directory}: {os.strerror(number)}")
+
+
+def publish_edition(quality, edition):
+    """Install stable public paths, then expose the entire prepared edition in one rename."""
+    output = output_for(quality)
+    store = edition.parent
+    active = store / "current"
+    public_files = active / "files"
+    metadata_links = {
+        BUILD / "assembly" / f"{quality}.json": "receipt.json",
+        BUILD / "assembly" / f"{output.name}-chapters.ffmeta": "chapters.ffmeta",
+    }
+    if output.is_symlink():
+        if output.readlink() != Path(os.path.relpath(public_files, output.parent)):
+            raise ValueError(f"Unexpected delivery link at {output}. Select its build root with NI_BUILD_DIR.")
+        for path, name in metadata_links.items():
+            replace_link(path, active / name)
+        replace_link(active, edition)
+        return
+    if output.exists() and not output.is_dir():
+        raise ValueError(f"Expected a directory at {output}.")
+
+    # The first switch also installs the public paths. Keep any legacy files accessible
+    # during that change, and put all original paths back if setup or cutover fails.
+    had_directory = output.is_dir()
+    legacy = Path(mkdtemp(prefix="legacy-", dir=store))
+    exchange_path = legacy / "files"
+    installed = []
+    try:
+        for path, name in metadata_links.items():
+            if path.is_dir():
+                raise ValueError(f"Expected assembly metadata in a file at {path}.")
+            if path.is_file():
+                shutil.copy2(path, legacy / name)
+        if had_directory:
+            if any(path.is_symlink() for path in output.rglob("*")):
+                # Relative links can change meaning when their parent directory moves.
+                shutil.copytree(output, exchange_path)
+                exchange_path = legacy / "original"
+            exchange_path.symlink_to(os.path.relpath(public_files, output.parent))
+            replace_link(active, legacy)
+            exchange_legacy_directory(output, exchange_path)
+        else:
+            replace_link(output, public_files)
+        for path, name in metadata_links.items():
+            installed.append((path, name))
+            replace_link(path, active / name)
+        replace_link(active, edition)
+    finally:
+        if active.resolve() != edition.resolve():
+            for path, name in reversed(installed):
+                backup = legacy / name
+                if backup.is_file():
+                    os.replace(backup, path)
+                else:
+                    path.unlink(missing_ok=True)
+            if had_directory and output.is_symlink():
+                exchange_legacy_directory(output, exchange_path)
+            elif not had_directory and output.is_symlink():
+                output.unlink()
+            if active.is_symlink() and active.resolve() == legacy.resolve():
+                active.unlink()
+            shutil.rmtree(legacy)
+        elif not had_directory:
+            shutil.rmtree(legacy)
+
+
+def carry_delivery_extras(previous, candidate):
+    """Keep independent files and reuse picture-review evidence only for identical exports."""
+    if not previous.is_dir():
+        return
+    primary = {path.name for path in candidate.iterdir()}
+    same_delivery = all((previous / name).is_file() and sha256(previous / name) == sha256(candidate / name)
+                        for name in primary)
+    review_files = {"evidence", "verification.md", "contact-sheet.jpg", "chapter-cuts.jpg"}
+    for path in previous.iterdir():
+        if path.name in primary or path.name in {"verification.json", "SHA256SUMS"}:
+            continue
+        if path.name in review_files and not same_delivery:
+            continue
+        destination = candidate / path.name
+        if path.is_dir():
+            shutil.copytree(path, destination)
+        else:
+            shutil.copy2(path, destination)
+
+
+def assemble(quality="final", *, verify_output=False, decode=False):
+    with delivery_lock(quality):
+        assemble_locked(quality, verify_output=verify_output, decode=decode)
+
+
+def assemble_locked(quality, *, verify_output, decode, include_previews=False):
+    receipts = delivery_timings()
+    renders = checked_renders(receipts, quality)
+    check_narration_files(receipts)
+    with staged_edition(quality) as edition:
+        files = edition / "files"
+        chapter_meta = edition / "chapters.ffmeta"
+        cues = list(cue_list(receipts))
+        write_sidecars(receipts, cues, files, chapter_meta)
+        frames = sum(receipt["frames"] for receipt in receipts)
+        log = BUILD / "logs" / f"assembly-{quality}.log"
+        clean = files / f"{NAME}.mp4"
+        with TemporaryDirectory(prefix="ni-mux-", dir=edition) as temporary:
+            concat = Path(temporary) / "picture.ffconcat"
+            voice = Path(temporary) / "narration.ffconcat"
+            write_text(concat, "ffconcat version 1.0\n" + "".join(
+                concat_entry(raw_video(r["chapter"], quality)) + f"duration {r['frames'] / FPS:.9f}\n"
+                for r in receipts
+            ))
+            write_text(voice, "ffconcat version 1.0\n" + "".join(
+                concat_entry(BUILD / "audio" / f"{r['chapter']}.wav") for r in receipts
+            ))
+            mux(["-f", "concat", "-safe", "0", "-i", concat,
+                 "-f", "concat", "-safe", "0", "-i", voice], clean,
+                audio_filters(frames), logs=log, chapter_meta=chapter_meta)
+        captioned = files / f"{NAME}.captioned.mp4"
+        burn_captions(clean, captioned, cues, frames, SIZES[quality], log)
+        if include_previews:
+            for receipt in receipts:
+                chapter = receipt["chapter"]
+                mux(["-i", raw_video(chapter, quality), "-i", BUILD / "audio" / f"{chapter}.wav"],
+                    files / f"NI{chapter}.mp4", audio_filters(receipt["frames"]), logs=log)
+        metadata = {
+            "chapter_renders": renders,
+            "caption_font": {"name": caption_font().name, "sha256": sha256(caption_font())},
+            "finalized_captions_sha256": sha256(files / f"{NAME}.srt"),
+        }
+        write_json(edition / "receipt.json", metadata)
+        carry_delivery_extras(output_for(quality), files)
+        if verify_output:
+            verify_files(files, quality, receipts, metadata, decode=decode)
+        check_assembly_inputs(receipts, quality, metadata)
+        publish_edition(quality, edition)
+    print(f"Narrated and captioned {quality} video assembled in {output_for(quality)}", flush=True)
 
 
 def check_frame_timing(receipts):
@@ -1026,9 +1306,28 @@ def measure_loudness(path, *seek):
 
 
 def verify(quality="final", *, decode=False):
-    output = OUT if quality == "final" else BUILD / "preview"
-    receipts = delivery_timings()
-    metadata = read_json(BUILD / "assembly" / f"{quality}.json")
+    with delivery_lock(quality):
+        receipts = delivery_timings()
+        receipt_path = BUILD / "assembly" / f"{quality}.json"
+        if not receipt_path.is_file():
+            raise ValueError(f"Missing {quality} assembly receipt. Reassemble the video.")
+        metadata = read_json(receipt_path)
+        check_assembly_inputs(receipts, quality, metadata)
+        output = output_for(quality)
+        with staged_edition(quality) as edition:
+            files = edition / "files"
+            shutil.copytree(output, files)
+            shutil.copy2(receipt_path, edition / "receipt.json")
+            shutil.copy2(BUILD / "assembly" / f"{output.name}-chapters.ffmeta", edition / "chapters.ffmeta")
+            verify_files(files, quality, receipts, metadata, decode=decode)
+            reports = ("verification.json", "SHA256SUMS")
+            if any(not (output / name).is_file() or (output / name).read_bytes() != (files / name).read_bytes()
+                   for name in reports):
+                publish_edition(quality, edition)
+
+
+def verify_files(output, quality, receipts, metadata, *, decode):
+    check_assembly_inputs(receipts, quality, metadata)
     if sha256(output / f"{NAME}.srt") != metadata["finalized_captions_sha256"]:
         raise ValueError("Captions changed after burn-in. Reassemble the video.")
     cues = list(cue_list(receipts))
@@ -1046,6 +1345,7 @@ def verify(quality="final", *, decode=False):
     captioned = output / f"{NAME}.captioned.mp4"
     for path in (clean, captioned):
         info[path.name] = verify_media(path, receipts, quality)
+        info[path.name]["format"]["filename"] = str(output_for(quality) / path.name)
         if decode:
             log = BUILD / "logs" / f"decode-{path.name}.log"
             run(
@@ -1078,7 +1378,7 @@ def verify(quality="final", *, decode=False):
     active_seconds = sum(cue["speech_end"] - cue["speech_start"] for cue in cues)
     duration = sum(receipt["frames"] for receipt in receipts) / FPS
     report = {
-        "duration": duration,
+        "duration": duration, "chapter_renders": metadata["chapter_renders"],
         "chapters": len(receipts), "cues": len(cues), "decoded": decoded,
         "spoken_words": spoken_words, "active_speech_wpm": round(60 * spoken_words / active_seconds, 1),
         "whole_film_wpm_with_pauses": round(60 * spoken_words / duration, 1),
@@ -1104,8 +1404,9 @@ def verify(quality="final", *, decode=False):
         "ffprobe": tool_version("ffprobe"),
         "media": info,
     }
+    check_assembly_inputs(receipts, quality, metadata)
     write_json(output / "verification.json", report)
-    write_checksums(output)
+    write_checksums(output, standalone_previews=quality == "preview")
     print(
         f"Verified {len(receipts)} chapters, {len(cues)} cues, "
         f"{len(timing_report)} AAC-to-caption alignments and {len(burned_report['cues'])} decoded caption checks, "
@@ -1114,9 +1415,14 @@ def verify(quality="final", *, decode=False):
     )
 
 
-def write_checksums(output=OUT):
+def write_checksums(output=OUT, *, standalone_previews=False):
     """Refresh the inventory after local review artifacts are added."""
-    files = sorted(path for path in output.rglob("*") if path.is_file() and path.name != "SHA256SUMS")
+    excluded = {"SHA256SUMS"}
+    if standalone_previews:
+        # Individual preview clips also have an independent render command.
+        excluded.update(f"NI{chapter}.mp4" for chapter in CHAPTERS)
+    files = sorted(path for path in output.rglob("*") if path.is_file()
+                   and path.relative_to(output).as_posix() not in excluded)
     if not files:
         raise ValueError("No deliverables to checksum. Assemble the final video first.")
     checksums = [f"{sha256(path)}  {path.relative_to(output)}" for path in files]
@@ -1168,17 +1474,25 @@ def cli():
         numbers = [str(chapter).removeprefix("NI-").zfill(2) for chapter in requested]
         if any(number not in CHAPTERS for number in numbers) or len(set(numbers)) != len(numbers):
             parser.error(f"Choose distinct chapter IDs from {', '.join(CHAPTERS)}.")
-        with ThreadPoolExecutor(max_workers=args.jobs) as pool:
-            list(pool.map(lambda chapter: build_audio(chapter, args), numbers))
-            if args.command != "audio":
-                quality = getattr(args, "quality", "final")
-                list(pool.map(lambda chapter: render_video(chapter, quality), numbers))
-    if args.command in {"assemble", "build"}:
-        assemble(getattr(args, "quality", "final"))
-    if args.command in {"verify", "build"}:
+        quality = getattr(args, "quality", "final")
+        with delivery_lock(quality) if args.command != "audio" else nullcontext():
+            with ThreadPoolExecutor(max_workers=args.jobs) as pool:
+                # Preview and final share the WAVs and timing receipts.
+                with delivery_lock("audio"):
+                    list(pool.map(lambda chapter: build_audio(chapter, args), numbers))
+                if args.command != "audio":
+                    list(pool.map(lambda chapter: render_video(chapter, quality,
+                                  standalone=args.command == "render"), numbers))
+            if args.command == "build":
+                assemble_locked(quality, verify_output=True, decode=args.decode,
+                                include_previews=quality == "preview")
+    elif args.command == "assemble":
+        assemble(args.quality)
+    elif args.command == "verify":
         verify(args.quality, decode=args.decode)
-    if args.command == "checksums":
-        write_checksums()
+    elif args.command == "checksums":
+        with delivery_lock("final"):
+            write_checksums(output_for("final"))
     return 0
 
 
