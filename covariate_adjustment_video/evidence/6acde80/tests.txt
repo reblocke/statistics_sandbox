@@ -1,0 +1,32 @@
+test_audio_does_not_accept_silence (test_media.AudioTests.test_audio_does_not_accept_silence) ... ok
+test_measured_speech_bounds_retain_pcm_indices (test_media.AudioTests.test_measured_speech_bounds_retain_pcm_indices) ... ok
+test_sample_clock_is_exact_at_movie_frame_boundary (test_media.AudioTests.test_sample_clock_is_exact_at_movie_frame_boundary) ... ok
+test_does_not_break_single_long_word (test_media.CaptionTests.test_does_not_break_single_long_word) ... ok
+test_manifest_has_seven_ordered_scenes (test_media.CaptionTests.test_manifest_has_seven_ordered_scenes) ... ok
+test_srt_and_vtt_align_across_scene_boundary (test_media.CaptionTests.test_srt_and_vtt_align_across_scene_boundary) ... ok
+test_time_rounding_carries_to_the_next_minute (test_media.CaptionTests.test_time_rounding_carries_to_the_next_minute) ... ok
+test_wrap_keeps_spoken_signed_decimal_and_unit_together (test_media.CaptionTests.test_wrap_keeps_spoken_signed_decimal_and_unit_together) ... ok
+test_wrap_keeps_statistical_name_and_spoken_decimal_readable (test_media.CaptionTests.test_wrap_keeps_statistical_name_and_spoken_decimal_readable) ... ok
+test_wrap_preserves_units_and_text (test_media.CaptionTests.test_wrap_preserves_units_and_text) ... ok
+test_missing_and_stale_indexes_fail_before_certification (test_media.DeliveryVerificationTests.test_missing_and_stale_indexes_fail_before_certification) ... ok
+test_verifies_complete_burn_and_rejects_clean_copy_in_both_modes (test_media.DeliveryVerificationTests.test_verifies_complete_burn_and_rejects_clean_copy_in_both_modes) ... ok
+test_audio_cache_regenerates_damaged_wav_and_legacy_receipts (test_media.MediaIntegrationTests.test_audio_cache_regenerates_damaged_wav_and_legacy_receipts) ... ok
+test_real_burn_keeps_caption_inside_the_timed_lower_band (test_media.MediaIntegrationTests.test_real_burn_keeps_caption_inside_the_timed_lower_band) ... ok
+test_exact_covariance_and_variance_identity (test_statistics.SupportingCases.test_exact_covariance_and_variance_identity) ... ok
+test_mortality_percentage_points_and_negative_residual (test_statistics.SupportingCases.test_mortality_percentage_points_and_negative_residual) ... ok
+test_null_centered_intervals_and_clinically_important_regions (test_statistics.SupportingCases.test_null_centered_intervals_and_clinically_important_regions) ... ok
+test_relative_variance_standard_error_and_sample_size (test_statistics.SupportingCases.test_relative_variance_standard_error_and_sample_size) ... ok
+test_stability_vignette_residuals_and_reduced_span (test_statistics.SupportingCases.test_stability_vignette_residuals_and_reduced_span) ... ok
+test_balanced_complements_and_arbitrary_numbers (test_statistics.TrialCases.test_balanced_complements_and_arbitrary_numbers) ... ok
+test_every_assignment_and_signed_contrast_matches_master (test_statistics.TrialCases.test_every_assignment_and_signed_contrast_matches_master) ... ok
+test_forecast_and_observed_means_and_correction (test_statistics.TrialCases.test_forecast_and_observed_means_and_correction) ... ok
+test_heterogeneous_effects_and_unequal_fixed_arms (test_statistics.TrialCases.test_heterogeneous_effects_and_unequal_fixed_arms) ... ok
+test_reject_invalid_patient_partitions (test_statistics.TrialCases.test_reject_invalid_patient_partitions) ... ok
+test_tripling_the_correction_across_the_same_six_assignments (test_statistics.TrialCases.test_tripling_the_correction_across_the_same_six_assignments) ... ok
+test_variance_population_sd_and_individual_errors (test_statistics.TrialCases.test_variance_population_sd_and_individual_errors) ... ok
+test_zero_negative_large_and_permuted_corrections (test_statistics.TrialCases.test_zero_negative_large_and_permuted_corrections) ... ok
+
+----------------------------------------------------------------------
+Ran 27 tests in 9.224s
+
+OK

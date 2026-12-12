@@ -13,9 +13,9 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 from covariate_adjustment.media_scan import scan_video
 
 if __package__:
-    from .build import BUILD, CHAPTERS, FPS
+    from .build import BUILD, CHAPTERS, FPS, INPUTS, build_lock, manifest
 else:
-    from build import BUILD, CHAPTERS, FPS
+    from build import BUILD, CHAPTERS, FPS, INPUTS, build_lock, manifest
 
 
 def load(path):
@@ -100,10 +100,10 @@ def write_strip(path, images, chapter, page):
     page_image.save(path, quality=92, subsampling=0)
 
 
-def review_chapter(video, start, chapter, quality, output):
-    timing = load(BUILD / "timing" / f"{chapter}.json")
+def review_chapter(video, start, chapter, quality, output, references):
+    timing = load(references / "timing" / f"{chapter}.json")
     height = 480 if quality == "preview" else 1080
-    marks = load(BUILD / "marks" / f"{chapter}-{height}p.json")
+    marks = load(references / "marks" / f"{chapter}-{height}p.json")
     points = review_points(timing, marks)
     halfway = timing["duration"] / 2
     representative = min(marks, key=lambda item: abs(item["time"] - halfway))
@@ -132,10 +132,19 @@ def main():
     parser.add_argument("--output", type=Path, help="Defaults to build/review/<quality>.")
     parser.add_argument("--scan", action="store_true", help="Also scan every frame for possible flashes or blanks.")
     args = parser.parse_args()
-    chapters = args.chapters or CHAPTERS
-    if any(chapter not in CHAPTERS for chapter in chapters):
-        parser.error(f"chapters must be zero-padded integers from {CHAPTERS[0]} to {CHAPTERS[-1]}")
+    with build_lock(BUILD):
+        run_review(args, parser)
+
+
+def run_review(args, parser):
     final = BUILD / "deliverables" / "covariate-adjustment.captioned.mp4"
+    snapshot = final.parent / INPUTS
+    use_snapshot = args.quality == "final" and not args.video and snapshot.is_dir()
+    references = snapshot if use_snapshot else BUILD
+    ordered = tuple(item["id"] for item in manifest(snapshot)) if use_snapshot else CHAPTERS
+    chapters = args.chapters or ordered
+    if any(chapter not in ordered for chapter in chapters):
+        parser.error(f"chapters must be zero-padded integers from {ordered[0]} to {ordered[-1]}")
     preview = BUILD / "preview" / "CA{chapter}.mp4"
     template = args.video or str(preview if args.quality == "preview" else final)
     assembled = "{chapter}" not in template
@@ -144,10 +153,10 @@ def main():
             ["ffprobe", "-v", "error", "-show_chapters", "-of", "json", template],
         )).get("chapters", [])
         if chapters_from_video:
-            if len(chapters_from_video) != len(CHAPTERS):
-                parser.error(f"assembled video must contain all {len(CHAPTERS)} chapter markers")
+            if len(chapters_from_video) != len(ordered):
+                parser.error(f"assembled video must contain all {len(ordered)} chapter markers")
             starts = {chapter: float(item["start_time"])
-                      for chapter, item in zip(CHAPTERS, chapters_from_video)}
+                      for chapter, item in zip(ordered, chapters_from_video)}
         elif len(chapters) == 1:
             starts = {chapters[0]: 0}
         else:
@@ -159,7 +168,7 @@ def main():
     runs = []
     for chapter in chapters:
         video = Path(template.format(chapter=chapter))
-        run = review_chapter(video, starts[chapter], chapter, args.quality, output)
+        run = review_chapter(video, starts[chapter], chapter, args.quality, output, references)
         print(f"CA-{chapter} {args.quality}: {len(run['samples'])} decoded samples", flush=True)
         runs.append(run)
     (output / "sample-index.json").write_text(json.dumps(runs, indent=2) + "\n", encoding="utf-8")
@@ -167,8 +176,8 @@ def main():
         if not args.video and args.quality == "final":
             cues = tuple(
                 (starts[chapter] + cue["start"], starts[chapter] + cue["end"])
-                for chapter in CHAPTERS
-                for beat in load(BUILD / "timing" / f"{chapter}.json")["beats"]
+                for chapter in ordered
+                for beat in load(references / "timing" / f"{chapter}.json")["beats"]
                 for cue in beat["cues"]
             )
             scans = [scan_video(final, final.with_name("covariate-adjustment.mp4"), cues=cues, fps=FPS)]

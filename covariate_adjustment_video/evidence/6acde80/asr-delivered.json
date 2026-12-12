@@ -1,0 +1,535 @@
+{
+  "model": "ggml-base.en-q5_1.bin",
+  "model_sha256": "4baf70dd0d7c4247ba2b81fafd9c01005ac77c2f9ef064e00dcf195d0e2fdd2f",
+  "audio_fingerprint": "SHA256=b6b5b1d4067ae1fb40e9c1caaeff2e09ca5bc933cc639aedb567959eae0fe662",
+  "chapters": [
+    {
+      "chapter": "01",
+      "input": "deliverables/covariate-adjustment.mp4",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 4.64,
+          "text": "We randomize four patients to transfusion or usual care."
+        },
+        {
+          "start": 4.64,
+          "end": 11.68,
+          "text": "Mean follow-up hemoglobin in the transfusion arm is a tenth of a gram per deciliter lower."
+        },
+        {
+          "start": 11.68,
+          "end": 14.48,
+          "text": "That arm started a full gram lower."
+        },
+        {
+          "start": 14.48,
+          "end": 22.48,
+          "text": "Before randomization, we chose baseline hemoglobin to forecast follow-up under usual care."
+        },
+        {
+          "start": 22.48,
+          "end": 31.04,
+          "text": "Subtract that forecast gap, the adjusted estimate is +0.9 grams per deciliter. The groups finished"
+        },
+        {
+          "start": 31.04,
+          "end": 37.52,
+          "text": "much closer together than their forecasts suggested. Both groups supplied the outcomes we used for"
+        },
+        {
+          "start": 37.52,
+          "end": 43.68,
+          "text": "the comparison. Why trust an adjustment that changes the sign of a randomized result?"
+        }
+      ],
+      "recognized": "We randomize four patients to transfusion or usual care. Mean follow-up hemoglobin in the transfusion arm is a tenth of a gram per deciliter lower. That arm started a full gram lower. Before randomization, we chose baseline hemoglobin to forecast follow-up under usual care. Subtract that forecast gap, the adjusted estimate is +0.9 grams per deciliter. The groups finished much closer together than their forecasts suggested. Both groups supplied the outcomes we used for the comparison. Why trust an adjustment that changes the sign of a randomized result?",
+      "authored": "We randomize four patients to transfusion or usual care. Mean follow-up hemoglobin in the transfusion arm is a tenth of a gram per deciliter lower. That arm started a full gram lower. Before randomization, we chose baseline hemoglobin to forecast follow-up under usual care. Subtract that forecast gap. The adjusted estimate is plus zero point nine grams per deciliter. The groups finished much closer together than their forecasts suggested. Both groups supplied the outcomes we used for the comparison. Why trust an adjustment that changes the sign of a randomized result?",
+      "token_match_ratio": 0.9674
+    },
+    {
+      "chapter": "02",
+      "input": "deliverables/covariate-adjustment.mp4",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 6.6,
+          "text": "Set the measured outcomes aside, keep just the four baseline forecasts, each pair had"
+        },
+        {
+          "start": 6.6,
+          "end": 10.08,
+          "text": "the same chance of receiving transfusion."
+        },
+        {
+          "start": 10.08,
+          "end": 14.64,
+          "text": "With A and B treated, the forecast difference was -1."
+        },
+        {
+          "start": 14.64,
+          "end": 19.12,
+          "text": "What if the other two patients drew treatment?"
+        },
+        {
+          "start": 19.12,
+          "end": 21.84,
+          "text": "The forecasts stay with the patients."
+        },
+        {
+          "start": 21.84,
+          "end": 24.08,
+          "text": "The group means trade places."
+        },
+        {
+          "start": 24.08,
+          "end": 26.76,
+          "text": "The difference becomes +1."
+        },
+        {
+          "start": 26.76,
+          "end": 29.76,
+          "text": "These two draws cancel on average."
+        },
+        {
+          "start": 29.76,
+          "end": 32.9,
+          "text": "Every draw here has an equally likely reverse."
+        },
+        {
+          "start": 32.9,
+          "end": 35.22,
+          "text": "The next pair cancels too."
+        },
+        {
+          "start": 35.22,
+          "end": 38.4,
+          "text": "The last pair has no forecast gap."
+        },
+        {
+          "start": 38.4,
+          "end": 44.64,
+          "text": "Even a poor forecast cancels as long as it stays fixed across assignments, multiplying"
+        },
+        {
+          "start": 44.64,
+          "end": 49.76,
+          "text": "that gap by a fixed number still gives an average of zero."
+        },
+        {
+          "start": 49.76,
+          "end": 53.32,
+          "text": "Randomization gives us the treatment comparison."
+        },
+        {
+          "start": 53.32,
+          "end": 58.72,
+          "text": "Across assignments, the observed difference averages to the mean effect of assignment"
+        },
+        {
+          "start": 58.72,
+          "end": 60.92,
+          "text": "for these four patients."
+        },
+        {
+          "start": 60.92,
+          "end": 62.72,
+          "text": "We follow all four."
+        },
+        {
+          "start": 62.72,
+          "end": 68.08,
+          "text": "Each outcome corresponds to the patient's assignment, and one patient's assignment has"
+        },
+        {
+          "start": 68.08,
+          "end": 71.24,
+          "text": "no effect on another's outcome."
+        },
+        {
+          "start": 71.24,
+          "end": 76.2,
+          "text": "Subtracting a correction that averages to zero preserves that same mean."
+        },
+        {
+          "start": 76.2,
+          "end": 78.8,
+          "text": "What happens to the spread of the estimates?"
+        }
+      ],
+      "recognized": "Set the measured outcomes aside, keep just the four baseline forecasts, each pair had the same chance of receiving transfusion. With A and B treated, the forecast difference was -1. What if the other two patients drew treatment? The forecasts stay with the patients. The group means trade places. The difference becomes +1. These two draws cancel on average. Every draw here has an equally likely reverse. The next pair cancels too. The last pair has no forecast gap. Even a poor forecast cancels as long as it stays fixed across assignments, multiplying that gap by a fixed number still gives an average of zero. Randomization gives us the treatment comparison. Across assignments, the observed difference averages to the mean effect of assignment for these four patients. We follow all four. Each outcome corresponds to the patient's assignment, and one patient's assignment has no effect on another's outcome. Subtracting a correction that averages to zero preserves that same mean. What happens to the spread of the estimates?",
+      "authored": "Set the measured outcomes aside. Keep just the four baseline forecasts. Each pair had the same chance of receiving transfusion. With A and B treated, the forecast difference was minus one. What if the other two patients drew treatment? The forecasts stay with the patients. The group means trade places. The difference becomes plus one. These two draws cancel on average. Every draw here has an equally likely reverse. The next pair cancels too. The last pair has no forecast gap. Even a poor forecast cancels as long as it stays fixed across assignments. Multiplying that gap by a fixed number still gives an average of zero. Randomization gives us the treatment comparison. Across assignments, the observed difference averages to the mean effect of assignment for these four patients. We follow all four. Each outcome corresponds to the patient's assignment, and one patient's assignment has no effect on another's outcome. Subtracting a correction that averages to zero preserves that same mean. What happens to the spread of the estimates?",
+      "token_match_ratio": 0.9825
+    },
+    {
+      "chapter": "03",
+      "input": "deliverables/covariate-adjustment.mp4",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 4.32,
+          "text": "We can answer that exactly for these four invented patients."
+        },
+        {
+          "start": 4.32,
+          "end": 9.84,
+          "text": "Each has two follow-up values. One with and one without transfusion."
+        },
+        {
+          "start": 9.84,
+          "end": 15.92,
+          "text": "In our example, transfusion adds one gram per deciliter for every patient."
+        },
+        {
+          "start": 15.92,
+          "end": 20.56,
+          "text": "In a real trial we see only the outcome under the treatment assigned."
+        },
+        {
+          "start": 20.56,
+          "end": 24.32,
+          "text": "Here we can work out the outcomes for all six draws."
+        },
+        {
+          "start": 24.32,
+          "end": 27.84,
+          "text": "The vertical line marks the true average effect."
+        },
+        {
+          "start": 27.84,
+          "end": 31.44,
+          "text": "Plus one. Start with our opening draw."
+        },
+        {
+          "start": 31.44,
+          "end": 35.76,
+          "text": "A and B treated. The circle shows the observed difference."
+        },
+        {
+          "start": 35.76,
+          "end": 43.2,
+          "text": "Minus 0.1. Subtract the forecast gap and follow that draw to plus 0.9."
+        },
+        {
+          "start": 43.2,
+          "end": 47.2,
+          "text": "Here adjustment brings the estimate close to the truth."
+        },
+        {
+          "start": 47.2,
+          "end": 52.48,
+          "text": "Now give A and C the transfusion. The raw estimate is 0.8."
+        },
+        {
+          "start": 52.48,
+          "end": 59.6,
+          "text": "Their forecast gap is minus a half. Where will the correction put them?"
+        },
+        {
+          "start": 59.6,
+          "end": 64.16,
+          "text": "The estimate crosses the true effect and lands at 1.3."
+        },
+        {
+          "start": 64.16,
+          "end": 68.88,
+          "text": "Its distance from the truth grew from 2/10 to 3/10."
+        },
+        {
+          "start": 68.88,
+          "end": 73.44,
+          "text": "At the remaining draws, each dot in a row is equally likely."
+        },
+        {
+          "start": 73.44,
+          "end": 78.64,
+          "text": "Equal estimates appear one above the other. Two estimates got closer."
+        },
+        {
+          "start": 78.64,
+          "end": 83.76,
+          "text": "Two went farther. And two stayed put. At the two extremes,"
+        },
+        {
+          "start": 83.76,
+          "end": 87.6,
+          "text": "one transfusion group started lower and the other higher."
+        },
+        {
+          "start": 87.6,
+          "end": 93.36,
+          "text": "Subtracting the forecast gaps pulls both extreme estimates toward the center."
+        },
+        {
+          "start": 93.36,
+          "end": 99.12,
+          "text": "Average all six estimates in either row. Both averages are exactly one."
+        },
+        {
+          "start": 99.12,
+          "end": 104.96,
+          "text": "The unadjusted standard deviation is 0.65. With adjustment,"
+        },
+        {
+          "start": 104.96,
+          "end": 114.16,
+          "text": "it falls to 0.18 grams per deciliter. That spread tells us how sensitive our result is to who drew treatment."
+        }
+      ],
+      "recognized": "We can answer that exactly for these four invented patients. Each has two follow-up values. One with and one without transfusion. In our example, transfusion adds one gram per deciliter for every patient. In a real trial we see only the outcome under the treatment assigned. Here we can work out the outcomes for all six draws. The vertical line marks the true average effect. Plus one. Start with our opening draw. A and B treated. The circle shows the observed difference. Minus 0.1. Subtract the forecast gap and follow that draw to plus 0.9. Here adjustment brings the estimate close to the truth. Now give A and C the transfusion. The raw estimate is 0.8. Their forecast gap is minus a half. Where will the correction put them? The estimate crosses the true effect and lands at 1.3. Its distance from the truth grew from 2/10 to 3/10. At the remaining draws, each dot in a row is equally likely. Equal estimates appear one above the other. Two estimates got closer. Two went farther. And two stayed put. At the two extremes, one transfusion group started lower and the other higher. Subtracting the forecast gaps pulls both extreme estimates toward the center. Average all six estimates in either row. Both averages are exactly one. The unadjusted standard deviation is 0.65. With adjustment, it falls to 0.18 grams per deciliter. That spread tells us how sensitive our result is to who drew treatment.",
+      "authored": "We can answer that exactly for these four invented patients. Each has two follow-up values, one with and one without transfusion. In our example, transfusion adds one gram per deciliter for every patient. In a real trial we see only the outcome under the treatment assigned. Here we can work out the outcomes for all six draws. The vertical line marks the true average effect, plus one. Start with our opening draw, A and B treated. The circle shows the observed difference, minus zero point one. Subtract the forecast gap and follow that draw to plus zero point nine. Here adjustment brings the estimate close to the truth. Now give A and C the transfusion. The raw estimate is zero point eight. Their forecast gap is minus a half. Where will the correction put them? The estimate crosses the true effect and lands at one point three. Its distance from the truth grew from two tenths to three tenths. Add the remaining draws. Each dot in a row is equally likely. Equal estimates appear one above the other. Two estimates got closer, two went farther, and two stayed put. At the two extremes, one transfusion group started lower and the other higher. Subtracting the forecast gaps pulls both extreme estimates toward the center. Average all six estimates in either row. Both averages are exactly one. The unadjusted standard deviation is zero point six five. With adjustment, it falls to zero point one eight grams per deciliter. That spread tells us how sensitive our result is to who drew treatment.",
+      "token_match_ratio": 0.918
+    },
+    {
+      "chapter": "04",
+      "input": "deliverables/covariate-adjustment.mp4",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 3.36,
+          "text": "How much of the forecast gap should we subtract?"
+        },
+        {
+          "start": 3.36,
+          "end": 9.6,
+          "text": "Suppose the protocol had specified three times the gap, keep the same patience."
+        },
+        {
+          "start": 9.6,
+          "end": 11.92,
+          "text": "Forecasts and assignments."
+        },
+        {
+          "start": 11.92,
+          "end": 16.32,
+          "text": "Watch the six adjusted estimates as we increase the correction."
+        },
+        {
+          "start": 16.32,
+          "end": 18.16,
+          "text": "Four move farther out."
+        },
+        {
+          "start": 18.16,
+          "end": 21.84,
+          "text": "The two draws with no forecast gap stay put."
+        },
+        {
+          "start": 21.84,
+          "end": 26.96,
+          "text": "The standard deviation is now 1.33 grams per deciliter."
+        },
+        {
+          "start": 26.96,
+          "end": 30.4,
+          "text": "That's wider than the original unadjusted spread."
+        },
+        {
+          "start": 30.4,
+          "end": 33.12,
+          "text": "The average stays at +1."
+        },
+        {
+          "start": 33.12,
+          "end": 39.36,
+          "text": "We gain precision when the forecast gap tracks the estimation error, and we subtract it at"
+        },
+        {
+          "start": 39.36,
+          "end": 41.04,
+          "text": "a sensible scale."
+        },
+        {
+          "start": 41.04,
+          "end": 43.92,
+          "text": "An irrelevant forecast can add noise too."
+        }
+      ],
+      "recognized": "How much of the forecast gap should we subtract? Suppose the protocol had specified three times the gap, keep the same patience. Forecasts and assignments. Watch the six adjusted estimates as we increase the correction. Four move farther out. The two draws with no forecast gap stay put. The standard deviation is now 1.33 grams per deciliter. That's wider than the original unadjusted spread. The average stays at +1. We gain precision when the forecast gap tracks the estimation error, and we subtract it at a sensible scale. An irrelevant forecast can add noise too.",
+      "authored": "How much of the forecast gap should we subtract? Suppose the protocol had specified three times the gap. Keep the same patients, forecasts and assignments. Watch the six adjusted estimates as we increase the correction. Four move farther out. The two draws with no forecast gap stay put. The standard deviation is now one point three three grams per deciliter. That's wider than the original unadjusted spread. The average stays at plus one. We gain precision when the forecast gap tracks the estimation error and we subtract it at a sensible scale. An irrelevant forecast can add noise too.",
+      "token_match_ratio": 0.9442
+    },
+    {
+      "chapter": "05",
+      "input": "deliverables/covariate-adjustment.mp4",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 7.28,
+          "text": "Consider a randomized sepsis trial. The outcome is death by day 28. Before randomization,"
+        },
+        {
+          "start": 7.28,
+          "end": 12.72,
+          "text": "we choose a rule that uses age and baseline organ failure to forecast each patient's risk"
+        },
+        {
+          "start": 12.72,
+          "end": 21.84,
+          "text": "of death under usual care. The average forecast is 35% in the treatment arm and 30% in control."
+        },
+        {
+          "start": 21.84,
+          "end": 29.28,
+          "text": "By chance, the treatment arm starts 5 percentage points higher. Now look at the deaths we observe"
+        },
+        {
+          "start": 29.28,
+          "end": 37.92,
+          "text": "in those same patients. Mortality is 29% in treatment and 30% in control. The observed difference is"
+        },
+        {
+          "start": 37.92,
+          "end": 46.0,
+          "text": "minus 1 percentage point. Subtract the forecast gap from the observed gap. Minus 1 minus 5 gives"
+        },
+        {
+          "start": 46.0,
+          "end": 53.68,
+          "text": "an adjusted difference of minus 6 percentage points. The estimate favors treatment. Both randomized"
+        },
+        {
+          "start": 53.68,
+          "end": 60.48,
+          "text": "arms supply the observed deaths. Their baseline risks tell us how much of a gap to expect under"
+        },
+        {
+          "start": 60.48,
+          "end": 61.52,
+          "text": "usual care."
+        }
+      ],
+      "recognized": "Consider a randomized sepsis trial. The outcome is death by day 28. Before randomization, we choose a rule that uses age and baseline organ failure to forecast each patient's risk of death under usual care. The average forecast is 35% in the treatment arm and 30% in control. By chance, the treatment arm starts 5 percentage points higher. Now look at the deaths we observe in those same patients. Mortality is 29% in treatment and 30% in control. The observed difference is minus 1 percentage point. Subtract the forecast gap from the observed gap. Minus 1 minus 5 gives an adjusted difference of minus 6 percentage points. The estimate favors treatment. Both randomized arms supply the observed deaths. Their baseline risks tell us how much of a gap to expect under usual care.",
+      "authored": "Consider a randomized sepsis trial. The outcome is death by day twenty-eight. Before randomization, we choose a rule that uses age and baseline organ failure to forecast each patient's risk of death under usual care. The average forecast is thirty-five percent in the treatment arm and thirty percent in control. By chance, the treatment arm starts five percentage points higher. Now look at the deaths we observe in those same patients. Mortality is twenty-nine percent in treatment and thirty percent in control. The observed difference is minus one percentage point. Subtract the forecast gap from the observed gap. Minus one minus five gives an adjusted difference of minus six percentage points. The estimate favors treatment. Both randomized arms supplied the observed deaths. Their baseline risks tell us how much of a gap to expect under usual care.",
+      "token_match_ratio": 0.8945
+    },
+    {
+      "chapter": "06",
+      "input": "deliverables/covariate-adjustment.mp4",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 6.64,
+          "text": "Suppose your trial protocol calls for regression adjustment, which parts of that analysis would"
+        },
+        {
+          "start": 6.64,
+          "end": 13.08,
+          "text": "stay the same if you randomized again.In our example, each patient's prognostic score"
+        },
+        {
+          "start": 13.08,
+          "end": 19.24,
+          "text": "was fixed in advance.We also fixed how much of the score difference to subtract."
+        },
+        {
+          "start": 19.24,
+          "end": 23.48,
+          "text": "A trial can name the predictors and the regression in advance."
+        },
+        {
+          "start": 23.48,
+          "end": 29.18,
+          "text": "Then estimate the coefficients from the trial outcomes.A different assignment can reveal"
+        },
+        {
+          "start": 29.18,
+          "end": 35.4,
+          "text": "different outcomes for the same patients.The fitted coefficients can change with them."
+        },
+        {
+          "start": 35.4,
+          "end": 41.4,
+          "text": "The exact unbiasedness proof depended on keeping the scores and multiplier fixed.For"
+        },
+        {
+          "start": 41.4,
+          "end": 48.4,
+          "text": "a fitted regression, the justification depends on the estimator and design.Some methods rely"
+        },
+        {
+          "start": 48.4,
+          "end": 55.64,
+          "text": "on an approximation that improves with sample size.For the sepsis trial, choose predictors"
+        },
+        {
+          "start": 55.64,
+          "end": 61.68,
+          "text": "measured before randomization. Specify how the analysis will estimate the difference"
+        },
+        {
+          "start": 61.68,
+          "end": 68.68,
+          "text": "in mortality risk across all randomized patients.Use a confidence interval that accounts for"
+        },
+        {
+          "start": 68.68,
+          "end": 71.32,
+          "text": "the estimator and the trial design."
+        }
+      ],
+      "recognized": "Suppose your trial protocol calls for regression adjustment, which parts of that analysis would stay the same if you randomized again.In our example, each patient's prognostic score was fixed in advance.We also fixed how much of the score difference to subtract. A trial can name the predictors and the regression in advance. Then estimate the coefficients from the trial outcomes.A different assignment can reveal different outcomes for the same patients.The fitted coefficients can change with them. The exact unbiasedness proof depended on keeping the scores and multiplier fixed.For a fitted regression, the justification depends on the estimator and design.Some methods rely on an approximation that improves with sample size.For the sepsis trial, choose predictors measured before randomization. Specify how the analysis will estimate the difference in mortality risk across all randomized patients.Use a confidence interval that accounts for the estimator and the trial design.",
+      "authored": "Suppose your trial protocol calls for regression adjustment. Which parts of that analysis would stay the same if you randomized again? In our example, each patient's prognostic score was fixed in advance. We also fixed how much of the score difference to subtract. A trial can name the predictors and the regression in advance, then estimate the coefficients from the trial outcomes. A different assignment can reveal different outcomes for the same patients. The fitted coefficients can change with them. The exact unbiasedness proof depended on keeping the scores and multiplier fixed. For a fitted regression, the justification depends on the estimator and design. Some methods rely on an approximation that improves with sample size. For the sepsis trial, choose predictors measured before randomization. Specify how the analysis will estimate the difference in mortality risk across all randomized patients. Use a confidence interval that accounts for the estimator and the trial design.",
+      "token_match_ratio": 1.0
+    },
+    {
+      "chapter": "07",
+      "input": "deliverables/covariate-adjustment.mp4",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 5.76,
+          "text": "Consider a separate mortality trial, both analyses estimate zero difference, in the risk of death"
+        },
+        {
+          "start": 5.76,
+          "end": 12.48,
+          "text": "between the treatment and control arms. Suppose five fewer deaths per hundred patients would"
+        },
+        {
+          "start": 12.48,
+          "end": 19.04,
+          "text": "be an important benefit, and five additional deaths per hundred would meet our threshold for harm."
+        },
+        {
+          "start": 19.04,
+          "end": 27.12,
+          "text": "Mark those thresholds before looking at the results. The unadjusted 95% confidence interval"
+        },
+        {
+          "start": 27.12,
+          "end": 34.96,
+          "text": "runs from -6 to +6 percentage points. With adjustment, the estimate is still zero. The"
+        },
+        {
+          "start": 34.96,
+          "end": 44.16,
+          "text": "adjusted confidence interval runs from -4.2 to +4.2 percentage points, which interval still"
+        },
+        {
+          "start": 44.16,
+          "end": 47.28,
+          "text": "allows five additional deaths per hundred treated."
+        },
+        {
+          "start": 49.84,
+          "end": 56.8,
+          "text": "The unadjusted interval includes that much harm. It also includes a benefit of the same size."
+        },
+        {
+          "start": 56.8,
+          "end": 62.72,
+          "text": "The adjusted interval excludes effects that large in either direction, a smaller benefit,"
+        },
+        {
+          "start": 62.72,
+          "end": 68.24,
+          "text": "a smaller harm, and zero effect all remain compatible, with the adjusted result."
+        }
+      ],
+      "recognized": "Consider a separate mortality trial, both analyses estimate zero difference, in the risk of death between the treatment and control arms. Suppose five fewer deaths per hundred patients would be an important benefit, and five additional deaths per hundred would meet our threshold for harm. Mark those thresholds before looking at the results. The unadjusted 95% confidence interval runs from -6 to +6 percentage points. With adjustment, the estimate is still zero. The adjusted confidence interval runs from -4.2 to +4.2 percentage points, which interval still allows five additional deaths per hundred treated. The unadjusted interval includes that much harm. It also includes a benefit of the same size. The adjusted interval excludes effects that large in either direction, a smaller benefit, a smaller harm, and zero effect all remain compatible, with the adjusted result.",
+      "authored": "Consider a separate mortality trial. Both analyses estimate zero difference in the risk of death between the treatment and control arms. Suppose five fewer deaths per hundred patients would be an important benefit, and five additional deaths per hundred would meet our threshold for harm. Mark those thresholds before looking at the results. The unadjusted ninety-five percent confidence interval runs from minus six to plus six percentage points. With adjustment, the estimate is still zero. The adjusted confidence interval runs from minus four point two to plus four point two percentage points. Which interval still allows five additional deaths per hundred treated? The unadjusted interval includes that much harm. It also includes a benefit of the same size. The adjusted interval excludes effects that large in either direction. A smaller benefit, a smaller harm, and zero effect all remain compatible with the adjusted result.",
+      "token_match_ratio": 0.922
+    }
+  ]
+}

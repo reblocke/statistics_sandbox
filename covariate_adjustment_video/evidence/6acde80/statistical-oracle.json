@@ -1,0 +1,60 @@
+{
+  "source": "data/trial.json",
+  "rows": {
+    "AB": {
+      "forecast": "-1",
+      "raw": "-1/10",
+      "adjusted": "9/10",
+      "triple": "29/10"
+    },
+    "AC": {
+      "forecast": "-1/2",
+      "raw": "4/5",
+      "adjusted": "13/10",
+      "triple": "23/10"
+    },
+    "AD": {
+      "forecast": "0",
+      "raw": "1",
+      "adjusted": "1",
+      "triple": "1"
+    },
+    "BC": {
+      "forecast": "0",
+      "raw": "1",
+      "adjusted": "1",
+      "triple": "1"
+    },
+    "BD": {
+      "forecast": "1/2",
+      "raw": "6/5",
+      "adjusted": "7/10",
+      "triple": "-3/10"
+    },
+    "CD": {
+      "forecast": "1",
+      "raw": "21/10",
+      "adjusted": "11/10",
+      "triple": "-9/10"
+    }
+  },
+  "means": [
+    1,
+    1,
+    1
+  ],
+  "variances": [
+    "5/12",
+    "1/30",
+    "53/30"
+  ],
+  "standard_deviations": [
+    0.6454972243679028,
+    0.18257418583505536,
+    1.3291601358251257
+  ],
+  "worse": [
+    "AC",
+    "BD"
+  ]
+}

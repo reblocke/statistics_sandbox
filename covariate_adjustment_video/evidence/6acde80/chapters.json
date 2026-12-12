@@ -1,0 +1,51 @@
+[
+  {
+    "chapter": "01",
+    "title": "Why did the estimate change sign?",
+    "start": 0.0,
+    "end": 44.2,
+    "duration": 44.2
+  },
+  {
+    "chapter": "02",
+    "title": "What cancels under randomization?",
+    "start": 44.2,
+    "end": 123.43333333333334,
+    "duration": 79.23333333333333
+  },
+  {
+    "chapter": "03",
+    "title": "How much do six estimates vary?",
+    "start": 123.43333333333334,
+    "end": 237.5,
+    "duration": 114.06666666666666
+  },
+  {
+    "chapter": "04",
+    "title": "What if the correction is too large?",
+    "start": 237.5,
+    "end": 281.8666666666667,
+    "duration": 44.36666666666667
+  },
+  {
+    "chapter": "05",
+    "title": "From hemoglobin to mortality risk",
+    "start": 281.8666666666667,
+    "end": 343.9,
+    "duration": 62.03333333333333
+  },
+  {
+    "chapter": "06",
+    "title": "What changes with a fitted regression?",
+    "start": 343.9,
+    "end": 415.7,
+    "duration": 71.8
+  },
+  {
+    "chapter": "07",
+    "title": "Which effects does the interval exclude?",
+    "start": 415.7,
+    "end": 485.7,
+    "duration": 70.0
+  }
+]

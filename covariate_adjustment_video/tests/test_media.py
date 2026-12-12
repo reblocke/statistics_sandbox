@@ -167,36 +167,57 @@ class DeliveryVerificationTests(unittest.TestCase):
                                 SIZES={"preview": size, "final": size})
         change.start()
         self.addCleanup(change.stop)
-        title = "A captioned experiment"
-        text = "One test caption."
-        frames = 60
-        build.write_json(root / "chapters.json", [{"id": "01", "scene": "CA01", "title": title}])
-        build.write_json(root / "narration" / "01.json",
-                         {"title": title, "beats": [{"id": "test", "cues": [text]}]})
-        wav = scratch / "audio" / "01.wav"
-        build.write_wave(wav, build.silence(0.3) + voiced_signal(1.3) + build.silence(0.4))
-        cue = {"start": 0.3, "end": 1.6, "speech_start": 0.3, "speech_end": 1.6,
-               "lines": [text], "text": text}
-        receipt = {"title": title, "chapter": "01", "duration": 2.0, "frames": frames,
-                   "backend": "test tone", "wav_sha256": build.file_sha256(wav),
-                   "beats": [{"id": "test", "start": 0, "end": 2.0, "cues": [cue]}]}
-        build.write_json(scratch / "timing" / "01.json", receipt)
-        metadata = build.write_sidecars([receipt], [cue])
         self.clean = build.OUT / f"{build.NAME}.mp4"
         self.captioned = build.OUT / f"{build.NAME}.captioned.mp4"
-        log = scratch / "ffmpeg.log"
+        raw = build.raw_video("01", "final")
+        raw.parent.mkdir(parents=True)
         build.run(["ffmpeg", "-nostdin", "-v", "error", "-f", "lavfi", "-i",
-                   "color=c=#101820:s=854x480:r=30:d=2", "-i", wav, "-i", metadata,
-                   "-map", "0:v", "-map", "1:a", "-map_metadata", "2", "-map_chapters", "2",
-                   "-c:v", "libx264", "-c:a", "aac", self.clean], log=log)
-        build.burn_captions(self.clean, self.captioned, [cue], frames, size, log)
+                   "color=c=#101820:s=854x480:r=30:d=3", "-c:v", "libx264", raw])
+        # The small encoded fixture takes the place of Manim's output.
+        self.source = patch.object(build, "render_source", side_effect=lambda chapter, quality:
+                                   build.file_sha256(build.BUILD / "timing" / f"{chapter}.json"))
+        self.source.start()
+        self.addCleanup(self.source.stop)
+        self.prepare_chapter("A captioned experiment")
+
+    def prepare_chapter(self, title):
+        chapter = {"id": "01", "scene": "CA01", "title": title}
+        texts = ["One test caption.", "Read this value."]
+        build.write_json(build.ROOT / "chapters.json", [chapter])
+        build.write_json(build.ROOT / "narration/01.json",
+                         {"title": title, "beats": [{"id": "correction", "cues": texts}]})
+        wav = build.BUILD / "audio/01.wav"
+        build.write_wave(wav, build.silence(0.15) + voiced_signal(1.1) + build.silence(0.2)
+                         + voiced_signal(1.15) + build.silence(0.4))
+        cues = [{"text": text, "lines": [text], "start": start, "speech_start": start,
+                 "end": end, "speech_end": end}
+                for text, start, end in zip(texts, (0.15, 1.45), (1.25, 2.6))]
+        receipt = {"title": title, "chapter": "01", "duration": 3.0, "frames": 90,
+                   "backend": "test tone", "wav_sha256": build.file_sha256(wav),
+                   "beats": [{"id": "correction", "start": 0, "end": 3.0, "cues": cues}]}
+        build.write_json(build.BUILD / "timing/01.json", receipt)
+        raw = build.raw_video("01", "final")
+        marks = build.render_marks("01", "final")
+        build.write_json(marks, [{"name": "adjusted-estimate", "time": 1.5}])
+        build.write_json(raw.with_suffix(".json"), {"source": build.render_source("01", "final"),
+                         "video_sha256": build.file_sha256(raw), "marks_sha256": build.file_sha256(marks),
+                         "frames": 90, "manim_frames": 90})
+
+    def install(self, *, decode=False):
+        with redirect_stdout(StringIO()):
+            build.assemble(decode=decode)
+
+    def installed_hashes(self):
+        return {p.relative_to(build.OUT): build.file_sha256(p)
+                for p in build.OUT.rglob("*") if p.is_file()}
 
     def test_verifies_complete_burn_and_rejects_clean_copy_in_both_modes(self):
+        self.install()
         with redirect_stdout(StringIO()):
             build.verify(decode=True)
         report = build.read_json(build.OUT / "verification.json")
-        self.assertEqual(report["burned_caption_scan"]["frames_scanned"], 60)
-        self.assertEqual(report["burned_caption_scan"]["cues_checked"], 1)
+        self.assertEqual(report["burned_caption_scan"]["frames_scanned"], 90)
+        self.assertEqual(report["burned_caption_scan"]["cues_checked"], 2)
         manifest = build.OUT / "SHA256SUMS"
         checksums = manifest.read_bytes()
         self.assertEqual(len(checksums.splitlines()), 8)
@@ -208,6 +229,9 @@ class DeliveryVerificationTests(unittest.TestCase):
                 self.assertEqual(manifest.read_bytes(), checksums)
 
     def test_missing_and_stale_indexes_fail_before_certification(self):
+        self.install()
+        hashes = (build.OUT / "SHA256SUMS").read_bytes()
+        report = (build.OUT / "verification.json").read_bytes()
         for name in ("chapters.md", "chapters.json"):
             path = build.OUT / name
             original = path.read_text()
@@ -218,9 +242,66 @@ class DeliveryVerificationTests(unittest.TestCase):
                 path.write_text(original.replace("A captioned experiment", "Stale chapter title"))
                 with self.assertRaisesRegex(ValueError, name):
                     build.verify(decode=True)
-                self.assertFalse((build.OUT / "verification.json").exists())
-                self.assertFalse((build.OUT / "SHA256SUMS").exists())
+                self.assertEqual((build.OUT / "verification.json").read_bytes(), report)
+                self.assertEqual((build.OUT / "SHA256SUMS").read_bytes(), hashes)
                 path.write_text(original)
+
+    def test_caption_failure_preserves_installed_bundle_and_retry_replaces_it(self):
+        self.install(decode=True)
+        build.write_text(build.OUT / "local-notes.txt", "Keep these notes.")
+        old = self.installed_hashes()
+        self.prepare_chapter("A revised experiment")
+        with patch.dict("os.environ", {"CA_CAPTION_FONT": str(build.ROOT / "missing.ttf")}):
+            with self.assertRaisesRegex(ValueError, "CA_CAPTION_FONT"):
+                self.install(decode=True)
+        self.assertEqual(self.installed_hashes(), old)
+        # The working narration and timing have already changed.
+        with redirect_stdout(StringIO()):
+            build.verify(decode=True)
+        self.assertEqual(self.installed_hashes(), old)
+        self.install(decode=True)
+        new = self.installed_hashes()
+        for path in (self.clean, self.captioned, build.OUT / "chapters.md", build.OUT / "transcript.md"):
+            self.assertNotEqual(old[path.relative_to(build.OUT)], new[path.relative_to(build.OUT)])
+        self.assertEqual((build.OUT / "local-notes.txt").read_text(), "Keep these notes.")
+        self.assertEqual(build.read_json(build.OUT / "verification.json")["editorial_timing"], {
+            "runtime_seconds": 3.0, "opening_speech_end_seconds": 2.6, "opening_reveal_seconds": 1.5,
+        })
+
+    def test_late_checksum_failure_does_not_install_partial_results(self):
+        self.install()
+        old = self.installed_hashes()
+        real_write = build.write_text
+
+        def fail_checksums(path, text):
+            if path.name == "SHA256SUMS":
+                self.assertTrue((path.parent / "verification.json").exists())
+                raise OSError("simulated checksum write failure")
+            real_write(path, text)
+
+        with patch.object(build, "write_text", side_effect=fail_checksums):
+            for action in (build.verify, build.assemble):
+                with self.subTest(action=action.__name__):
+                    with self.assertRaisesRegex(OSError, "checksum write"):
+                        action(decode=True)
+                    self.assertEqual(self.installed_hashes(), old)
+
+    def test_standalone_assemble_rejects_damaged_picture_before_install(self):
+        self.install()
+        old = self.installed_hashes()
+        build.raw_video("01", "final").write_bytes(b"truncated")
+        with self.assertRaisesRegex(ValueError, "render --quality final 01"):
+            self.install()
+        self.assertEqual(self.installed_hashes(), old)
+
+    def test_retained_marks_cannot_be_replaced_without_detection(self):
+        self.install()
+        saved = (build.OUT / "SHA256SUMS").read_bytes()
+        marks = build.OUT / build.INPUTS / "marks" / build.render_marks("01", "final").name
+        build.write_json(marks, [{"name": "adjusted-estimate", "time": 0}])
+        with self.assertRaisesRegex(ValueError, "Retained verification inputs"):
+            build.verify()
+        self.assertEqual((build.OUT / "SHA256SUMS").read_bytes(), saved)
 
 
 if __name__ == "__main__":

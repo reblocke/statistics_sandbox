@@ -27,11 +27,33 @@ Set `CA_BUILD_DIR` to stage an independent build. The default is `build/`. The s
 
 For an optional offline speech-recognition audit, run `python scripts/check_intelligibility.py /path/to/local-model.bin` in an environment with `pywhispercpp==1.5.1`. The receipt identifies the model and delivered audio by checksum.
 
+Both `build` and `assemble` verify a complete candidate before replacing `build/deliverables/`. `build --decode` also decodes both full movies before installation. Writers share a lock per build directory. Replacing an existing delivery uses a same-filesystem atomic directory exchange on macOS or Linux. If that operation fails, the previous release stays installed.
+
+The film must fit within 8:45, and the opening adjusted estimate must be visible and fully spoken by 0:30. `verification.json` records the measured runtime and both opening times. Each delivery keeps its reference recordings, scripts, measured timings and render marks under `.verification-inputs/`. Include that directory when copying a delivery for verification. A delivery made by the earlier builder needs one `build --decode` to create these references. The first render after the upgrade regenerates chapter caches whose stamps lack picture or mark hashes.
+
+To audit one chapter in the delivered film, append its number to the speech-audit command, for example `02`. The audit reads that chapter’s start and end from the movie. With no chapter numbers, it checks the entire film. Add `--wav` to check individual working recordings before assembly.
+
 ## Sources and outputs
 
 - `chapters.json` sets the production order. `narration/NN.json` contains the spoken cues and reading holds. `data/trial.json` and `data/illustrations.json` supply the synthetic fixtures.
 - `build/deliverables/` contains both MP4s, SRT, WebVTT, the spoken transcript, chapter indexes in Markdown and JSON, the machine verification report and the checksum manifest.
 - `build/preview/` contains narrated chapter previews. The measured timings, reveal marks, command logs and ordered frame samples live under `build/timing/`, `build/marks/`, `build/logs/` and `build/review/`.
+
+## Replay the review
+
+The archived records identify the exact film reviewed on December 12, 2026. They include the independent viewer's observations, measured cue times, playback record, original delivery checksums and two images from the captioned film. A fresh checkout can open this evidence directly. [Reviewed release](evidence/6acde80/README.md)
+
+Run these commands from this directory to generate new measurements in `build/review/replay/`. Set `CA_BUILD_DIR` consistently when using a separate build directory. Reveal and speech comparisons read the installed release’s own timings. The original `6acde80` captioned film predates retained inputs and can also be checked using its matching build caches. The joined preview uses the first four rendered chapter previews.
+
+| Check | Command | Result |
+|---|---|---|
+| Enumerate all six assignments independently | `uv run --locked python scripts/replay_review.py arithmetic` | Exact means, variances and the draws moved farther from the truth |
+| Check the 39 selected reveals | `uv run --locked python scripts/replay_review.py reveals` | Settled animation times, authored cues, decoded picture times and a contact sheet per chapter |
+| Compare all delivered speech cues with their source WAVs | `uv run --locked python scripts/replay_review.py audio` | Cue-level RMS-envelope correlations and measured lags on a 5 ms grid |
+| Play the clean film through at native speed | `uv run --locked python scripts/replay_review.py playback` | Elapsed decoding time, the movie hash and one picture every three seconds |
+| Join chapters 01–04 after rendering their previews | `uv run --locked python scripts/replay_review.py prototype` | Narrated `first-four.mp4` and `first-four.captioned.mp4` |
+
+The full-picture scan and optional offline speech-recognition commands are listed under [Reproduce the build](#reproduce-the-build). A viewer assessing a different film should identify its media hashes in the new review.
 
 ## Interpreting the examples
 

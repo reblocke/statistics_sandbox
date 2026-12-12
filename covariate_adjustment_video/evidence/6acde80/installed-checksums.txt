@@ -1,0 +1,8 @@
+chapters.json: OK
+chapters.md: OK
+covariate-adjustment.captioned.mp4: OK
+covariate-adjustment.mp4: OK
+covariate-adjustment.srt: OK
+covariate-adjustment.vtt: OK
+transcript.md: OK
+verification.json: OK

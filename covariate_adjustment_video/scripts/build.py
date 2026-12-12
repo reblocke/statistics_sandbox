@@ -20,6 +20,10 @@ import sys
 from tempfile import TemporaryDirectory
 import wave
 
+if __package__:
+    from .release_files import build_lock, staged_delivery
+else:
+    from release_files import build_lock, staged_delivery
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = Path(os.environ.get("CA_BUILD_DIR", ROOT / "build")).resolve()
@@ -32,8 +36,10 @@ MAX_RATE = 17
 SIZES = {"preview": (854, 480), "final": (1920, 1080)}
 NAME = "covariate-adjustment"
 OUT = BUILD / "deliverables"
-DELIVERY_FILES = (f"{NAME}.mp4", f"{NAME}.captioned.mp4", f"{NAME}.srt", f"{NAME}.vtt",
+MOVIES = (f"{NAME}.mp4", f"{NAME}.captioned.mp4")
+DELIVERY_FILES = (*MOVIES, f"{NAME}.srt", f"{NAME}.vtt",
                   "transcript.md", "chapters.md", "chapters.json")
+INPUTS = ".verification-inputs"
 
 
 def run(args, *, log=None, capture=False, input_data=None):
@@ -129,8 +135,8 @@ def wrap(text):
     return [left, right]
 
 
-def narration(chapter):
-    path = ROOT / "narration" / f"{chapter}.json"
+def narration(chapter, root=None):
+    path = (ROOT if root is None else root) / "narration" / f"{chapter}.json"
     script = read_json(path)
     if not script.get("title") or not script.get("beats"):
         raise ValueError(f"{path.name}: expected title and nonempty beats")
@@ -320,8 +326,8 @@ def build_audio(chapter, args):
     return stamp
 
 
-def manifest():
-    ordered = read_json(ROOT / "chapters.json")
+def manifest(root=None):
+    ordered = read_json((ROOT if root is None else root) / "chapters.json")
     if not ordered:
         raise ValueError("The chapter manifest is empty.")
     for index, item in enumerate(ordered, 1):
@@ -333,14 +339,14 @@ def manifest():
 CHAPTERS = tuple(item["id"] for item in manifest())
 
 
-def timing(chapter):
-    return read_json(BUILD / "timing" / f"{chapter}.json")
+def timing(chapter, root=None):
+    return read_json((BUILD if root is None else root) / "timing" / f"{chapter}.json")
 
 
-def measured_chapters():
+def measured_chapters(root=None):
     receipts = []
-    for item in manifest():
-        receipt = timing(item["id"])
+    for item in manifest(root):
+        receipt = timing(item["id"], root)
         if (receipt["chapter"], receipt["title"]) != (item["id"], item["title"]):
             raise ValueError(f"CA-{item['id']}: timing does not match the ordered chapter manifest.")
         receipts.append(receipt)
@@ -393,28 +399,121 @@ def render_source(chapter, quality):
                   chapter, width, height, FPS)
 
 
+def render_marks(chapter, quality):
+    return BUILD / "marks" / f"{chapter}-{SIZES[quality][1]}p.json"
+
+
+def matches_sha256(path, expected):
+    try:
+        return isinstance(expected, str) and file_sha256(path) == expected
+    except OSError:
+        return False
+
+
+def validated_render(chapter, quality):
+    """Only a current source and both original output files constitute a cache hit."""
+    video = raw_video(chapter, quality)
+    try:
+        stamp = read_json(video.with_suffix(".json"))
+        frames = timing(chapter)["frames"]
+        if (not isinstance(stamp, dict) or stamp.get("source") != render_source(chapter, quality)
+            or type(stamp.get("frames")) is not int or stamp["frames"] != frames
+            or type(stamp.get("manim_frames")) is not int or abs(stamp["manim_frames"] - frames) > 1):
+            raise ValueError("missing or stale source/frame receipt")
+        if not matches_sha256(video, stamp.get("video_sha256")):
+            raise ValueError("picture digest missing or mismatched")
+        if not matches_sha256(render_marks(chapter, quality), stamp.get("marks_sha256")):
+            raise ValueError("reveal marks digest missing or mismatched")
+    except (KeyError, OSError, TypeError, ValueError) as error:
+        raise ValueError(
+            f"CA-{chapter} {quality} cache is invalid ({error}). "
+            f"Run: python scripts/build.py render --quality {quality} {chapter}"
+        ) from error
+    return stamp
+
+
+def check_marks(marks, duration):
+    if not isinstance(marks, list) or not marks:
+        raise ValueError("Expected a nonempty list of render marks.")
+    # NarratedScene writes mark times to the nearest millisecond.
+    last_mark_time = round(duration, 3)
+    for mark in marks:
+        if (not isinstance(mark, dict) or not isinstance(mark.get("name"), str) or not mark["name"]
+            or type(mark.get("time")) not in (int, float) or not 0 <= mark["time"] <= last_mark_time):
+            raise ValueError(f"Invalid render mark for a {duration:g} s chapter: {mark!r}")
+
+
+NO_RENDER_YET = object()
+
+
+def check_editorial_timing(receipts, marks=NO_RENDER_YET):
+    """Measure the complete film and the spoken and settled visual answers in CA-01."""
+    if not receipts or not all(isinstance(receipt, dict) for receipt in receipts):
+        raise ValueError("Expected chapter timing receipts.")
+    if receipts[0].get("chapter") != "01":
+        raise ValueError("The first timing receipt must be CA-01.")
+    counts = [receipt.get("frames") for receipt in receipts]
+    if any(type(count) is not int or count <= 0 for count in counts):
+        raise ValueError("Expected a positive integer frame count for every chapter.")
+    total_frames = sum(counts)
+    if total_frames > 525 * FPS:
+        raise ValueError(f"Film runs {total_frames / FPS:.3f} s, exceeding 8:45 (525 s).")
+
+    try:
+        correction, = [beat for beat in receipts[0]["beats"] if beat["id"] == "correction"]
+        speech_end = correction["cues"][1]["speech_end"]
+    except (IndexError, KeyError, TypeError, ValueError) as error:
+        raise ValueError("Expected the CA-01 correction beat and the speech end of its second cue.") from error
+    opening_duration = counts[0] / FPS
+    if type(speech_end) not in (int, float) or not 0 <= speech_end <= opening_duration:
+        raise ValueError(f"Invalid CA-01 opening answer speech end: {speech_end!r}")
+    if speech_end > 30:
+        raise ValueError(f"CA-01 spoken answer finishes at {speech_end:.6f} s, after 0:30.")
+
+    reveal = None
+    if marks is not NO_RENDER_YET:
+        check_marks(marks, opening_duration)
+        times = [mark["time"] for mark in marks if mark["name"] == "adjusted-estimate"]
+        if len(times) != 1:
+            raise ValueError("Expected one CA-01 adjusted-estimate render mark.")
+        reveal = times[0]
+        if reveal > 30:
+            raise ValueError(f"CA-01 adjusted-estimate reveal settles at {reveal:.6f} s, after 0:30.")
+    return {"runtime_seconds": total_frames / FPS, "opening_speech_end_seconds": speech_end,
+            "opening_reveal_seconds": reveal}
+
+
 def render_video(chapter, quality):
     receipt = timing(chapter)
     width, height = SIZES[quality]
     video = raw_video(chapter, quality)
     stamp = video.with_suffix(".json")
     scene_entry = ROOT / "src" / "covariate_adjustment" / "scenes.py"
-    key = render_source(chapter, quality)
     log = BUILD / "logs" / f"render-{quality}-{chapter}.log"
-    if video.is_file() and stamp.is_file() and read_json(stamp).get("source") == key:
+    try:
+        record = validated_render(chapter, quality)
+    except ValueError:
+        record = None
+    if record is not None:
         print(f"CA-{chapter} {quality} render cache hit", flush=True)
     else:
+        key = render_source(chapter, quality)
         video.parent.mkdir(parents=True, exist_ok=True)
         scratch = BUILD / "manim"
         scratch.mkdir(parents=True, exist_ok=True)
         with TemporaryDirectory(prefix=f"{quality}-{chapter}-", dir=scratch) as temporary:
+            # Manim reads this chapter's clock and emits its marks in the same private build.
+            work = Path(temporary)
+            (work / "timing").mkdir()
+            shutil.copyfile(BUILD / "timing" / f"{chapter}.json", work / "timing" / f"{chapter}.json")
             run(
-                [sys.executable, "-m", "manim", "render", "--renderer", "cairo", "--format", "mp4",
+                ["env", f"CA_BUILD_DIR={work}", sys.executable, "-m", "manim",
+                 "render", "--renderer", "cairo", "--format", "mp4",
                  "--progress_bar", "none", "--disable_caching", "--media_dir", temporary,
                  "-r", f"{width},{height}", "--fps", FPS, "-o", f"CA{chapter}.mp4",
                  scene_entry, f"CA{chapter}"], log=log
             )
-            rendered = list(Path(temporary).glob(f"videos/*/*/CA{chapter}.mp4"))
+            rendered = list(work.glob(f"videos/*/*/CA{chapter}.mp4"))
             if len(rendered) != 1:
                 raise RuntimeError(f"Unable to locate rendered CA-{chapter} file. See {log}")
             info = video_parameters(rendered[0])
@@ -424,33 +523,47 @@ def render_video(chapter, quality):
                 raise ValueError(
                     f"CA-{chapter}: scene emitted {actual} frames. Timing specifies {expect}. See {log}"
                 )
+            candidate = work / "normalized.mp4"
             if actual < expect:
                 # Cairo static wait truncates any fractional frame at a segment boundary.
                 run(
                     ["ffmpeg", "-nostdin", "-y", "-v", "warning", "-i", rendered[0],
                      "-vf", "tpad=stop_mode=clone:stop=1", "-frames:v", expect,
                      "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "veryfast",
-                     "-crf", "19", video], log=log
+                     "-crf", "19", candidate], log=log
                 )
             elif actual > expect:
                 run(
                     ["ffmpeg", "-nostdin", "-y", "-v", "warning", "-i", rendered[0],
-                     "-frames:v", expect, "-c:v", "copy", video], log=log
+                     "-frames:v", expect, "-c:v", "copy", candidate], log=log
                 )
             else:
-                rendered[0].replace(video)
-        info = video_parameters(video)
-        if (int(info["nb_frames"]), info["width"], info["height"], info["r_frame_rate"]) != (
-            expect, width, height, f"{FPS}/1"
-        ):
-            raise ValueError(f"CA-{chapter} emitted unexpected format: {video}")
-        write_json(stamp, {"source": key, "manim_frames": actual, "frames": expect})
+                candidate = rendered[0]
+            info = video_parameters(candidate)
+            if (int(info["nb_frames"]), info["width"], info["height"], info["r_frame_rate"]) != (
+                expect, width, height, f"{FPS}/1"
+            ):
+                raise ValueError(f"CA-{chapter} emitted unexpected format: {candidate}")
+            marks = render_marks(chapter, quality)
+            fresh_marks = work / "marks" / marks.name
+            try:
+                check_marks(read_json(fresh_marks), expect / FPS)
+            except (OSError, ValueError) as error:
+                raise ValueError(f"CA-{chapter} did not produce valid {quality} reveal marks: {error}") from error
+            record = {"source": key, "manim_frames": actual, "frames": expect,
+                      "video_sha256": file_sha256(candidate), "marks_sha256": file_sha256(fresh_marks)}
+            marks.parent.mkdir(parents=True, exist_ok=True)
+            candidate.replace(video)
+            fresh_marks.replace(marks)
+            write_json(stamp, record)
         print(f"CA-{chapter} {quality} rendered ({expect} frames)", flush=True)
     if quality == "preview":
         destination = BUILD / "preview" / f"CA{chapter}.mp4"
-        if not destination.is_file() or destination.stat().st_mtime < video.stat().st_mtime:
+        if not matches_sha256(destination, record.get("preview_sha256")):
             mux(["-i", video, "-i", BUILD / "audio" / f"{chapter}.wav"],
                 destination, audio_filters(receipt["frames"]), logs=log)
+            record["preview_sha256"] = file_sha256(destination)
+            write_json(stamp, record)
     return video
 
 
@@ -520,16 +633,14 @@ def chapter_indexes(receipts):
     return rows, "\n".join(index) + "\n", "\n".join(metadata) + "\n"
 
 
-def write_sidecars(receipts, cues):
+def write_sidecars(output, receipts, cues, chapter_meta):
     rows, index, metadata = chapter_indexes(receipts)
     for kind in ("srt", "vtt"):
-        write_text(OUT / f"{NAME}.{kind}", subtitle(cues, kind))
-    write_text(OUT / "transcript.md", transcript_text(receipts))
-    write_text(OUT / "chapters.md", index)
-    write_json(OUT / "chapters.json", rows)
-    chapter_meta = BUILD / "assembly" / "chapters.ffmeta"
+        write_text(output / f"{NAME}.{kind}", subtitle(cues, kind))
+    write_text(output / "transcript.md", transcript_text(receipts))
+    write_text(output / "chapters.md", index)
+    write_json(output / "chapters.json", rows)
     write_text(chapter_meta, metadata)
-    return chapter_meta
 
 
 def metadata_value(text):
@@ -629,52 +740,82 @@ def burn_captions(source, destination, cues, frames, size, log):
     temporary_video.replace(destination)
 
 
-def assemble():
-    receipts = measured_chapters()
-    check_frame_timing(receipts)
+def retain_inputs(output, receipts):
+    """Copy the exact references used for this delivery independently of mutable caches."""
+    inputs = output / INPUTS
+    for directory in ("audio", "timing", "narration", "marks", "renders"):
+        (inputs / directory).mkdir(parents=True)
+    shutil.copyfile(ROOT / "chapters.json", inputs / "chapters.json")
     for receipt in receipts:
         chapter = receipt["chapter"]
-        picture = raw_video(chapter, "final")
-        receipt_path = picture.with_suffix(".json")
-        if (not picture.is_file() or not receipt_path.is_file()
-            or read_json(receipt_path)["source"] != render_source(chapter, "final")):
-            raise ValueError(f"CA-{chapter}: final picture is missing or stale. Render that chapter.")
+        stamp = validated_render(chapter, "final")
+        wav = BUILD / "audio" / f"{chapter}.wav"
+        if not audio_matches_receipt(wav, receipt):
+            raise ValueError(f"CA-{chapter} PCM changed after alignment.")
+        shutil.copyfile(wav, inputs / "audio" / wav.name)
+        shutil.copyfile(BUILD / "timing" / f"{chapter}.json", inputs / "timing" / f"{chapter}.json")
+        shutil.copyfile(ROOT / "narration" / f"{chapter}.json", inputs / "narration" / f"{chapter}.json")
+        marks = render_marks(chapter, "final")
+        shutil.copyfile(marks, inputs / "marks" / marks.name)
+        write_json(inputs / "renders" / f"{chapter}.json", stamp)
+    return inputs
+
+
+def reference_hashes(inputs):
+    return {p.relative_to(inputs).as_posix(): file_sha256(p) for p in sorted(inputs.rglob("*"))
+            if p.is_file() and p != inputs / "hashes.json"}
+
+
+def assemble_candidate(output, receipts, inputs):
     cues = list(cue_list(receipts))
-    chapter_meta = write_sidecars(receipts, cues)
     frames = sum(receipt["frames"] for receipt in receipts)
     log = BUILD / "logs" / "assembly.log"
-    with TemporaryDirectory(prefix="ca-mux-", dir=chapter_meta.parent) as temporary:
+    with TemporaryDirectory(prefix="ca-mux-", dir=output.parent) as temporary:
         scratch = Path(temporary)
+        chapter_meta = scratch / "chapters.ffmeta"
+        write_sidecars(output, receipts, cues, chapter_meta)
         concat = scratch / "picture.ffconcat"
         write_text(concat, "ffconcat version 1.0\n" + "".join(
             concat_entry(raw_video(receipt["chapter"], "final"))
             + f"duration {receipt['frames'] / FPS:.9f}\n" for receipt in receipts
         ))
         voice = scratch / "narration.ffconcat"
-        voice_entries = ["ffconcat version 1.0\n"]
-        for receipt in receipts:
-            chapter = receipt["chapter"]
-            path = BUILD / "audio" / f"{chapter}.wav"
-            if not audio_matches_receipt(path, receipt):
-                raise ValueError(f"CA-{chapter} PCM changed after alignment.")
-            voice_entries.append(concat_entry(path))
-        write_text(voice, "".join(voice_entries))
-        clean = OUT / f"{NAME}.mp4"
+        write_text(voice, "ffconcat version 1.0\n" + "".join(
+            concat_entry(inputs / "audio" / f"{receipt['chapter']}.wav") for receipt in receipts
+        ))
+        clean = output / f"{NAME}.mp4"
         mux(["-f", "concat", "-safe", "0", "-i", concat,
              "-f", "concat", "-safe", "0", "-i", voice], clean,
             audio_filters(frames), logs=log, chapter_meta=chapter_meta)
-    captioned = OUT / f"{NAME}.captioned.mp4"
+    captioned = output / f"{NAME}.captioned.mp4"
     burn_captions(clean, captioned, cues, frames, SIZES["final"], log)
-    print(f"Narrated and captioned video assembled in {OUT}", flush=True)
 
 
-def check_frame_timing(receipts):
+def assemble(*, decode=False):
+    receipts = measured_chapters()
+    check_frame_timing(receipts)
+    check_editorial_timing(receipts)
+    managed = (*DELIVERY_FILES, "verification.json", "SHA256SUMS", INPUTS)
+    with staged_delivery(OUT, replacing=managed) as candidate:
+        inputs = retain_inputs(candidate, receipts)
+        opening_marks = render_marks("01", "final").name
+        check_editorial_timing(receipts, read_json(inputs / "marks" / opening_marks))
+        assemble_candidate(candidate, receipts, inputs)
+        write_json(inputs / "hashes.json", {
+            "references": reference_hashes(inputs),
+            "movies": {name: file_sha256(candidate / name) for name in MOVIES},
+        })
+        verify_candidate(candidate, decode=decode)
+    print(f"Installed verified delivery in {OUT}", flush=True)
+
+
+def check_frame_timing(receipts, root=None):
     for receipt in receipts:
         chapter = receipt["chapter"]
         previous = 0
         if receipt["duration"] != receipt["frames"] / FPS:
             raise ValueError(f"CA-{chapter}: chapter timing is not frame-quantized.")
-        script = narration(chapter)
+        script = narration(chapter, root)
         if script["title"] != receipt["title"]:
             raise ValueError(f"CA-{chapter}: narration title differs from measured timing.")
         if [beat["id"] for beat in script["beats"]] != [beat["id"] for beat in receipt["beats"]]:
@@ -738,7 +879,7 @@ def verify_media(path, receipts):
     return metadata
 
 
-def audio_alignment(path, receipts):
+def audio_alignment(path, receipts, audio_directory):
     """Audit the first, middle and last caption of each chapter against delivered AAC."""
     import numpy as np
     from scipy.signal import correlate
@@ -755,7 +896,7 @@ def audio_alignment(path, receipts):
     for receipt in receipts:
         chapter = receipt["chapter"]
         cues = [cue for beat in receipt["beats"] for cue in beat["cues"]]
-        with wave.open(str(BUILD / "audio" / f"{chapter}.wav"), "rb") as source:
+        with wave.open(str(audio_directory / f"{chapter}.wav"), "rb") as source:
             original = np.frombuffer(source.readframes(source.getnframes()), dtype="<i2")
         for index in sorted({0, len(cues) // 2, len(cues) - 1}):
             cue = cues[index]
@@ -802,37 +943,49 @@ def verify_burned_captions(clean, captioned, cues, frames):
             "max_changed_pixels_above_caption_zone": scan["max_changed_pixels_above_caption_zone"]}
 
 
-def verify(*, decode=False):
+def verify_candidate(output, *, decode):
     for name in DELIVERY_FILES:
-        path = OUT / name
+        path = output / name
         if not path.is_file() or path.stat().st_size == 0:
             raise ValueError(f"Missing or empty delivery file: {name}")
-    receipts = measured_chapters()
-    check_frame_timing(receipts)
+    inputs = output / INPUTS
+    if not (inputs / "hashes.json").is_file():
+        raise ValueError("Delivery lacks retained verification inputs. Run scripts/build.py build --decode.")
+    sealed = read_json(inputs / "hashes.json")
+    if not isinstance(sealed, dict) or reference_hashes(inputs) != sealed.get("references"):
+        raise ValueError("Retained verification inputs differ from the assembled release.")
+    receipts = measured_chapters(inputs)
+    check_frame_timing(receipts, inputs)
+    opening = inputs / "marks" / render_marks("01", "final").name
+    if file_sha256(opening) != read_json(inputs / "renders" / "01.json")["marks_sha256"]:
+        raise ValueError("The opening reveal marks differ from the final picture receipt.")
+    editorial = check_editorial_timing(receipts, read_json(opening))
     rows, index, _ = chapter_indexes(receipts)
-    if read_json(OUT / "chapters.json") != rows:
+    if read_json(output / "chapters.json") != rows:
         raise ValueError("chapters.json differs from the measured chapter order or times.")
-    if (OUT / "chapters.md").read_text(encoding="utf-8") != index:
+    if (output / "chapters.md").read_text(encoding="utf-8") != index:
         raise ValueError("chapters.md differs from the measured chapter order or times.")
     for receipt in receipts:
         chapter = receipt["chapter"]
-        if not audio_matches_receipt(BUILD / "audio" / f"{chapter}.wav", receipt):
+        if not audio_matches_receipt(inputs / "audio" / f"{chapter}.wav", receipt):
             raise ValueError(f"CA-{chapter} PCM changed after alignment.")
     cues = list(cue_list(receipts))
     for suffix in ("srt", "vtt"):
-        path = OUT / f"{NAME}.{suffix}"
+        path = output / f"{NAME}.{suffix}"
         if path.read_text(encoding="utf-8") != subtitle(cues, suffix):
             raise ValueError(f"{suffix.upper()} does not match source narration and timing.")
         if probe(path)["streams"][0]["codec_type"] != "subtitle":
             raise ValueError(f"ffprobe could not parse {path.name}")
-    if (OUT / "transcript.md").read_text(encoding="utf-8") != transcript_text(receipts):
+    if (output / "transcript.md").read_text(encoding="utf-8") != transcript_text(receipts):
         raise ValueError("Transcript differs from the source narration.")
     decoded = {}
     info = {}
-    clean = OUT / f"{NAME}.mp4"
-    captioned = OUT / f"{NAME}.captioned.mp4"
+    clean = output / f"{NAME}.mp4"
+    captioned = output / f"{NAME}.captioned.mp4"
     for path in (clean, captioned):
         info[path.name] = verify_media(path, receipts)
+        # The staging path expires after promotion. Keep the portable media name in the record.
+        info[path.name]["format"]["filename"] = path.name
         if decode:
             log = BUILD / "logs" / f"decode-{path.name}.log"
             run(
@@ -849,7 +1002,7 @@ def verify(*, decode=False):
         raise ValueError("Clean and captioned exports contain different AAC payloads.")
     frame_count = sum(receipt["frames"] for receipt in receipts)
     caption_check = verify_burned_captions(clean, captioned, cues, frame_count)
-    timing_report = audio_alignment(clean, receipts)
+    timing_report = audio_alignment(clean, receipts, inputs / "audio")
     if decode:
         analysis = subprocess.run(
             ["ffmpeg", "-nostdin", "-hide_banner", "-i", str(clean), "-vn", "-af",
@@ -865,6 +1018,8 @@ def verify(*, decode=False):
     active_seconds = sum(cue["speech_end"] - cue["speech_start"] for cue in cues)
     report = {
         "duration": frame_count / FPS,
+        "editorial_timing": editorial,
+        "verification_inputs_sha256": file_sha256(inputs / "hashes.json"),
         "chapters": len(receipts), "cues": len(cues), "decoded": decoded,
         "spoken_words": spoken_words, "active_speech_wpm": round(60 * spoken_words / active_seconds, 1),
         "max_caption_characters_per_second": round(
@@ -881,17 +1036,24 @@ def verify(*, decode=False):
         "ffprobe": run(["ffprobe", "-version"], capture=True).decode().splitlines()[0],
         "media": info,
     }
-    hashes = {name: file_sha256(OUT / name) for name in DELIVERY_FILES}
+    hashes = {name: file_sha256(output / name) for name in DELIVERY_FILES}
+    if {name: hashes[name] for name in MOVIES} != sealed.get("movies"):
+        raise ValueError("Movie fingerprints differ from the release bound to the verification inputs.")
     report_text = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
     hashes["verification.json"] = hashlib.sha256(report_text.encode("utf-8")).hexdigest()
-    write_text(OUT / "verification.json", report_text)
-    write_text(OUT / "SHA256SUMS", "".join(f"{hashes[name]}  {name}\n" for name in sorted(hashes)))
+    write_text(output / "verification.json", report_text)
+    write_text(output / "SHA256SUMS", "".join(f"{hashes[name]}  {name}\n" for name in sorted(hashes)))
     print(
         f"Verified {len(receipts)} chapters, {len(cues)} cues, "
         f"{len(timing_report)} sampled AAC-to-caption alignments, "
         f"runtime {timestamp(report['duration'])}.",
         flush=True,
     )
+
+
+def verify(*, decode=False):
+    with staged_delivery(OUT, replacing=("verification.json", "SHA256SUMS")) as candidate:
+        verify_candidate(candidate, decode=decode)
 
 
 def audio_options(parser):
@@ -924,6 +1086,12 @@ def cli():
         for item in manifest():
             print(f"CA-{item['id']} · {item['scene']} · {item['title']}")
         return 0
+    with build_lock(BUILD):
+        run_command(args, parser)
+    return 0
+
+
+def run_command(args, parser):
     if args.command in {"audio", "render", "build"}:
         if args.jobs < 1:
             parser.error("--jobs must be positive.")
@@ -937,14 +1105,15 @@ def cli():
             parser.error(f"Choose distinct chapter numbers from {CHAPTERS[0]} through {CHAPTERS[-1]}.")
         with ThreadPoolExecutor(max_workers=args.jobs) as pool:
             list(pool.map(lambda chapter: build_audio(chapter, args), numbers))
+            if args.command == "build":
+                check_editorial_timing(measured_chapters())
             if args.command != "audio":
                 quality = getattr(args, "quality", "final")
                 list(pool.map(lambda chapter: render_video(chapter, quality), numbers))
     if args.command in {"assemble", "build"}:
-        assemble()
-    if args.command in {"verify", "build"}:
+        assemble(decode=getattr(args, "decode", False))
+    elif args.command == "verify":
         verify(decode=args.decode)
-    return 0
 
 
 if __name__ == "__main__":
