@@ -1,0 +1,66 @@
+Verification of the December 12, 2026 release tooling
+
+Source commit d0be21d3795b1b991c2bca52ac39c6d1ef704592
+Reviewed film 6acde80ddbdaa8684331957ebda7a0406d3e073a
+Host arm64 macOS 27.0.1, Python 3.11.18
+Manim Community v0.19.0
+ffmpeg version 9.0.2 Copyright (c) 2000-2026 the FFmpeg developers
+
+Clean checkout, locked Python environment, initially empty build directory
+uv sync --locked --offline --python 3.11
+uv run --locked --offline python -m unittest discover -s tests -v
+47 tests passed.
+uv run --locked --offline python scripts/build.py build --decode
+Generated all 107 spoken cues and rendered all seven chapters.
+uv run --locked --offline python scripts/build.py verify --decode
+Verified 7 chapters, 107 cues, 21 sampled AAC-to-caption alignments, runtime 00:08:05.700.
+
+Installation over the previous delivery in the worktree
+uv run --locked --offline python scripts/build.py build --decode
+Reused seven verified WAVs and rendered all seven chapters with new picture and reveal hashes.
+uv run --locked --offline python scripts/build.py verify --decode
+Verified 7 chapters, 107 cues, 21 sampled AAC-to-caption alignments, runtime 00:08:05.700.
+shasum -a 256 -c SHA256SUMS
+All eight entries passed in both directories. Both checksum manifests are byte-identical.
+
+All seven release artifacts match the reviewed edition byte for byte.
+Both 1920 × 1080 movies decoded in full at 30 fps. Each contained 14,571 frames and seven chapters. The captioned edition included 107 cues.
+Runtime 485.700 s, complete answer spoken at 29.580 s and visible at 25.033 s. Maximum sampled cue boundary error 45 ms.
+Release reference manifest 21b9c94b5db25231fc0ef070520460c2be1d4bda330e0f602748890c922f5129
+AAC payload SHA256=b6b5b1d4067ae1fb40e9c1caaeff2e09ca5bc933cc639aedb567959eae0fe662
+
+SHA256SUMS from both builds
+a3329ce4dbc60688d95d3bf53f0afcba7fa902a4c9d3197d06f95918c2898975  chapters.json
+c63e268b33cbcf61f1c96d84db9e62d1b1ca8416e1c314301aa3cbcfbb0a35e9  chapters.md
+3060df386a71641b21fe45c3a816f215cd74a6ca755cf9ec10c9e0aef2935ce7  covariate-adjustment.captioned.mp4
+b6f399907a2a952ad955c5ffee417a6586a5122dcf18256044988b569a8bd2ba  covariate-adjustment.mp4
+339993ea3b53d62cfbaf0477b62accec8feaf4f45ff37d2b5e57c4908228e921  covariate-adjustment.srt
+34c1c034ee71cb1519295bbaa06d1ba1bfa05912dbc91e970071af0e84879361  covariate-adjustment.vtt
+bc2db221c348e7cda675e38809331c902f3c783fea51c36cdf449b3d9b9e41f3  transcript.md
+265a0da7d1becba7ffbd33229d322f905c44a410e56f206900fd966cea38f0bc  verification.json
+
+Independent replay on the clean build
+6 allocation rows, 39 settled reveal records and 107 cue measurements matched the archived data.
+Minimum speech-window correlation 0.99777 and maximum absolute lag 0 ms on a 5 ms grid.
+
+Picture scan of the installed delivery
+uv run --locked --offline python scripts/review_frames.py --quality final --scan --output build/review/release-fixes
+All 269 sampled frame numbers, times and labels matched the archived review. The scan covered 14,571 frames and flagged no blank frames, isolated flashes, missing captions or intrusions into the teaching area.
+
+Deliberate failures in a disposable build
+ffprobe reported the following width, height, frame rate and frame count for the substituted black chapter.
+1920,1080,30/1,1326
+Build failed: CA-01 final cache is invalid (picture digest missing or mismatched). Run: python scripts/build.py render --quality final 01
+The recovered chapter and reveal records matched the original bytes. A second render used the cache.
+With an unavailable caption font, assembly returned exit code 1. All 46 installed files retained their original checksums.
+SHA-256 of the pre-failure file list and digests fd9b02879dafe28b7b67224df389073500950f7a6663a9191a7a9fe4281aff0e
+Restoring the font allowed assembly and verification to complete.
+Each deliberately late timing receipt had matching input checksums. The standalone verifier returned these errors.
+Build failed: Film runs 525.033 s, exceeding 8:45 (525 s).
+Build failed: CA-01 spoken answer finishes at 30.080000 s, after 0:30.
+Build failed: CA-01 adjusted-estimate reveal settles at 30.033000 s, after 0:30.
+
+Local unprompted speech audit of chapter 02, using the movie markers with the chapter 01 timing file absent
+Model ggml-base.en-q5_1.bin, SHA-256 4baf70dd0d7c4247ba2b81fafd9c01005ac77c2f9ef064e00dcf195d0e2fdd2f
+Input 44.200000 through 123.433333 seconds, token match 100.0%.
+SHA256=b6b5b1d4067ae1fb40e9c1caaeff2e09ca5bc933cc639aedb567959eae0fe662
