@@ -1,67 +1,52 @@
 {
-  "title": "When does prognosis improve precision?",
+  "title": "Which effects does the interval exclude?",
   "beats": [
     {
-      "id": "scores",
+      "id": "trial",
       "cues": [
-        "We can subtract a fixed baseline contrast and keep the same average.",
-        "Imagine giving each patient an arbitrary chart number before the trial.",
-        "The difference in chart numbers also averages to zero."
+        "Consider a separate mortality trial. Both analyses estimate zero difference",
+        "in the risk of death between the treatment and control arms."
       ]
     },
     {
-      "id": "question",
-      "hold": 3,
+      "id": "threshold",
       "cues": [
-        "Would subtracting that difference give us a more precise estimate?"
+        "Suppose five fewer deaths per hundred patients would be an important benefit,",
+        "and five additional deaths per hundred would meet our threshold for harm.",
+        "Mark those thresholds before looking at the results."
       ]
     },
     {
-      "id": "scatter",
+      "id": "wide",
       "cues": [
-        "Look at every balanced assignment of the same ten synthetic patients.",
-        "Each dot is an assignment. Some dots overlap.",
-        "The vertical axis is the raw estimate minus the known true effect."
+        "The unadjusted ninety-five percent confidence interval",
+        "runs from minus six to plus six percentage points."
       ]
     },
     {
-      "id": "chart",
+      "id": "narrow",
       "cues": [
-        "Each type of patient appears with both chart numbers.",
-        "In this example the chart number tells us nothing about prognosis",
-        "and its imbalance has zero covariance with the estimation error."
+        "With adjustment, the estimate is still zero.",
+        "The adjusted confidence interval runs from minus four point two",
+        "to plus four point two percentage points."
       ]
     },
     {
-      "id": "prognosis",
+      "id": "ask",
+      "hold": 2.5,
       "cues": [
-        "Look at the hemoglobin forecasts. A treatment arm with a higher forecast",
-        "tends to produce a raw estimate that is too high.",
-        "A lower forecast tends to go with a raw estimate that is too low."
+        "Which interval still allows five additional deaths per hundred treated?"
       ]
     },
     {
-      "id": "correction",
+      "id": "read",
+      "hold": 2.2,
       "cues": [
-        "A well-scaled forecast correction brings this cloud closer to zero.",
-        "A positive contrast moves the estimate down.",
-        "A negative contrast moves it up."
-      ]
-    },
-    {
-      "id": "variance",
-      "cues": [
-        "A well-scaled correction gives a tighter spread.",
-        "Use three times that correction and the spread grows.",
-        "Subtracting the chart number contrast also makes this example noisier."
-      ]
-    },
-    {
-      "id": "next",
-      "hold": 0.75,
-      "cues": [
-        "Prediction and scaling determine what happens to precision.",
-        "Let's return to the four patients and examine every possible assignment."
+        "The unadjusted interval includes that much harm.",
+        "It also includes a benefit of the same size.",
+        "The adjusted interval excludes effects that large in either direction.",
+        "A smaller benefit, a smaller harm, and zero effect all remain compatible",
+        "with the adjusted result."
       ]
     }
   ]

@@ -1,59 +1,34 @@
-"""Manim CLI entry point. Each chapter is renderable on its own."""
+"""Manim CLI entry point for the seven individually renderable chapters."""
 
 from covariate_adjustment.central import (
-    ExactEnumeration, PredictBeforeTreatment, ReverseRandomization, SubtractingZero,
+    ExactEnumeration, Overcorrection, PredictBeforeTreatment, ReverseRandomization,
 )
-from covariate_adjustment.foundations import (
-    BaselineHemoglobin, FairRandomization, PrognosisPrecision, Variation,
-)
-from covariate_adjustment.implications import (
-    MortalityRisk, RecoverInformation, Rigor, ValueOfPrecision,
-)
+from covariate_adjustment.implications import MortalityRisk, Rigor, ValueOfPrecision
 
 
-class CA01(BaselineHemoglobin):
+class CA01(PredictBeforeTreatment):
     pass
 
 
-class CA02(Variation):
+class CA02(ReverseRandomization):
     pass
 
 
-class CA03(FairRandomization):
+class CA03(ExactEnumeration):
     pass
 
 
-class CA04(PredictBeforeTreatment):
+class CA04(Overcorrection):
     pass
 
 
-class CA05(ReverseRandomization):
+class CA05(MortalityRisk):
     pass
 
 
-class CA06(SubtractingZero):
+class CA06(Rigor):
     pass
 
 
-class CA07(PrognosisPrecision):
-    pass
-
-
-class CA08(ExactEnumeration):
-    pass
-
-
-class CA09(MortalityRisk):
-    pass
-
-
-class CA10(RecoverInformation):
-    pass
-
-
-class CA11(Rigor):
-    pass
-
-
-class CA12(ValueOfPrecision):
+class CA07(ValueOfPrecision):
     pass

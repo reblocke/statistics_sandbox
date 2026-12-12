@@ -1,72 +1,35 @@
 {
-  "title": "Predicting the difference before treatment",
+  "title": "What if the correction is too large?",
   "beats": [
     {
-      "id": "forecast",
+      "id": "scale",
       "cues": [
-        "Use each baseline hemoglobin value as that patient's forecast",
-        "of follow-up hemoglobin under usual care.",
-        "For now, keep the follow-up measurements hidden."
+        "How much of the forecast gap should we subtract?",
+        "Suppose the protocol had specified three times the gap.",
+        "Keep the same patients, forecasts and assignments."
       ]
     },
     {
-      "id": "forecast_question",
-      "hold": 3,
+      "id": "move",
       "cues": [
-        "If the intervention had no effect, which group would we expect",
-        "to have the higher average hemoglobin?"
+        "Watch the six adjusted estimates as we increase the correction.",
+        "Four move farther out. The two draws with no forecast gap stay put."
       ]
     },
     {
-      "id": "forecast_answer",
+      "id": "spread",
       "cues": [
-        "The control group. Its forecast is higher by one gram per deciliter.",
-        "On our scale, treatment minus control is minus one."
+        "The standard deviation is now one point three three grams per deciliter.",
+        "That's wider than the original unadjusted spread.",
+        "The average stays at plus one."
       ]
     },
     {
-      "id": "observe",
+      "id": "precision",
       "cues": [
-        "Now reveal what we measured. The treated mean is eight point two.",
-        "The control mean is eight point three."
-      ]
-    },
-    {
-      "id": "crude_question",
-      "hold": 3,
-      "cues": [
-        "The observed difference favors control by a tenth of a gram per deciliter.",
-        "What would you conclude from that number alone?"
-      ]
-    },
-    {
-      "id": "residuals",
-      "cues": [
-        "Compare each arm to its own forecast.",
-        "Treatment came in zero point nine five above its forecast.",
-        "Control came in zero point zero five above its forecast."
-      ]
-    },
-    {
-      "id": "subtract",
-      "cues": [
-        "Compare those two deviations. The adjusted estimate is plus zero point nine.",
-        "On the number line, that's the signed move from the forecast contrast",
-        "to the observed contrast."
-      ]
-    },
-    {
-      "id": "compare",
-      "cues": [
-        "We still need the observed outcomes from both randomized groups.",
-        "The forecast accounts for a difference we could anticipate before treatment."
-      ]
-    },
-    {
-      "id": "next",
-      "hold": 1,
-      "cues": [
-        "How can that subtraction be legitimate if the forecast is wrong?"
+        "We gain precision when the forecast gap tracks the estimation error",
+        "and we subtract it at a sensible scale.",
+        "An irrelevant forecast can add noise too."
       ]
     }
   ]

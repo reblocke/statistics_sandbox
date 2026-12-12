@@ -29,10 +29,11 @@ FRAME_SAMPLES = SAMPLE_RATE // FPS
 MAX_LINES = 2
 MAX_LINE = 42
 MAX_RATE = 17
-CHAPTERS = tuple(f"{number:02d}" for number in range(1, 13))
 SIZES = {"preview": (854, 480), "final": (1920, 1080)}
 NAME = "covariate-adjustment"
 OUT = BUILD / "deliverables"
+DELIVERY_FILES = (f"{NAME}.mp4", f"{NAME}.captioned.mp4", f"{NAME}.srt", f"{NAME}.vtt",
+                  "transcript.md", "chapters.md", "chapters.json")
 
 
 def run(args, *, log=None, capture=False, input_data=None):
@@ -104,10 +105,12 @@ QUANTITY = re.compile(
 
 
 def wrap(text):
-    """Find a balanced break while keeping a signed number with its unit."""
+    """Keep quantities intact and prefer breaks outside statistical terms."""
     if len(text) <= MAX_LINE:
         return [text]
     protected = [group.span() for group in QUANTITY.finditer(text)]
+    terms = [match.span() for match in re.finditer(r"\b(?:standard deviation|confidence interval)\b",
+                                                   text, flags=re.IGNORECASE)]
     words = text.split()
     candidates = []
     for index in range(1, len(words)):
@@ -118,10 +121,11 @@ def wrap(text):
             continue
         punctuation = left.endswith((",", ".", "?", "!"))
         score = abs(len(left) - len(right)) - (7 if punctuation else 0)
-        candidates.append((score, left, right))
+        splits_term = any(start < len(left) < end for start, end in terms)
+        candidates.append((splits_term, score, left, right))
     if not candidates:
         raise ValueError(f"Caption needs an authored phrase break at {MAX_LINE} characters: {text}")
-    _, left, right = min(candidates)
+    _, _, left, right = min(candidates)
     return [left, right]
 
 
@@ -153,6 +157,22 @@ def wav_frames(path):
         ):
             raise ValueError(f"Expected signed 16-bit mono {SAMPLE_RATE} Hz: {path}")
         return source.getnframes()
+
+
+def file_sha256(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def audio_matches_receipt(path, receipt):
+    """A cache key identifies the inputs. The digest identifies the generated WAV."""
+    if not receipt.get("wav_sha256") or not isinstance(receipt.get("frames"), int):
+        return False
+    try:
+        return (wav_frames(path) == receipt["frames"] * FRAME_SAMPLES
+                and file_sha256(path) == receipt["wav_sha256"])
+    except (EOFError, OSError, ValueError, wave.Error):
+        return False
 
 
 def write_wave(path, pcm):
@@ -235,8 +255,11 @@ def build_audio(chapter, args):
     ))
     key = digest([source, *(recordings or [])], algorithm,
                  args.voice, args.rate, args.tempo, os.uname().release, SAMPLE_RATE, FPS)
-    if audio_path.is_file() and time_path.is_file() and read_json(time_path).get("source") == key:
+    try:
         cached = read_json(time_path)
+    except (FileNotFoundError, json.JSONDecodeError):
+        cached = {}
+    if isinstance(cached, dict) and cached.get("source") == key and audio_matches_receipt(audio_path, cached):
         for beat in cached["beats"]:
             for cue in beat["cues"]:
                 cue["lines"] = wrap(cue["text"])
@@ -289,7 +312,7 @@ def build_audio(chapter, args):
     measured = probe(audio_path)["streams"][0]
     if measured["duration_ts"] != frames * FRAME_SAMPLES:
         raise ValueError(f"CA-{chapter} PCM and ffprobe durations disagree")
-    stamp = {"title": script["title"], "chapter": chapter, "source": key,
+    stamp = {"title": script["title"], "chapter": chapter, "source": key, "wav_sha256": file_sha256(audio_path),
              "backend": "recording" if recordings else f"macOS say ({args.voice}, {args.rate} requested wpm; tempo {args.tempo:g})",
              "frames": frames, "duration": frames / FPS, "beats": timing}
     write_json(time_path, stamp)
@@ -299,15 +322,29 @@ def build_audio(chapter, args):
 
 def manifest():
     ordered = read_json(ROOT / "chapters.json")
-    if [item["id"] for item in ordered] != list(CHAPTERS):
-        raise ValueError("Assembly manifest must contain CA-01 through CA-12 in order.")
-    if [item["scene"] for item in ordered] != [f"CA{chapter}" for chapter in CHAPTERS]:
-        raise ValueError("Assembly manifest has an unexpected scene class.")
+    if not ordered:
+        raise ValueError("The chapter manifest is empty.")
+    for index, item in enumerate(ordered, 1):
+        if (item["id"], item["scene"]) != (f"{index:02d}", f"CA{index:02d}") or not item["title"]:
+            raise ValueError(f"Invalid chapter {index} in the assembly manifest: {item}")
     return ordered
+
+
+CHAPTERS = tuple(item["id"] for item in manifest())
 
 
 def timing(chapter):
     return read_json(BUILD / "timing" / f"{chapter}.json")
+
+
+def measured_chapters():
+    receipts = []
+    for item in manifest():
+        receipt = timing(item["id"])
+        if (receipt["chapter"], receipt["title"]) != (item["id"], item["title"]):
+            raise ValueError(f"CA-{item['id']}: timing does not match the ordered chapter manifest.")
+        receipts.append(receipt)
+    return receipts
 
 
 def raw_video(chapter, quality):
@@ -348,16 +385,10 @@ def audio_filters(frames):
 
 def render_source(chapter, quality):
     width, height = SIZES[quality]
-    groups = (
-        {"central.py"} if chapter in {"04", "05", "06", "08"}
-        else {"foundations.py", "central.py"} if chapter in {"01", "02", "03", "07"}
-        else {"implications.py"}
-    )
-    scene_groups = {"central.py", "foundations.py", "implications.py"}
-    sources = [
-        path for path in sorted((ROOT / "src").rglob("*.py"))
-        if path.name not in scene_groups or path.name in groups
-    ] + sorted((ROOT / "data").glob("*.json"))
+    scene_group = "central.py" if chapter in {"01", "02", "03", "04"} else "implications.py"
+    package = ROOT / "src" / "covariate_adjustment"
+    sources = [package / name for name in ("scenes.py", "statistics.py", "style.py", scene_group)]
+    sources += sorted((ROOT / "data").glob("*.json"))
     return digest([*sources, ROOT / "uv.lock", BUILD / "timing" / f"{chapter}.json"],
                   chapter, width, height, FPS)
 
@@ -471,7 +502,7 @@ def transcript_text(receipts):
     return "\n".join(spoken)
 
 
-def write_sidecars(receipts, cues):
+def chapter_indexes(receipts):
     rows = []
     chapter_frames = 0
     index = ["# Chapter index", "", "| Start | Duration | Chapter |", "|---|---:|---|"]
@@ -486,13 +517,18 @@ def write_sidecars(receipts, cues):
         index.append(f"| {timestamp(start)} | {receipt['duration']:.2f} s | CA-{chapter} · {title} |")
         metadata.extend(["", "[CHAPTER]", "TIMEBASE=1/30", f"START={chapter_frames - receipt['frames']}",
                          f"END={chapter_frames}", f"title={metadata_value(title)}"])
+    return rows, "\n".join(index) + "\n", "\n".join(metadata) + "\n"
+
+
+def write_sidecars(receipts, cues):
+    rows, index, metadata = chapter_indexes(receipts)
     for kind in ("srt", "vtt"):
         write_text(OUT / f"{NAME}.{kind}", subtitle(cues, kind))
     write_text(OUT / "transcript.md", transcript_text(receipts))
-    write_text(OUT / "chapters.md", "\n".join(index) + "\n")
+    write_text(OUT / "chapters.md", index)
     write_json(OUT / "chapters.json", rows)
     chapter_meta = BUILD / "assembly" / "chapters.ffmeta"
-    write_text(chapter_meta, "\n".join(metadata) + "\n")
+    write_text(chapter_meta, metadata)
     return chapter_meta
 
 
@@ -594,10 +630,7 @@ def burn_captions(source, destination, cues, frames, size, log):
 
 
 def assemble():
-    order = manifest()
-    receipts = [timing(item["id"]) for item in order]
-    if any(item["title"] != receipt["title"] for item, receipt in zip(order, receipts)):
-        raise ValueError("The narration and ordered manifest chapter titles must match.")
+    receipts = measured_chapters()
     check_frame_timing(receipts)
     for receipt in receipts:
         chapter = receipt["chapter"]
@@ -622,7 +655,7 @@ def assemble():
         for receipt in receipts:
             chapter = receipt["chapter"]
             path = BUILD / "audio" / f"{chapter}.wav"
-            if wav_frames(path) != receipt["frames"] * FRAME_SAMPLES:
+            if not audio_matches_receipt(path, receipt):
                 raise ValueError(f"CA-{chapter} PCM changed after alignment.")
             voice_entries.append(concat_entry(path))
         write_text(voice, "".join(voice_entries))
@@ -642,6 +675,8 @@ def check_frame_timing(receipts):
         if receipt["duration"] != receipt["frames"] / FPS:
             raise ValueError(f"CA-{chapter}: chapter timing is not frame-quantized.")
         script = narration(chapter)
+        if script["title"] != receipt["title"]:
+            raise ValueError(f"CA-{chapter}: narration title differs from measured timing.")
         if [beat["id"] for beat in script["beats"]] != [beat["id"] for beat in receipt["beats"]]:
             raise ValueError(f"CA-{chapter}: narration beat IDs differ from measured beats.")
         for authored, measured in zip(script["beats"], receipt["beats"]):
@@ -752,9 +787,37 @@ def audio_alignment(path, receipts):
     return results
 
 
+def verify_burned_captions(clean, captioned, cues, frames):
+    from covariate_adjustment.media_scan import scan_video
+
+    bounds = [(cue["start"], cue["end"]) for cue in cues]
+    scan = scan_video(captioned, clean, cues=bounds, fps=FPS)
+    if scan["frames_scanned"] != frames:
+        raise ValueError(f"Decoded {scan['frames_scanned']} picture frames, expected {frames}.")
+    for issue in ("possible_missing_captions", "possible_captions_outside_cues",
+                  "possible_caption_intrusions", "possible_clean_content_in_caption_zone"):
+        if scan[issue]:
+            raise ValueError(f"Burned-caption check failed: {issue} at frame {scan[issue][0]}.")
+    return {"frames_scanned": frames, "cues_checked": len(cues),
+            "max_changed_pixels_above_caption_zone": scan["max_changed_pixels_above_caption_zone"]}
+
+
 def verify(*, decode=False):
-    receipts = [timing(chapter) for chapter in CHAPTERS]
+    for name in DELIVERY_FILES:
+        path = OUT / name
+        if not path.is_file() or path.stat().st_size == 0:
+            raise ValueError(f"Missing or empty delivery file: {name}")
+    receipts = measured_chapters()
     check_frame_timing(receipts)
+    rows, index, _ = chapter_indexes(receipts)
+    if read_json(OUT / "chapters.json") != rows:
+        raise ValueError("chapters.json differs from the measured chapter order or times.")
+    if (OUT / "chapters.md").read_text(encoding="utf-8") != index:
+        raise ValueError("chapters.md differs from the measured chapter order or times.")
+    for receipt in receipts:
+        chapter = receipt["chapter"]
+        if not audio_matches_receipt(BUILD / "audio" / f"{chapter}.wav", receipt):
+            raise ValueError(f"CA-{chapter} PCM changed after alignment.")
     cues = list(cue_list(receipts))
     for suffix in ("srt", "vtt"):
         path = OUT / f"{NAME}.{suffix}"
@@ -784,6 +847,8 @@ def verify(*, decode=False):
     ]
     if audio_fingerprints[0] != audio_fingerprints[1]:
         raise ValueError("Clean and captioned exports contain different AAC payloads.")
+    frame_count = sum(receipt["frames"] for receipt in receipts)
+    caption_check = verify_burned_captions(clean, captioned, cues, frame_count)
     timing_report = audio_alignment(clean, receipts)
     if decode:
         analysis = subprocess.run(
@@ -799,13 +864,14 @@ def verify(*, decode=False):
     spoken_words = sum(len(cue["text"].split()) for cue in cues)
     active_seconds = sum(cue["speech_end"] - cue["speech_start"] for cue in cues)
     report = {
-        "duration": sum(receipt["frames"] for receipt in receipts) / FPS,
+        "duration": frame_count / FPS,
         "chapters": len(receipts), "cues": len(cues), "decoded": decoded,
         "spoken_words": spoken_words, "active_speech_wpm": round(60 * spoken_words / active_seconds, 1),
         "max_caption_characters_per_second": round(
             max(len(cue["text"]) / (cue["end"] - cue["start"]) for cue in cues), 2
         ),
         "captioned_and_clean_audio_fingerprint": audio_fingerprints[0].decode().strip(),
+        "burned_caption_scan": caption_check,
         "voice_settings": sorted({receipt["backend"] for receipt in receipts}),
         "sampled_caption_alignment": timing_report,
         "loudness": loudness,
@@ -815,14 +881,11 @@ def verify(*, decode=False):
         "ffprobe": run(["ffprobe", "-version"], capture=True).decode().splitlines()[0],
         "media": info,
     }
-    write_json(OUT / "verification.json", report)
-    checksums = []
-    for path in sorted(OUT.iterdir()):
-        if path.is_file() and path.name != "SHA256SUMS":
-            with path.open("rb") as stream:
-                checksum = hashlib.file_digest(stream, "sha256").hexdigest()
-            checksums.append(f"{checksum}  {path.name}")
-    write_text(OUT / "SHA256SUMS", "\n".join(checksums) + "\n")
+    hashes = {name: file_sha256(OUT / name) for name in DELIVERY_FILES}
+    report_text = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
+    hashes["verification.json"] = hashlib.sha256(report_text.encode("utf-8")).hexdigest()
+    write_text(OUT / "verification.json", report_text)
+    write_text(OUT / "SHA256SUMS", "".join(f"{hashes[name]}  {name}\n" for name in sorted(hashes)))
     print(
         f"Verified {len(receipts)} chapters, {len(cues)} cues, "
         f"{len(timing_report)} sampled AAC-to-caption alignments, "
@@ -871,7 +934,7 @@ def cli():
         requested = getattr(args, "chapter", None) or CHAPTERS
         numbers = [str(chapter).removeprefix("CA-").zfill(2) for chapter in requested]
         if any(number not in CHAPTERS for number in numbers) or len(set(numbers)) != len(numbers):
-            parser.error("Choose distinct chapter numbers from 01 through 12.")
+            parser.error(f"Choose distinct chapter numbers from {CHAPTERS[0]} through {CHAPTERS[-1]}.")
         with ThreadPoolExecutor(max_workers=args.jobs) as pool:
             list(pool.map(lambda chapter: build_audio(chapter, args), numbers))
             if args.command != "audio":

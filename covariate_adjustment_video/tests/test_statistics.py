@@ -50,7 +50,7 @@ class TrialCases(unittest.TestCase):
                 self.assertEqual(len(row.control), 2)
                 self.assertEqual(set(row.treated + row.control), set("ABCD"))
 
-    def test_forecast_and_observed_means_and_correction_ca04(self):
+    def test_forecast_and_observed_means_and_correction(self):
         row = evaluate(self.patients, "AB")
         self.assertEqual(
             row.observed, dict(zip("ABCD", map(F, ("8.1", "8.3", "8.2", "8.4"))))
@@ -64,7 +64,7 @@ class TrialCases(unittest.TestCase):
                 expected = patient.y1 if patient.id in row.treated else patient.y0
                 self.assertEqual(row.observed[patient.id], expected)
 
-    def test_balanced_complements_and_arbitrary_numbers_ca05(self):
+    def test_balanced_complements_and_arbitrary_numbers(self):
         arbitrary_rows = enumerate_assignments(self.patients, scores=arbitrary_scores())
         for rows, expected in (
             (self.rows, ((-1, 1), (F("-0.5"), F("0.5")), (0, 0))),
@@ -80,7 +80,7 @@ class TrialCases(unittest.TestCase):
                 self.assertEqual(original.d + complement.d, 0)
             self.assertEqual(mean(row.d for row in rows), 0)
 
-    def test_variance_population_sd_and_individual_errors_ca08(self):
+    def test_variance_population_sd_and_individual_errors(self):
         truth = average_effect(self.patients)
         self.assertEqual(truth, 1)
         self.assertEqual(mean(row.u for row in self.rows), truth)
@@ -102,6 +102,17 @@ class TrialCases(unittest.TestCase):
                 equal.append("".join(row.treated))
         self.assertEqual(worse, {"AC": (F("0.2"), F("0.3")), "BD": (F("0.2"), F("0.3"))})
         self.assertEqual(equal, ["AD", "BC"])
+
+    def test_tripling_the_correction_across_the_same_six_assignments(self):
+        # Compute each expected value from the raw and forecast contrasts in the
+        # ticket. The six equally likely squared errors sum to 10.6 (g/dL)².
+        expected = [F(value) for value in ("2.9", "2.3", "1", "1", "-0.3", "-0.9")]
+        rows = enumerate_assignments(self.patients, b=3)
+        self.assertEqual([row.treated for row in rows], [row.treated for row in self.rows])
+        self.assertEqual([row.v for row in rows], expected)
+        self.assertEqual(mean(row.v for row in rows), 1)
+        self.assertEqual(variance(row.v for row in rows), F(53, 30))
+        self.assertAlmostEqual(float(F(53, 30)) ** 0.5, 1.3291601358, places=8)
 
     def test_heterogeneous_effects_and_unequal_fixed_arms(self):
         effects = (-1, 0, 2, 4)
@@ -147,14 +158,14 @@ class TrialCases(unittest.TestCase):
 
 
 class SupportingCases(unittest.TestCase):
-    def test_stability_vignette_residuals_and_reduced_span_ca02(self):
+    def test_stability_vignette_residuals_and_reduced_span(self):
         rows = stability_vignette()
         self.assertEqual([row.followup for row in rows], list(map(F, ("7.05", "7.55", "7.95", "8.45"))))
         self.assertEqual([row.residual for row in rows], list(map(F, ("0.05", "0.05", "-0.05", "-0.05"))))
         self.assertEqual(max(row.followup for row in rows) - min(row.followup for row in rows), F("1.40"))
         self.assertEqual(max(row.residual for row in rows) - min(row.residual for row in rows), F("0.10"))
 
-    def test_ca07_exact_covariance_and_variance_identity(self):
+    def test_exact_covariance_and_variance_identity(self):
         example = repeated_example()
         pred, chart = example.predictive, example.independent
         self.assertEqual(len(pred.rows), 252)  # 10 choose 5
@@ -203,7 +214,7 @@ class SupportingCases(unittest.TestCase):
         self.assertGreater(pred.variance_at(3 * pred.oracle_b), pred.variance_at(0))
         self.assertGreater(chart.variance_at(pred.oracle_b), chart.variance_at(0))
 
-    def test_mortality_percentage_points_and_negative_residual_ca09(self):
+    def test_mortality_percentage_points_and_negative_residual(self):
         example = mortality_example()
         self.assertEqual(tuple(100 * p for p in example.predicted), (35, 30))
         self.assertEqual(tuple(100 * p for p in example.observed), (29, 30))
@@ -212,7 +223,7 @@ class SupportingCases(unittest.TestCase):
         self.assertEqual((100 * example.d, 100 * example.u, 100 * example.v), (5, -1, -6))
         self.assertLess(example.observed[0] - example.predicted[0], 0)
 
-    def test_relative_variance_standard_error_and_sample_size_ca10(self):
+    def test_relative_variance_standard_error_and_sample_size(self):
         zero, quarter, half = efficiency_examples()
         self.assertEqual((zero.r_squared, quarter.r_squared, half.r_squared), (0, F(1, 4), F(1, 2)))
         self.assertEqual((zero.variance_ratio, quarter.variance_ratio, half.variance_ratio), (1, F(3, 4), F(1, 2)))
@@ -221,7 +232,7 @@ class SupportingCases(unittest.TestCase):
         self.assertAlmostEqual(100 * (1 - half.se_ratio), 29.2893, places=4)
         self.assertEqual((half.adjusted_n, half.adjusted_n * half.size_ratio), (1000, 2000))
 
-    def test_null_centered_intervals_and_clinically_important_regions_ca12(self):
+    def test_null_centered_intervals_and_clinically_important_regions(self):
         example = mortality_intervals()
         self.assertEqual(example.estimate, 0)
         self.assertEqual(example.thresholds, (-5, 5))

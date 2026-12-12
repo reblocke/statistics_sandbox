@@ -1,50 +1,62 @@
 {
-  "title": "Variability and predictability",
+  "title": "What cancels under randomization?",
   "beats": [
     {
-      "id": "values",
+      "id": "draw",
       "cues": [
-        "Consider four different patients in a short stability vignette.",
-        "None receives the intervention. Their follow-up measurements",
-        "cover a range of more than one gram per deciliter."
+        "Set the measured outcomes aside. Keep just the four baseline forecasts.",
+        "Each pair had the same chance of receiving transfusion."
       ]
     },
     {
-      "id": "question",
-      "hold": 3,
+      "id": "swap",
+      "hold": 1.6,
       "cues": [
-        "If we knew their earlier values, could we predict where they would end up?"
+        "With A and B treated, the forecast difference was minus one.",
+        "What if the other two patients drew treatment?"
       ]
     },
     {
-      "id": "connect",
+      "id": "reverse",
       "cues": [
-        "Each patient stayed close to their own starting value.",
-        "The range across patients is just as wide as it was a moment ago.",
-        "Knowing where each patient started makes their outcome more predictable."
+        "The forecasts stay with the patients. The group means trade places.",
+        "The difference becomes plus one. These two draws cancel on average."
+      ]
+    },
+    {
+      "id": "pairs",
+      "cues": [
+        "Every draw here has an equally likely reverse.",
+        "The next pair cancels too. The last pair has no forecast gap."
+      ]
+    },
+    {
+      "id": "fixed",
+      "cues": [
+        "Even a poor forecast cancels as long as it stays fixed across assignments.",
+        "Multiplying that gap by a fixed number still gives an average of zero."
+      ]
+    },
+    {
+      "id": "target",
+      "cues": [
+        "Randomization gives us the treatment comparison.",
+        "Across assignments, the observed difference averages to the mean effect",
+        "of assignment for these four patients."
+      ]
+    },
+    {
+      "id": "conditions",
+      "cues": [
+        "We follow all four. Each outcome corresponds to the patient's assignment,",
+        "and one patient's assignment has no effect on another's outcome."
       ]
     },
     {
       "id": "subtract",
       "cues": [
-        "Keep the same follow-up values on the left.",
-        "On the right, plot each outcome minus its own baseline.",
-        "Both axes span two grams per deciliter.",
-        "The deviations sit much closer together."
-      ]
-    },
-    {
-      "id": "lesson",
-      "cues": [
-        "Here the baseline accounts for much of the variation in the outcomes.",
-        "Now let's see what that information can do for a randomized comparison."
-      ]
-    },
-    {
-      "id": "next",
-      "hold": 0.75,
-      "cues": [
-        "Return to the hypothetical trial with four new patients."
+        "Subtracting a correction that averages to zero preserves that same mean.",
+        "What happens to the spread of the estimates?"
       ]
     }
   ]

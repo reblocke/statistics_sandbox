@@ -3,19 +3,19 @@
 
 import argparse
 import json
-import os
 from pathlib import Path
 import subprocess
 
 import av
-import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 
-ROOT = Path(__file__).resolve().parents[1]
-BUILD = Path(os.environ.get("CA_BUILD_DIR", ROOT / "build")).resolve()
-CHAPTERS = tuple(f"{number:02d}" for number in range(1, 13))
-FPS = 30
+from covariate_adjustment.media_scan import scan_video
+
+if __package__:
+    from .build import BUILD, CHAPTERS, FPS
+else:
+    from build import BUILD, CHAPTERS, FPS
 
 
 def load(path):
@@ -124,70 +124,6 @@ def review_chapter(video, start, chapter, quality, output):
     return {"chapter": chapter, "video": str(video), "samples": receipt}
 
 
-def scan_video(path, clean=None, *, cues=()):
-    """Read every frame in presentation order and flag brief luma excursions."""
-    width, height = 192, 108
-    region = int(height * 0.80)
-    blanks, flashes, caption_intrusions, missing_captions = [], [], [], []
-    clean_in_caption_zone = []
-    before, previous = None, None
-    frame = -1
-    cue_index = 0
-    largest_top_change = 0
-
-    def luma(source):
-        command = [
-            "ffmpeg", "-nostdin", "-v", "error", "-threads", "2", "-i", str(source),
-            "-map", "0:v:0", "-filter_threads", "1", "-vf", f"scale={width}:{height}:flags=area",
-            "-fps_mode", "passthrough", "-f", "rawvideo", "-pix_fmt", "gray", "-",
-        ]
-        with subprocess.Popen(command, stdout=subprocess.PIPE) as process:
-            try:
-                for data in iter(lambda: process.stdout.read(width * height), b""):
-                    yield np.frombuffer(data, dtype=np.uint8).reshape(height, width).astype(np.int16)
-            finally:
-                process.stdout.close()
-                if process.wait():
-                    raise RuntimeError(f"Sequential decode failed for {source}")
-
-    original = luma(clean) if clean else iter(())
-    for frame, picture in enumerate(luma(path)):
-        top = picture[:region]
-        if np.count_nonzero(top > 75) < 8:
-            blanks.append(frame)
-        if before is not None and np.abs(before - top).mean() < 0.18:
-            if min(np.abs(before - previous).mean(), np.abs(top - previous).mean()) > 0.85:
-                flashes.append(frame - 1)
-        before, previous = previous, top
-        base = next(original, None) if clean else picture
-        if base is None:
-            raise ValueError("Captioned video has more frames than clean video.")
-        if np.count_nonzero(base[region + 1:] > 75) > 25:
-            clean_in_caption_zone.append(frame)
-        if clean:
-            delta = np.abs(picture - base)
-            # One reduced frame pixel straddles the 80% boundary. Leave a one-pixel guard.
-            top_change = int(np.count_nonzero(delta[:region - 1] > 12))
-            largest_top_change = max(largest_top_change, top_change)
-            if top_change > 40:
-                caption_intrusions.append(frame)
-            now = frame / FPS
-            while cue_index < len(cues) and cues[cue_index][1] < now:
-                cue_index += 1
-            if cue_index < len(cues):
-                start, end = cues[cue_index]
-                if start + 0.07 < now < end - 0.07 and np.count_nonzero(delta[region:] > 12) < 8:
-                    missing_captions.append(frame)
-    if clean and next(original, None) is not None:
-        raise ValueError("Clean video has more frames than captioned video.")
-    return {
-        "video": str(path), "frames_scanned": frame + 1, "low_luma_content_frames": blanks,
-        "isolated_large_luma_excursions": flashes, "possible_caption_intrusions": caption_intrusions,
-        "possible_missing_captions": missing_captions, "max_changed_pixels_above_caption_zone": largest_top_change,
-        "possible_clean_content_in_caption_zone": clean_in_caption_zone,
-    }
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("chapters", nargs="*", metavar="NN")
@@ -198,7 +134,7 @@ def main():
     args = parser.parse_args()
     chapters = args.chapters or CHAPTERS
     if any(chapter not in CHAPTERS for chapter in chapters):
-        parser.error("chapters must be zero-padded integers from 01 to 12")
+        parser.error(f"chapters must be zero-padded integers from {CHAPTERS[0]} to {CHAPTERS[-1]}")
     final = BUILD / "deliverables" / "covariate-adjustment.captioned.mp4"
     preview = BUILD / "preview" / "CA{chapter}.mp4"
     template = args.video or str(preview if args.quality == "preview" else final)
@@ -209,7 +145,7 @@ def main():
         )).get("chapters", [])
         if chapters_from_video:
             if len(chapters_from_video) != len(CHAPTERS):
-                parser.error("assembled video must contain all twelve chapter markers")
+                parser.error(f"assembled video must contain all {len(CHAPTERS)} chapter markers")
             starts = {chapter: float(item["start_time"])
                       for chapter, item in zip(CHAPTERS, chapters_from_video)}
         elif len(chapters) == 1:
@@ -235,7 +171,7 @@ def main():
                 for beat in load(BUILD / "timing" / f"{chapter}.json")["beats"]
                 for cue in beat["cues"]
             )
-            scans = [scan_video(final, final.with_name("covariate-adjustment.mp4"), cues=cues)]
+            scans = [scan_video(final, final.with_name("covariate-adjustment.mp4"), cues=cues, fps=FPS)]
         else:
             scans = [scan_video(path) for path in dict.fromkeys(run["video"] for run in runs)]
         (output / "sequence-scan.json").write_text(json.dumps(scans, indent=2) + "\n", encoding="utf-8")

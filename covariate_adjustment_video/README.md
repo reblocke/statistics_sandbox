@@ -1,42 +1,40 @@
 # Why adjust for covariates in a randomized trial?
 
-A narrated animation for clinical trialists. A four-patient hemoglobin example follows the same cohort through all six balanced assignments. Later chapters use separate synthetic examples to explain why prognosis can improve precision and why precision matters when a confidence interval includes zero. See the [verification report](VERIFICATION.md) for the rendered review and evidence.
+This narrated film for clinical trialists opens with a transfusion trial in which the unadjusted and adjusted hemoglobin estimates have opposite signs. The same four patients illustrate why a prespecified correction can preserve the average estimate across randomizations, how it can improve precision, and how it can move an individual estimate farther from the truth. The closing chapters apply the argument to a sepsis trial and show what a narrower mortality interval can tell a clinician. All patient examples are synthetic. [Production specification](tickets/00-master.md) · [Verification report](VERIFICATION.md)
 
-## Build locally
+## Watch the film
 
-Run these commands from `covariate_adjustment_video/`. The build uses Python 3.11, uv, Manim Community with Cairo and Pango, and FFmpeg with ffprobe, libx264 and AAC. Install the system dependencies before syncing the project. On macOS with Homebrew, the corresponding formulae are `uv python@3.11 cairo pango pkgconf ffmpeg`. Install Arial and STIX Two Text and make them visible to Pango on the render host. Pango typesets both labels and equations. For burned-in captions, set `CA_CAPTION_FONT` to an installed sans-serif TrueType font if the build cannot find its platform default.
+The film runs **8 minutes 6 seconds**. Both editions use the same narration. [Clean movie](build/deliverables/covariate-adjustment.mp4) · [Movie with burned captions](build/deliverables/covariate-adjustment.captioned.mp4) · [Transcript](build/deliverables/transcript.md) · [Chapter times](build/deliverables/chapters.md)
+
+## Reproduce the build
+
+Run the commands from this directory. The tested environment uses Python 3.11, uv, Manim Community with Cairo and Pango, and FFmpeg with ffprobe, libx264 and AAC. On macOS, the Homebrew formulae are `uv python@3.11 cairo pango pkgconf ffmpeg`. Install Arial and STIX Two Text and make them visible to Pango. Set `CA_CAPTION_FONT` to an installed sans-serif TrueType font if needed.
 
 | Task | Command |
-| --- | --- |
-| Install the locked project environment | `uv sync --locked --python 3.11` |
-| Run statistical and production tests | `uv run --locked python -m unittest discover -s tests -v` |
-| List chapters and scene classes | `uv run --locked python scripts/build.py list` |
-| Generate and measure audio | `uv run --locked python scripts/build.py audio` |
-| Preview chapter 04 with narration | `uv run --locked python scripts/build.py render --quality preview 04` |
-| Preview all chapters with narration | `uv run --locked python scripts/build.py render --quality preview` |
-| Render, assemble, validate and decode the final exports | `uv run --locked python scripts/build.py build --decode` |
-| Recheck the final exports | `uv run --locked python scripts/build.py verify --decode` |
-| Extract and scan the narrated previews for visual review | `uv run --locked python scripts/review_frames.py --quality preview --scan` |
-| Extract and scan the captioned final for visual review | `uv run --locked python scripts/review_frames.py --quality final --scan` |
+|---|---|
+| Install the locked environment | `uv sync --locked --python 3.11` |
+| Run numerical and production tests | `uv run --locked python -m unittest discover -s tests -v` |
+| List the current chapters | `uv run --locked python scripts/build.py list` |
+| Generate and measure narration | `uv run --locked python scripts/build.py audio` |
+| Render narrated previews of the mathematical argument | `uv run --locked python scripts/build.py render --quality preview 01 02 03 04` |
+| Render all narrated previews | `uv run --locked python scripts/build.py render --quality preview` |
+| Render, assemble and check both final movies | `uv run --locked python scripts/build.py build --decode` |
+| Recheck the delivery | `uv run --locked python scripts/build.py verify --decode` |
+| Review ordered frames and scan the final picture | `uv run --locked python scripts/review_frames.py --quality final --scan` |
+| Check file hashes from the delivery directory | `shasum -a 256 -c SHA256SUMS` |
 
-Generated assets and receipts default to `build/`. Set `CA_BUILD_DIR` to use a different local directory. The render and audio stages reuse validated cached assets when inputs and settings match. After dependencies and voice assets are installed, production uses local tools. The supplied narration uses the installed macOS Samantha voice. For recorded speech, pass `--recordings DIRECTORY` with one WAV per authored cue at `DIRECTORY/NN/beat-id-NN.wav`, where the cue index starts at 01. See `scripts/build.py <command> --help` for options. A native voice from a different OS release can change cue timing, so use the regenerated alignment receipts when rebuilding visuals.
+Set `CA_BUILD_DIR` to stage an independent build. The default is `build/`. The supplied narration uses the installed macOS Samantha voice. To use recorded narration, pass `--recordings DIRECTORY` with one WAV per authored cue at `DIRECTORY/NN/beat-id-NN.wav`. The cue index starts at 01. The builder measures the speech, schedules reveals and captions against that clock, and binds each cached chapter WAV to its timing receipt. Rebuilding with another voice or OS version can change the runtime.
 
-For optional speech recognition, run `python scripts/check_intelligibility.py /path/to/local-model.bin` in a separate environment with `pywhispercpp==1.5.1`. The recognition receipt records the local model checksum, the delivered AAC checksum and the unprompted transcript.
+For an optional offline speech-recognition audit, run `python scripts/check_intelligibility.py /path/to/local-model.bin` in an environment with `pywhispercpp==1.5.1`. The receipt identifies the model and delivered audio by checksum.
 
-## Source and exports
+## Sources and outputs
 
-- `chapters.json` defines the order and chapter titles. `narration/NN.json` defines the spoken phrases, reveal anchors and question holds. The actual audio lengths determine the caption, scene and chapter clocks.
-- `data/trial.json` supplies the hemoglobin example. The additional fixtures and seed live in `data/`. The pure functions in `src/covariate_adjustment/statistics.py` produce the numbers and plotted coordinates. Numeric tests use separately calculated expectations.
-- `build/deliverables/` contains the clean and captioned editions, SRT and WebVTT, the exact narration transcript, chapter timestamps, verification data and checksums. `build/preview/` contains narrated standalone previews. `build/video/final/` contains the individually rendered final picture tracks. `build/timing/`, `build/marks/`, `build/logs/` and `build/review/` contain production and review evidence.
+- `chapters.json` sets the production order. `narration/NN.json` contains the spoken cues and reading holds. `data/trial.json` and `data/illustrations.json` supply the synthetic fixtures.
+- `build/deliverables/` contains both MP4s, SRT, WebVTT, the spoken transcript, chapter indexes in Markdown and JSON, the machine verification report and the checksum manifest.
+- `build/preview/` contains narrated chapter previews. The measured timings, reveal marks, command logs and ordered frame samples live under `build/timing/`, `build/marks/`, `build/logs/` and `build/review/`.
 
-## Statistical notes
+## Interpreting the examples
 
-Let the four patients and both of their potential outcomes be fixed. Assign exactly two to treatment with each pair equally likely. Under consistency, no interference and complete outcome ascertainment, each arm mean is unbiased for its corresponding cohort mean potential outcome. The difference of the two arm means is therefore unbiased for the cohort average assignment effect. This calculation allows different effects for different patients.
+For the fixed four-person cohort, the six balanced allocations have equal probability. Under complete ascertainment, consistency and no interference, random assignment makes the observed difference in means unbiased for the cohort average assignment effect. A fixed baseline forecast contrast has expectation zero over assignments. Subtracting a fixed multiple preserves the expected estimate even with heterogeneous treatment effects. Reversing the arm labels demonstrates the cancellation for equal arm sizes.
 
-Every baseline-score contrast in the balanced design has an equally likely reversal. The fixed scores trade arms, so the two contrasts sum to zero. Under complete randomization with fixed unequal arm sizes, both score means still have the same expectation. The reversal argument applies to the balanced case. For a fixed score and fixed multiplier, the correction has zero expectation in either design.
-
-For the raw estimator U and the baseline contrast D, the variance of U − bD is Var(U) + b² Var(D) − 2b Cov(U,D). If Var(D) > 0, the variance-minimizing multiplier across possible assignments is Cov(U,D) / Var(D). This is an oracle quantity in the synthetic example. The chart number in that example is randomized within five matched profiles before assignment. Each profile appears once with each chart number. This construction gives the chart-number contrast exactly zero covariance with the unadjusted estimation error over the 252 equiprobable assignments.
-
-Chapter 10 uses the idealized continuous-outcome, balanced, constant-additive setting with an appropriately scaled predictor. Removing a fraction R² of within-arm variation leaves a relative estimator variance of approximately 1 − R². Standard error scales by its square root at fixed sample size. Equivalent sample size scales by its reciprocal. Chapter 12 supplies independent hypothetical risk-difference confidence intervals.
-
-For fitted regression and trial-analysis safeguards, see [Lin, 2013](https://doi.org/10.1214/12-AOAS583) and the [FDA covariate-adjustment guidance](https://www.fda.gov/regulatory-information/search-fda-guidance-documents/adjusting-covariates-randomized-clinical-trials-drugs-and-biological-products). The [implementation tickets](tickets/00-master.md) document the requested examples and acceptance criteria.
+The variance of the adjusted estimate is Var(U) + b² Var(D) − 2b Cov(U,D), where U is the observed difference, D is the baseline forecast difference and b is a fixed multiplier. The six allocations show why the association and scale matter. The clinical examples use risk differences. A model fitted to outcomes in the trial needs inference appropriate to its estimator and the randomization design. [Lin on regression adjustment](https://doi.org/10.1214/12-AOAS583) · [FDA guidance on covariates in randomized trials](https://www.fda.gov/regulatory-information/search-fda-guidance-documents/adjusting-covariates-randomized-clinical-trials-drugs-and-biological-products)

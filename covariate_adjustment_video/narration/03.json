@@ -1,57 +1,68 @@
 {
-  "title": "A fair assignment can produce unequal groups",
+  "title": "How much do six estimates vary?",
   "beats": [
     {
-      "id": "cohort",
+      "id": "world",
       "cues": [
-        "Here are the four trial patients and their starting hemoglobin values.",
-        "We will assign two to treatment and two to control.",
-        "Each pair has the same chance of receiving treatment."
+        "We can answer that exactly for these four invented patients.",
+        "Each has two follow-up values, one with and one without transfusion.",
+        "In our example, transfusion adds one gram per deciliter for every patient."
       ]
     },
     {
-      "id": "first",
+      "id": "axis",
       "cues": [
-        "Suppose A and B draw treatment. C and D draw control.",
-        "Compare the average baseline in treatment with the average in control.",
-        "Treatment begins one gram per deciliter lower."
+        "In a real trial we see only the outcome under the treatment assigned.",
+        "Here we can work out the outcomes for all six draws.",
+        "The vertical line marks the true average effect, plus one."
       ]
     },
     {
-      "id": "question",
-      "hold": 3,
+      "id": "ab",
       "cues": [
-        "Has randomization failed?"
+        "Start with our opening draw, A and B treated.",
+        "The circle shows the observed difference, minus zero point one.",
+        "Subtract the forecast gap and follow that draw to plus zero point nine.",
+        "Here adjustment brings the estimate close to the truth."
       ]
     },
     {
-      "id": "balanced",
+      "id": "ac",
+      "hold": 2,
       "cues": [
-        "Try a different possible assignment. Put A and D in treatment.",
-        "The two means are exactly equal in this allocation."
+        "Now give A and C the transfusion. The raw estimate is zero point eight.",
+        "Their forecast gap is minus a half. Where will the correction put them?"
       ]
     },
     {
-      "id": "reverse",
+      "id": "ac_move",
       "cues": [
-        "Put C and D in treatment instead.",
-        "Now the treatment group starts out one gram per deciliter higher.",
-        "All three allocations can arise from the same fair procedure."
+        "The estimate crosses the true effect and lands at one point three.",
+        "Its distance from the truth grew from two tenths to three tenths."
       ]
     },
     {
-      "id": "return",
+      "id": "others",
       "cues": [
-        "Return to A and B in treatment.",
-        "Across possible assignments, neither arm starts ahead on average.",
-        "In any one trial, chance can still give one group a head start."
+        "Add the remaining draws. Each dot in a row is equally likely.",
+        "Equal estimates appear one above the other.",
+        "Two estimates got closer, two went farther, and two stayed put."
       ]
     },
     {
-      "id": "next",
-      "hold": 0.8,
+      "id": "extremes",
       "cues": [
-        "Keep this allocation. The baseline difference is about to come in handy."
+        "At the two extremes, one transfusion group started lower and the other higher.",
+        "Subtracting the forecast gaps pulls both extreme estimates toward the center."
+      ]
+    },
+    {
+      "id": "spread",
+      "cues": [
+        "Average all six estimates in either row. Both averages are exactly one.",
+        "The unadjusted standard deviation is zero point six five.",
+        "With adjustment, it falls to zero point one eight grams per deciliter.",
+        "That spread tells us how sensitive our result is to who drew treatment."
       ]
     }
   ]

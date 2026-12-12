@@ -1,41 +1,40 @@
 {
-  "title": "Would you measure baseline hemoglobin?",
+  "title": "Why did the estimate change sign?",
   "beats": [
     {
-      "id": "trial",
+      "id": "observed",
       "cues": [
-        "Imagine a randomized experiment in stable adults who are not bleeding.",
-        "We want to estimate how one unit of red cells changes hemoglobin",
-        "when we measure it shortly afterward."
+        "We randomize four patients to transfusion or usual care.",
+        "Mean follow-up hemoglobin in the transfusion arm",
+        "is a tenth of a gram per deciliter lower."
       ]
     },
     {
-      "id": "followup",
+      "id": "starting",
       "cues": [
-        "Randomize the patients to treatment or control.",
-        "Measure follow-up hemoglobin in both groups."
+        "That arm started a full gram lower."
       ]
     },
     {
-      "id": "question",
-      "hold": 3,
+      "id": "forecast",
       "cues": [
-        "Before you start, is there another measurement you would want?"
+        "Before randomization, we chose baseline hemoglobin",
+        "to forecast follow-up under usual care."
       ]
     },
     {
-      "id": "baseline",
+      "id": "correction",
       "cues": [
-        "We could check hemoglobin at enrollment.",
-        "Record it before the group is assigned, then run the same randomized comparison."
+        "Subtract that forecast gap.",
+        "The adjusted estimate is plus zero point nine grams per deciliter."
       ]
     },
     {
-      "id": "next",
-      "hold": 0.8,
+      "id": "interpretation",
       "cues": [
-        "Now we know where each patient started.",
-        "How could that help us estimate the effect of treatment?"
+        "The groups finished much closer together than their forecasts suggested.",
+        "Both groups supplied the outcomes we used for the comparison.",
+        "Why trust an adjustment that changes the sign of a randomized result?"
       ]
     }
   ]

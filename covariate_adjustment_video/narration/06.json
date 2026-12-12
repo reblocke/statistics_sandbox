@@ -1,66 +1,39 @@
 {
-  "title": "Subtracting zero on average",
+  "title": "What changes with a fitted regression?",
   "beats": [
-    {
-      "id": "observed_mean",
-      "cues": [
-        "Call the observed treatment minus control difference U.",
-        "Under complete randomization, its average over assignments",
-        "equals the average assignment effect for these four patients."
-      ]
-    },
-    {
-      "id": "conditions",
-      "cues": [
-        "The same patients are in every possible allocation, with complete follow-up.",
-        "Each patient's outcome corresponds to their own assignment",
-        "and is unaffected by the other patients' assignments."
-      ]
-    },
-    {
-      "id": "predict",
-      "cues": [
-        "The forecast contrast averages to zero over assignments.",
-        "The small letter m identifies the baseline forecast."
-      ]
-    },
-    {
-      "id": "question",
-      "hold": 3,
-      "cues": [
-        "Call the observed contrast minus the forecast contrast V.",
-        "This is one form of covariate adjustment.",
-        "What happens to its average over assignments?"
-      ]
-    },
-    {
-      "id": "proof",
-      "cues": [
-        "Average the observed contrast and subtract the average forecast contrast.",
-        "The first term is the true average assignment effect.",
-        "The second term is zero. The adjusted estimate averages to the same effect."
-      ]
-    },
     {
       "id": "fixed",
       "cues": [
-        "A fixed multiplier also works. It multiplies an average of zero.",
-        "The argument allows different effects for different patients.",
-        "It requires a score and a multiplier that are fixed across assignments."
+        "Suppose your trial protocol calls for regression adjustment.",
+        "Which parts of that analysis would stay the same if you randomized again?",
+        "In our example, each patient's prognostic score was fixed in advance.",
+        "We also fixed how much of the score difference to subtract."
+      ]
+    },
+    {
+      "id": "refit",
+      "cues": [
+        "A trial can name the predictors and the regression in advance,",
+        "then estimate the coefficients from the trial outcomes.",
+        "A different assignment can reveal different outcomes for the same patients.",
+        "The fitted coefficients can change with them."
       ]
     },
     {
       "id": "boundary",
       "cues": [
-        "A regression fitted to the trial outcomes can change with the assignments.",
-        "That procedure needs its own justification."
+        "The exact unbiasedness proof depended on keeping the scores and multiplier fixed.",
+        "For a fitted regression, the justification depends on the estimator and design.",
+        "Some methods rely on an approximation that improves with sample size."
       ]
     },
     {
-      "id": "next",
-      "hold": 1,
+      "id": "plan",
       "cues": [
-        "Both estimates are right on average. Which one varies less?"
+        "For the sepsis trial, choose predictors measured before randomization.",
+        "Specify how the analysis will estimate the difference in mortality risk",
+        "across all randomized patients.",
+        "Use a confidence interval that accounts for the estimator and the trial design."
       ]
     }
   ]
