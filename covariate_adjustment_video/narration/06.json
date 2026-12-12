@@ -1,0 +1,67 @@
+{
+  "title": "Subtracting zero on average",
+  "beats": [
+    {
+      "id": "observed_mean",
+      "cues": [
+        "Call the observed treatment minus control difference U.",
+        "Under complete randomization, its average over assignments",
+        "equals the average assignment effect for these four patients."
+      ]
+    },
+    {
+      "id": "conditions",
+      "cues": [
+        "The same patients are in every possible allocation, with complete follow-up.",
+        "Each patient's outcome corresponds to their own assignment",
+        "and is unaffected by the other patients' assignments."
+      ]
+    },
+    {
+      "id": "predict",
+      "cues": [
+        "The forecast contrast averages to zero over assignments.",
+        "The small letter m identifies the baseline forecast."
+      ]
+    },
+    {
+      "id": "question",
+      "hold": 3,
+      "cues": [
+        "Call the observed contrast minus the forecast contrast V.",
+        "This is one form of covariate adjustment.",
+        "What happens to its average over assignments?"
+      ]
+    },
+    {
+      "id": "proof",
+      "cues": [
+        "Average the observed contrast and subtract the average forecast contrast.",
+        "The first term is the true average assignment effect.",
+        "The second term is zero. The adjusted estimate averages to the same effect."
+      ]
+    },
+    {
+      "id": "fixed",
+      "cues": [
+        "A fixed multiplier also works. It multiplies an average of zero.",
+        "The argument allows different effects for different patients.",
+        "It requires a score and a multiplier that are fixed across assignments."
+      ]
+    },
+    {
+      "id": "boundary",
+      "cues": [
+        "A regression fitted to the trial outcomes can change with the assignments.",
+        "That procedure needs its own justification."
+      ]
+    },
+    {
+      "id": "next",
+      "hold": 1,
+      "cues": [
+        "Both estimates are right on average. Which one varies less?"
+      ]
+    }
+  ]
+}

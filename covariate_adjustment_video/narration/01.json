@@ -1,0 +1,42 @@
+{
+  "title": "Would you measure baseline hemoglobin?",
+  "beats": [
+    {
+      "id": "trial",
+      "cues": [
+        "Imagine a randomized experiment in stable adults who are not bleeding.",
+        "We want to estimate how one unit of red cells changes hemoglobin",
+        "when we measure it shortly afterward."
+      ]
+    },
+    {
+      "id": "followup",
+      "cues": [
+        "Randomize the patients to treatment or control.",
+        "Measure follow-up hemoglobin in both groups."
+      ]
+    },
+    {
+      "id": "question",
+      "hold": 3,
+      "cues": [
+        "Before you start, is there another measurement you would want?"
+      ]
+    },
+    {
+      "id": "baseline",
+      "cues": [
+        "We could check hemoglobin at enrollment.",
+        "Record it before the group is assigned, then run the same randomized comparison."
+      ]
+    },
+    {
+      "id": "next",
+      "hold": 0.8,
+      "cues": [
+        "Now we know where each patient started.",
+        "How could that help us estimate the effect of treatment?"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "title": "Reverse the randomization",
+  "beats": [
+    {
+      "id": "fixed",
+      "cues": [
+        "Set the observed outcomes aside. We only need the four fixed forecasts.",
+        "For this allocation, the treatment minus control forecast is minus one.",
+        "Each of the six ways to choose two treated patients has the same chance."
+      ]
+    },
+    {
+      "id": "question",
+      "hold": 3,
+      "cues": [
+        "Keep each patient's forecast where it is.",
+        "What happens to the difference if we swap who gets treatment?"
+      ]
+    },
+    {
+      "id": "reverse",
+      "cues": [
+        "The two averages trade places. The contrast is now plus one.",
+        "The reversal is just as likely as the first allocation.",
+        "Their average is zero."
+      ]
+    },
+    {
+      "id": "pairs",
+      "cues": [
+        "Do the same for the other two allocations and their reverses.",
+        "Minus a half cancels plus a half.",
+        "The two allocations with equal means contribute zero apiece.",
+        "Every assignment has one sixth of the weight."
+      ]
+    },
+    {
+      "id": "arbitrary",
+      "cues": [
+        "Now give the same patients four arbitrary scores.",
+        "These numbers have no hemoglobin units. They are fixed before assignment.",
+        "Look at A and C, with scores eight and twelve.",
+        "Their mean is ten. B and D average four. The difference is plus six."
+      ]
+    },
+    {
+      "id": "arbitrary_reverse",
+      "cues": [
+        "Put B and D in treatment and that difference is minus six.",
+        "All the other pairs still cancel. Accuracy never entered the calculation."
+      ]
+    },
+    {
+      "id": "expectation",
+      "cues": [
+        "Restore the original forecasts. The average contrast is exactly zero",
+        "over assignments of these same four patients.",
+        "This pairing argument uses equal arm sizes."
+      ]
+    }
+  ]
+}

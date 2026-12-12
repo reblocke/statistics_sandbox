@@ -1,0 +1,68 @@
+{
+  "title": "When does prognosis improve precision?",
+  "beats": [
+    {
+      "id": "scores",
+      "cues": [
+        "We can subtract a fixed baseline contrast and keep the same average.",
+        "Imagine giving each patient an arbitrary chart number before the trial.",
+        "The difference in chart numbers also averages to zero."
+      ]
+    },
+    {
+      "id": "question",
+      "hold": 3,
+      "cues": [
+        "Would subtracting that difference give us a more precise estimate?"
+      ]
+    },
+    {
+      "id": "scatter",
+      "cues": [
+        "Look at every balanced assignment of the same ten synthetic patients.",
+        "Each dot is an assignment. Some dots overlap.",
+        "The vertical axis is the raw estimate minus the known true effect."
+      ]
+    },
+    {
+      "id": "chart",
+      "cues": [
+        "Each type of patient appears with both chart numbers.",
+        "In this example the chart number tells us nothing about prognosis",
+        "and its imbalance has zero covariance with the estimation error."
+      ]
+    },
+    {
+      "id": "prognosis",
+      "cues": [
+        "Look at the hemoglobin forecasts. A treatment arm with a higher forecast",
+        "tends to produce a raw estimate that is too high.",
+        "A lower forecast tends to go with a raw estimate that is too low."
+      ]
+    },
+    {
+      "id": "correction",
+      "cues": [
+        "A well-scaled forecast correction brings this cloud closer to zero.",
+        "A positive contrast moves the estimate down.",
+        "A negative contrast moves it up."
+      ]
+    },
+    {
+      "id": "variance",
+      "cues": [
+        "A well-scaled correction gives a tighter spread.",
+        "Use three times that correction and the spread grows.",
+        "Subtracting the chart number contrast also makes this example noisier."
+      ]
+    },
+    {
+      "id": "next",
+      "hold": 0.75,
+      "cues": [
+        "Prediction and scaling determine what happens to precision.",
+        "Let's return to the four patients and examine every possible assignment."
+      ]
+    }
+  ]
+}

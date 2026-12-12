@@ -1,0 +1,96 @@
+{
+  "title": "All six possible experiments",
+  "beats": [
+    {
+      "id": "world",
+      "cues": [
+        "Let's open up the four-patient example.",
+        "In the invented world, every patient has two possible follow-up values.",
+        "One is the value under control. The other is the value under treatment."
+      ]
+    },
+    {
+      "id": "truth",
+      "cues": [
+        "The treated outcome is one gram per deciliter higher.",
+        "The true average effect is therefore plus one.",
+        "For any given assignment, we would see just one outcome per person."
+      ]
+    },
+    {
+      "id": "question",
+      "hold": 3,
+      "cues": [
+        "Across all six possible experiments,",
+        "how often will the adjusted estimate get closer to the truth?"
+      ]
+    },
+    {
+      "id": "ab",
+      "cues": [
+        "Start with A and B in treatment. The cards show only the outcomes we see.",
+        "The observed difference is minus zero point one.",
+        "The forecast difference is minus one. Subtract it to get plus zero point nine."
+      ]
+    },
+    {
+      "id": "cd",
+      "cues": [
+        "Reverse the assignment. The observed difference is now plus two point one.",
+        "The forecast difference is plus one. Subtract it to get plus one point one."
+      ]
+    },
+    {
+      "id": "ac",
+      "cues": [
+        "Treat A and C next. The observed estimate is zero point eight.",
+        "With a forecast difference of minus a half, it moves up to one point three."
+      ]
+    },
+    {
+      "id": "bd",
+      "cues": [
+        "Treat B and D. The correction goes in the opposite direction.",
+        "One point two becomes zero point seven."
+      ]
+    },
+    {
+      "id": "ad",
+      "cues": [
+        "When A and D receive treatment, the forecast difference is zero.",
+        "The two estimates agree at one."
+      ]
+    },
+    {
+      "id": "bc",
+      "cues": [
+        "Treating B and C also gives two estimates of one.",
+        "The repeated dots stack. Each allocation has the same weight."
+      ]
+    },
+    {
+      "id": "spread",
+      "cues": [
+        "Both averages sit at one, the true effect.",
+        "The standard deviation falls from about zero point six five",
+        "to about zero point one eight grams per deciliter."
+      ]
+    },
+    {
+      "id": "worse",
+      "cues": [
+        "Look back at A and C, and at B and D.",
+        "Both adjusted estimates moved a little farther from the truth.",
+        "Two allocations improved, two got worse, and two stayed the same."
+      ]
+    },
+    {
+      "id": "next",
+      "hold": 1,
+      "cues": [
+        "Precision describes the spread across assignments.",
+        "A tighter spread can still include individual estimates that got worse."
+      ]
+    }
+  ]
+}

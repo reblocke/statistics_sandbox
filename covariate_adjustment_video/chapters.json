@@ -1,0 +1,62 @@
+[
+  {
+    "id": "01",
+    "title": "Would you measure baseline hemoglobin?",
+    "scene": "CA01"
+  },
+  {
+    "id": "02",
+    "title": "Variability and predictability",
+    "scene": "CA02"
+  },
+  {
+    "id": "03",
+    "title": "A fair assignment can produce unequal groups",
+    "scene": "CA03"
+  },
+  {
+    "id": "04",
+    "title": "Predicting the difference before treatment",
+    "scene": "CA04"
+  },
+  {
+    "id": "05",
+    "title": "Reverse the randomization",
+    "scene": "CA05"
+  },
+  {
+    "id": "06",
+    "title": "Subtracting zero on average",
+    "scene": "CA06"
+  },
+  {
+    "id": "07",
+    "title": "When does prognosis improve precision?",
+    "scene": "CA07"
+  },
+  {
+    "id": "08",
+    "title": "All six possible experiments",
+    "scene": "CA08"
+  },
+  {
+    "id": "09",
+    "title": "From hemoglobin to mortality risk",
+    "scene": "CA09"
+  },
+  {
+    "id": "10",
+    "title": "How much information can we recover?",
+    "scene": "CA10"
+  },
+  {
+    "id": "11",
+    "title": "Rigor and safeguards",
+    "scene": "CA11"
+  },
+  {
+    "id": "12",
+    "title": "What do we owe trial participants?",
+    "scene": "CA12"
+  }
+]

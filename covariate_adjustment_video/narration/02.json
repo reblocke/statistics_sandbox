@@ -1,0 +1,51 @@
+{
+  "title": "Variability and predictability",
+  "beats": [
+    {
+      "id": "values",
+      "cues": [
+        "Consider four different patients in a short stability vignette.",
+        "None receives the intervention. Their follow-up measurements",
+        "cover a range of more than one gram per deciliter."
+      ]
+    },
+    {
+      "id": "question",
+      "hold": 3,
+      "cues": [
+        "If we knew their earlier values, could we predict where they would end up?"
+      ]
+    },
+    {
+      "id": "connect",
+      "cues": [
+        "Each patient stayed close to their own starting value.",
+        "The range across patients is just as wide as it was a moment ago.",
+        "Knowing where each patient started makes their outcome more predictable."
+      ]
+    },
+    {
+      "id": "subtract",
+      "cues": [
+        "Keep the same follow-up values on the left.",
+        "On the right, plot each outcome minus its own baseline.",
+        "Both axes span two grams per deciliter.",
+        "The deviations sit much closer together."
+      ]
+    },
+    {
+      "id": "lesson",
+      "cues": [
+        "Here the baseline accounts for much of the variation in the outcomes.",
+        "Now let's see what that information can do for a randomized comparison."
+      ]
+    },
+    {
+      "id": "next",
+      "hold": 0.75,
+      "cues": [
+        "Return to the hypothetical trial with four new patients."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "title": "How much information can we recover?",
+  "beats": [
+    {
+      "id": "setup",
+      "cues": [
+        "Consider a continuous outcome with equal arm sizes",
+        "and the same additive treatment effect for every patient.",
+        "Start with all the variation among outcomes within an arm."
+      ]
+    },
+    {
+      "id": "question",
+      "hold": 3,
+      "cues": [
+        "What happens to the precision if we can explain half of that variation?"
+      ]
+    },
+    {
+      "id": "quarter",
+      "cues": [
+        "Suppose a baseline prediction explains a quarter of the variation.",
+        "With an appropriately scaled correction, three quarters remain."
+      ]
+    },
+    {
+      "id": "half",
+      "cues": [
+        "A stronger prediction explains half. The other half remains.",
+        "How does that amount of outcome variation affect the treatment estimate?"
+      ]
+    },
+    {
+      "id": "sampling",
+      "cues": [
+        "Now look across hypothetical repeat assignments.",
+        "Each row illustrates how much the estimate varies around the same effect.",
+        "When half the within-arm variance remains,",
+        "the estimator has about half its original variance."
+      ]
+    },
+    {
+      "id": "intervals",
+      "cues": [
+        "Standard error is the square root of estimator variance.",
+        "At fifty percent explained, a comparable confidence interval",
+        "is about twenty-nine percent narrower."
+      ]
+    },
+    {
+      "id": "enrollment",
+      "cues": [
+        "At the same precision, that's like one thousand patients with adjustment",
+        "and two thousand without it, under these assumptions.",
+        "Actual enrollment decisions still require evidence about the planned trial."
+      ]
+    }
+  ]
+}

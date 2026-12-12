@@ -1,0 +1,38 @@
+{
+  "stability_vignette": [
+    {"baseline": "7.0", "followup": "7.05"},
+    {"baseline": "7.5", "followup": "7.55"},
+    {"baseline": "8.0", "followup": "7.95"},
+    {"baseline": "8.5", "followup": "8.45"}
+  ],
+  "arbitrary_scores": {"A": 8, "B": 3, "C": 12, "D": 5},
+  "repeated_example": {
+    "profiles": [
+      {"baseline": "7.00", "y0": "6.69"},
+      {"baseline": "7.24", "y0": "7.45"},
+      {"baseline": "8.32", "y0": "8.78"},
+      {"baseline": "9.12", "y0": "8.73"},
+      {"baseline": "10.45", "y0": "10.73"}
+    ],
+    "chart_numbers": ["-4.7", "9.1"],
+    "chart_order_seed": 20261211,
+    "assignment_effect": "1.0"
+  },
+  "mortality_example": {
+    "window_days": 28,
+    "treatment": {"patients": 100, "deaths": 29, "mean_prediction": "0.35"},
+    "control": {"patients": 100, "deaths": 30, "mean_prediction": "0.30"}
+  },
+  "efficiency_examples": {
+    "r_squared": ["0", "0.25", "0.50"],
+    "adjusted_n": 1000
+  },
+  "mortality_intervals": {
+    "units": "percentage points",
+    "estimate": "0",
+    "thresholds": ["-5", "5"],
+    "unadjusted": ["-6", "6"],
+    "adjusted": ["-4.2", "4.2"],
+    "confidence_level": "0.95"
+  }
+}

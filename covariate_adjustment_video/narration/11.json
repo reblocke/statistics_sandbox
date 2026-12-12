@@ -1,0 +1,68 @@
+{
+  "title": "Rigor and safeguards",
+  "beats": [
+    {
+      "id": "paths",
+      "cues": [
+        "In an observational study, who receives treatment may depend on prognosis.",
+        "A causal comparison can require assumptions about confounding.",
+        "In an ideal trial, random assignment provides the basis",
+        "for comparing assignment to treatment with assignment to control."
+      ]
+    },
+    {
+      "id": "question",
+      "hold": 3,
+      "cues": [
+        "What work is the prediction model doing in a randomized trial?"
+      ]
+    },
+    {
+      "id": "fixed",
+      "cues": [
+        "With a fixed score and multiplier, a wrong forecast can cost precision.",
+        "The adjusted comparison still averages to the true assignment effect."
+      ]
+    },
+    {
+      "id": "fitted",
+      "cues": [
+        "Fitting a regression to trial outcomes is a different procedure.",
+        "Suitable methods can have design-based or large-sample guarantees.",
+        "The exact result we proved applies when both inputs stay fixed."
+      ]
+    },
+    {
+      "id": "baseline",
+      "cues": [
+        "For baseline adjustment, use information determined before randomization."
+      ]
+    },
+    {
+      "id": "prespec",
+      "cues": [
+        "Specify the method before seeing comparative outcomes."
+      ]
+    },
+    {
+      "id": "estimand",
+      "cues": [
+        "Keep the same target and the same randomized comparison."
+      ]
+    },
+    {
+      "id": "uncertainty",
+      "cues": [
+        "Use uncertainty estimates that reflect the design and the estimator."
+      ]
+    },
+    {
+      "id": "caution",
+      "cues": [
+        "Weak predictors and overfitting can limit precision.",
+        "Small samples or missing outcomes can complicate inference.",
+        "Adjustment works within the design and makes use of baseline information."
+      ]
+    }
+  ]
+}

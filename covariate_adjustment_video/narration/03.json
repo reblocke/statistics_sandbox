@@ -1,0 +1,58 @@
+{
+  "title": "A fair assignment can produce unequal groups",
+  "beats": [
+    {
+      "id": "cohort",
+      "cues": [
+        "Here are the four trial patients and their starting hemoglobin values.",
+        "We will assign two to treatment and two to control.",
+        "Each pair has the same chance of receiving treatment."
+      ]
+    },
+    {
+      "id": "first",
+      "cues": [
+        "Suppose A and B draw treatment. C and D draw control.",
+        "Compare the average baseline in treatment with the average in control.",
+        "Treatment begins one gram per deciliter lower."
+      ]
+    },
+    {
+      "id": "question",
+      "hold": 3,
+      "cues": [
+        "Has randomization failed?"
+      ]
+    },
+    {
+      "id": "balanced",
+      "cues": [
+        "Try a different possible assignment. Put A and D in treatment.",
+        "The two means are exactly equal in this allocation."
+      ]
+    },
+    {
+      "id": "reverse",
+      "cues": [
+        "Put C and D in treatment instead.",
+        "Now the treatment group starts out one gram per deciliter higher.",
+        "All three allocations can arise from the same fair procedure."
+      ]
+    },
+    {
+      "id": "return",
+      "cues": [
+        "Return to A and B in treatment.",
+        "Across possible assignments, neither arm starts ahead on average.",
+        "In any one trial, chance can still give one group a head start."
+      ]
+    },
+    {
+      "id": "next",
+      "hold": 0.8,
+      "cues": [
+        "Keep this allocation. The baseline difference is about to come in handy."
+      ]
+    }
+  ]
+}
