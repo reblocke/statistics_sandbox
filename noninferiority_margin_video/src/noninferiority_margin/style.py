@@ -1,4 +1,4 @@
-"""Geometry, typography and a speech-driven clock for the ten chapters."""
+"""Geometry, typography and a speech-driven clock for the narrated chapters."""
 
 import json
 import os

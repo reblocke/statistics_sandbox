@@ -1,46 +1,27 @@
 {
-  "title": "The case for a regulatory efficacy floor",
+  "title": "Why historical efficacy can matter",
   "beats": [
     {
       "id": "availability",
       "cues": [
-        "Consider a different decision.",
-        "Regulators may want to make another effective treatment available",
-        "to patients who cannot use the standard.",
-        "A clinician deciding whether to switch a patient",
-        "weighs consequences across that patient's options."
+        "For someone who cannot take standard care, the option may be no treatment.",
+        "Here the new treatment saves one life per hundred over that option."
       ]
     },
     {
-      "id": "margins",
+      "id": "evidence",
       "cues": [
-        "When a placebo trial is infeasible or unethical,",
-        "an active control can provide indirect evidence of efficacy.",
-        "The first boundary, M one, is a conservative estimate",
-        "of the active control's benefit over placebo.",
-        "M two is the justified loss permitted to retain a benefit.",
-        "That inference needs comparable historical trials,",
-        "a credible constancy assumption, and assay sensitivity.",
-        "Safety needs its own evidence."
+        "In a trial without placebo, historical evidence can support that inference.",
+        "The standard's past benefit must apply in today's trial.",
+        "Comparable patients, care, and outcomes make that assumption more credible.",
+        "The trial also needs to be able to detect an efficacy difference."
       ]
-    },
-    {
-      "id": "why",
-      "cues": [
-        "A minimum efficacy rule has a purpose.",
-        "Why require a third of the historical benefit,",
-        "or half, or ninety percent in a particular setting?"
-      ],
-      "hold": 3.0
     },
     {
       "id": "floor",
       "cues": [
-        "Explain what loss the policy protects against,",
-        "the harms of approving a weak treatment,",
-        "and the cost of denying access to a useful one.",
-        "The resulting efficacy floor may differ",
-        "from a patient's threshold for switching."
+        "A regulator still needs to justify how much benefit to preserve.",
+        "Safety needs its own evidence."
       ]
     }
   ]

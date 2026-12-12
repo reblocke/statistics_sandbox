@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Measure fixed evidence in decoded NI-01, NI-03 and NI-04 video frames."""
+"""Measure the fixed mortality evidence and planning distances in the decoded film."""
 
 import argparse
 import json
@@ -9,16 +9,18 @@ import subprocess
 import numpy as np
 
 from build import BUILD, CHAPTERS, FPS, NAME, OUT
-from review_frames import frames, load
+from review_frames import frames, load, review_path
 
 
-CHECKS = ("01", "03", "04")
 CI_VALUES = (0.5, 2.0, 3.5)
 CI_LANDMARKS = {
-    "01": ("opening-ci", "candidate-3", "candidate-5", "candidate-8", "three-decisions"),
-    "03": ("prespecified-margin", "two-compatible-findings", "sensitivity-3-before-verdict",
-           "sensitivity-3", "sensitivity-8", "sensitivity-3.5"),
+    "03": ("opening-result-and-protocol", "interval-above-zero", "prespecified-margin-met"),
+    "06": ("assumed-benefit-and-protocol", "patient-threshold-plus-protocol",
+           "threshold-prediction", "gain-or-loss-compatible"),
+    "10": ("original-abstract", "estimate-led-abstract", "five-outside-three-inside",
+           "toxicity-evidence-question"),
 }
+CHECKS = tuple(chapter for chapter in CHAPTERS if chapter in CI_LANDMARKS or chapter in {"04", "05", "07"})
 # Tolerances are in 480p-equivalent pixels. Detection works at native resolution.
 POSITION_TOLERANCE = 3.2
 MOTION_TOLERANCE = 1.6
@@ -27,15 +29,31 @@ BAR_COLOURS = {
     "standard": (149, 164, 173),
     "new": (124, 172, 239),
 }
+PLANNING_MARKS = ("power_margin", "anticipated_half_width", "shared_axis")
+# Numerical oracles from NI-00 and the independent calculation in tests/reference_oracles.R.
+PLANNING_DISTANCES = {
+    "1,000 per arm": (4.348949472067, 2.629567621730),
+    "4,000 per arm": (2.174474736034, 1.314783810865),
+}
 
 
 def sample_points(chapter, marks):
     if chapter in CI_LANDMARKS:
         points = [(name, marks[name] + 2 / FPS) for name in CI_LANDMARKS[chapter]]
-        moves = ("candidate-5", "candidate-8") if chapter == "01" else (
-            "sensitivity-3-before-verdict", "sensitivity-8", "sensitivity-3.5",
-        )
-        points.extend((f"{name} motion", marks[name] - 0.47) for name in moves)
+        if chapter == "06":
+            reveal = marks["patient-threshold-plus-protocol"]
+            points.append(("patient threshold entering", reveal - 0.18))
+    elif chapter == "07":
+        points = [(name, marks[name] + 2 / FPS)
+                  for name in ("world-b-third-option", "new-versus-untreated", "retention-and-safety")]
+    elif chapter == "05":
+        transition = marks["enrollment-change"]
+        points = [
+            ("1,000 per arm", marks["reverse-margin-thousand"] + 2 / FPS),
+            *((f"enrollment transition {i}", transition - delay)
+              for i, delay in enumerate((.80, .52, .24), start=1)),
+            ("4,000 per arm", marks["n-4000-width-and-reverse-margin"] + 2 / FPS),
+        ]
     else:
         a = marks["world-a-preservation-and-toxicity"]
         b = marks["world-b-active-bars-fixed"]
@@ -74,6 +92,23 @@ def ci_marks(rgb):
     return np.array(marks)
 
 
+def threshold_guides(rgb):
+    """Count amber and teal pixels where the two threshold lines cross the lower plot."""
+    height, width = rgb.shape[:2]
+    top, bottom = round(y_pixel(-.46, height)), round(y_pixel(-.68, height))
+    radius = max(2, round(3 * height / 480))
+    counts = []
+    for value in (5, 3):
+        x = round(x_pixel(-5.9 + (value + 4) * 11.8 / 13, width, height))
+        r, g, b = rgb[top:bottom, x-radius:x+radius+1].transpose(2, 0, 1)
+        if value == 5:
+            ink = (r > 150) & (g > 105) & (r - b > 55) & (g - b > 28)
+        else:
+            ink = (g > 125) & (b > 110) & (g - r > 42)
+        counts.append(int(ink.sum()))
+    return counts
+
+
 def bar_edges(rgb):
     height, width = rgb.shape[:2]
     top, bottom = round(y_pixel(1.23, height)), round(y_pixel(-0.64, height))
@@ -99,7 +134,67 @@ def bar_edges(rgb):
     return np.array(marks)
 
 
+def planning_spans(rgb):
+    """Read the longest contiguous horizontal ink run at each planning row."""
+    height, width = rgb.shape[:2]
+    radius = max(2, round(3 * height / 480))
+    spans = []
+    for name, y in zip(PLANNING_MARKS, (.83, -.31, -1.19), strict=True):
+        center = round(y_pixel(y, height))
+        patch = rgb[center-radius:center+radius+1]
+        r, g, b = patch.transpose(2, 0, 1)
+        if name == "power_margin":
+            ink = (r > 150) & (g > 105) & (r - b > 55) & (g - b > 28)
+        elif name == "anticipated_half_width":
+            ink = (patch.min(axis=2) > 165) & (np.ptp(patch, axis=2) < 45)
+        else:
+            ink = (r > 90) & (g > 105) & (b > 115) & (np.ptp(patch, axis=2) < 55)
+        covered = ink.any(axis=0)
+        edges = np.flatnonzero(np.diff(np.r_[False, covered, False]))
+        runs = edges.reshape(-1, 2)
+        if not len(runs):
+            raise ValueError(f"no horizontal line detected for {name}")
+        left, stop = max(runs, key=lambda run: run[1] - run[0])
+        if (stop - left) * 480 / height < 45:
+            raise ValueError(f"horizontal line missing or broken for {name}")
+        spans.append((left, stop - 1))
+    return np.array(spans, dtype=float)
+
+
+def inspect_planning(rgb, name, reference, errors):
+    height, width = rgb.shape[:2]
+    factor = 480 / height
+    observed = planning_spans(rgb)
+    zero = x_pixel(-5.85, width, height)
+    six = x_pixel(5.85, width, height)
+    settled = PLANNING_DISTANCES.get(name)
+    coordinates = (observed[:, 0] - zero).tolist() + [observed[2, 1] - six]
+    if settled is not None:
+        expected_right = zero + np.array(settled) * (six-zero) / 6
+        coordinates.extend(observed[:2, 1] - expected_right)
+    position_error = float(np.max(np.abs(coordinates)) * factor)
+    fixed = np.r_[observed[:, 0], observed[2, 1]]
+    motion = (0.0 if reference is None else
+              float(np.max(np.abs(fixed - np.r_[reference[:, 0], reference[2, 1]])) * factor))
+    if position_error > POSITION_TOLERANCE:
+        errors.append(f"{name}: incorrect planning geometry by {position_error:.2f} px at 480p scale")
+    if motion > MOTION_TOLERANCE:
+        errors.append(f"{name}: planning origins or shared axis moved {motion:.2f} px at 480p scale")
+    lengths = (observed[:2, 1] - observed[:2, 0]) * 6 / (six-zero)
+    fields = {
+        "planning_line_left_right_px": dict(zip(PLANNING_MARKS, observed.tolist(), strict=True)),
+        "decoded_planning_distances_pp": lengths.round(4).tolist(),
+        "max_position_error_480p_px": round(position_error, 3),
+        "max_motion_of_fixed_evidence_480p_px": round(motion, 3),
+    }
+    if settled is not None:
+        fields["expected_planning_distances_pp"] = settled
+    return observed, fields
+
+
 def inspect_frame(chapter, rgb, name, reference, errors):
+    if chapter == "05":
+        return inspect_planning(rgb, name, reference, errors)
     height, width = rgb.shape[:2]
     factor = 480 / height
     if chapter in CI_LANDMARKS:
@@ -109,6 +204,17 @@ def inspect_frame(chapter, rgb, name, reference, errors):
             (x_pixel(-5.9 + (value + 4) * 11.8 / 13, width, height), y) for value in CI_VALUES
         ])
         fields = {"white_ci_centres_xy_px": observed.round(2).tolist()}
+        protocol, patient = threshold_guides(rgb)
+        fields["guide_pixels_at_5_and_3_pp"] = [protocol, patient]
+        if protocol < 2:
+            errors.append(f"{name}: five-point protocol line is missing")
+        if name != "patient threshold entering":
+            expect_patient = name in {
+                "patient-threshold-plus-protocol", "threshold-prediction", "gain-or-loss-compatible",
+                "five-outside-three-inside", "toxicity-evidence-question",
+            }
+            if (patient >= 2) != expect_patient:
+                errors.append(f"{name}: patient line has unexpected visibility at three points")
         fixed = slice(None)
     else:
         observed = bar_edges(rgb)
@@ -148,7 +254,7 @@ def inspect_chapter(chapter, video, start, quality):
     height = 480 if quality == "preview" else 1080
     receipt = BUILD / "marks" / f"{chapter}-{height}p.json"
     marks = {item["name"]: item["time"] for item in load(receipt)}
-    samples, errors, untreated_tops = [], [], []
+    samples, errors, untreated_tops, planning_ends = [], [], [], []
     reference = None
     for number, timestamp, labels, picture in frames(video, start, sample_points(chapter, marks), quality):
         name = labels[0]
@@ -164,6 +270,8 @@ def inspect_chapter(chapter, video, start, quality):
                 reference = observed
             if chapter == "04":
                 untreated_tops.append(float(observed[0, 2]) * 480 / height)
+            elif chapter == "05":
+                planning_ends.append(observed[:2, 1] * 480 / height)
         except ValueError as error:
             errors.append(f"{name}: {error}")
         samples.append(record)
@@ -176,21 +284,29 @@ def inspect_chapter(chapter, video, start, quality):
             errors.append("no decoded frame shows the untreated bar in motion")
         if np.any(np.diff(untreated_tops) < -MOTION_TOLERANCE):
             errors.append("untreated bar moved in the wrong direction")
+    if chapter == "05" and len(planning_ends) == len(samples):
+        ends = np.array(planning_ends)
+        before, after = ends[0], ends[-1]
+        interior = (ends[1:-1] < before - MOTION_TOLERANCE) & (ends[1:-1] > after + MOTION_TOLERANCE)
+        if not np.any(interior.all(axis=1)):
+            errors.append("no decoded frame shows both planning lines between their endpoints")
+        if np.any(np.diff(ends, axis=0) > MOTION_TOLERANCE):
+            errors.append("a planning line lengthened as enrollment increased")
     return {
-        "chapter": chapter, "video": str(video.resolve()), "marks": str(receipt),
+        "chapter": chapter, "video": review_path(video), "marks": review_path(receipt),
         "frames": samples, "errors": errors,
     }
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("chapters", nargs="*", help="Optionally select 01, 03, or 04.")
+    parser.add_argument("chapters", nargs="*", help=f"Optionally select chapter IDs from {', '.join(CHECKS)}.")
     parser.add_argument("--quality", choices=("preview", "final"), default="final")
     parser.add_argument("--video", help="Clean assembled MP4 or standalone preview path, optionally templated with {chapter}.")
     args = parser.parse_args()
     chapters = args.chapters or CHECKS
     if any(chapter not in CHECKS for chapter in chapters) or len(set(chapters)) != len(chapters):
-        parser.error("choose distinct chapters among 01, 03 and 04")
+        parser.error(f"Choose distinct chapters from {', '.join(CHECKS)}.")
     default = BUILD / "preview" / "NI{chapter}.mp4" if args.quality == "preview" else OUT / f"{NAME}.mp4"
     template = args.video or str(default)
     if "{chapter}" in template:
@@ -205,7 +321,7 @@ def main():
             starts = {chapter: float(mark["start_time"])
                       for chapter, mark in zip(CHAPTERS, metadata, strict=True)}
         else:
-            parser.error("the assembled movie must contain all ten chapter markers")
+            parser.error(f"Expected {len(CHAPTERS)} chapter markers from the manifest.")
     results = []
     for chapter in chapters:
         video = Path(template.format(chapter=chapter))

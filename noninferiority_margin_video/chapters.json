@@ -1,52 +1,32 @@
 [
   {
-    "id": "01",
-    "title": "You can test almost any hypothesis",
-    "scene": "NI01"
-  },
-  {
-    "id": "02",
-    "title": "What makes a hypothesis worth testing?",
-    "scene": "NI02"
-  },
-  {
     "id": "03",
-    "title": "Move the margin, keep the evidence",
+    "title": "What did the trial rule out?",
     "scene": "NI03"
   },
   {
-    "id": "04",
-    "title": "Historical efficacy and the decision to switch",
-    "scene": "NI04"
-  },
-  {
-    "id": "05",
-    "title": "Sample size and the margin it can support",
-    "scene": "NI05"
-  },
-  {
     "id": "06",
-    "title": "What would justify a switching threshold?",
+    "title": "What would make the loss acceptable?",
     "scene": "NI06"
   },
   {
+    "id": "04",
+    "title": "Change only untreated mortality",
+    "scene": "NI04"
+  },
+  {
     "id": "07",
-    "title": "The case for a regulatory efficacy floor",
+    "title": "Why historical efficacy can matter",
     "scene": "NI07"
   },
   {
-    "id": "08",
-    "title": "Make claims that hold across the interval",
-    "scene": "NI08"
-  },
-  {
-    "id": "09",
-    "title": "Design for precision",
-    "scene": "NI09"
+    "id": "05",
+    "title": "What can enrollment tell us?",
+    "scene": "NI05"
   },
   {
     "id": "10",
-    "title": "Report what the trial establishes",
+    "title": "What should the abstract say?",
     "scene": "NI10"
   }
 ]

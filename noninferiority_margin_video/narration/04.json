@@ -1,53 +1,44 @@
 {
-  "title": "Historical efficacy and the decision to switch",
+  "title": "Change only untreated mortality",
   "beats": [
     {
       "id": "world_a",
       "cues": [
-        "Imagine a world where we know the outcome risks exactly.",
-        "Without treatment, twenty in a hundred die within a year.",
-        "With standard treatment, ten die.",
-        "With the new treatment, twelve die.",
-        "The new treatment retains eight of ten points of benefit."
+        "Imagine two worlds where we know the risks exactly.",
+        "In the first, twenty in a hundred die without treatment.",
+        "Ten die with standard care and twelve with the new treatment.",
+        "Standard care saves ten lives per hundred compared with no treatment.",
+        "The new treatment saves eight."
       ]
     },
     {
       "id": "rule",
       "cues": [
-        "A rule requiring half the benefit allows a loss of five points.",
-        "Switching costs two lives per hundred in this example,",
-        "and prevents fifteen serious nonfatal toxicities."
+        "Suppose a rule requires preserving half the historical benefit.",
+        "The rule starts with the benefit of standard care over no treatment.",
+        "It would permit a loss of five percentage points.",
+        "Switching means two additional deaths per hundred in this example.",
+        "It also prevents fifteen serious nonfatal toxicities per hundred.",
+        "The switch meets the rule."
       ]
     },
     {
       "id": "change",
       "cues": [
-        "Now imagine a second world.",
-        "Untreated mortality falls to thirteen percent.",
-        "Both active treatments have exactly the same consequences",
-        "as before, and preferences stay the same.",
-        "Does the preservation rule give the same answer?"
+        "In the second world, thirteen in a hundred die without treatment.",
+        "All outcomes with the active treatments and preferences stay the same.",
+        "Would switching still meet the preservation rule?"
       ],
-      "hold": 3.0
+      "hold": 2.5
     },
     {
       "id": "compare",
       "cues": [
-        "The standard now saves three lives per hundred",
-        "compared with no treatment.",
-        "The new treatment preserves one of those three.",
-        "The rule now allows a loss of one and a half points.",
-        "The same switch still costs two, so it fails the rule.",
-        "The choice between the two active treatments is unchanged."
-      ]
-    },
-    {
-      "id": "third",
-      "cues": [
-        "If going without treatment is a real option,",
-        "its outcome matters to that decision.",
-        "Historical evidence can help establish efficacy against placebo",
-        "if the old evidence applies and the trial can detect differences."
+        "Standard care now saves three lives per hundred.",
+        "The new treatment saves one.",
+        "Preserving half permits a loss of one and a half points.",
+        "The same loss of two points now exceeds what the rule allows.",
+        "The verdict changes. The trade-off between treatments stays the same."
       ]
     }
   ]

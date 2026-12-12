@@ -1,43 +1,33 @@
 {
-  "title": "Move the margin, keep the evidence",
+  "title": "What did the trial rule out?",
   "beats": [
     {
-      "id": "restore",
+      "id": "abstract",
       "cues": [
-        "Here is the original trial result.",
-        "Suppose the protocol specified a noninferiority margin",
-        "of five percentage points.",
-        "The null is an increase of at least five points."
+        "The authors call the new treatment noninferior to standard care.",
+        "They estimate two more deaths per hundred patients within a year."
       ]
     },
     {
-      "id": "both",
+      "id": "protocol",
       "cues": [
-        "The upper confidence limit is below five.",
-        "The trial meets its noninferiority criterion.",
-        "The interval also lies entirely above zero.",
-        "How can both findings hold?"
-      ],
-      "hold": 2.5
-    },
-    {
-      "id": "move",
-      "cues": [
-        "The two claims concern different amounts of harm.",
-        "In a sensitivity exercise, set the boundary at three.",
-        "The interval includes increases on both sides of three.",
-        "Move it to eight and it is met again.",
-        "At three and a half the upper limit touches the margin.",
-        "The rule requires the limit to be strictly below it."
+        "The upper limit is three and a half, below the protocol margin of five.",
+        "That is why the trial met its prespecified criterion."
       ]
     },
     {
-      "id": "reason",
+      "id": "interval",
       "cues": [
-        "The confidence interval stayed fixed throughout.",
-        "Its position above zero is nominal evidence of higher mortality.",
-        "Prespecifying a rule helps control false claims.",
-        "Why would this loss be acceptable?"
+        "The ninety-five percent confidence interval starts half a point above zero.",
+        "Every value in that interval favors standard care for survival."
+      ]
+    },
+    {
+      "id": "judgment",
+      "cues": [
+        "An increase smaller than five points could still matter to a patient.",
+        "Choosing five as the cutoff takes a separate judgment.",
+        "What benefit would make a smaller loss worth accepting?"
       ]
     }
   ]

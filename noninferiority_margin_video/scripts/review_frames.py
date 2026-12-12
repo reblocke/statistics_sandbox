@@ -20,6 +20,12 @@ def load(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def review_path(path):
+    """Keep references to local build artifacts usable when the build folder moves."""
+    path = Path(path).resolve()
+    return str(path.relative_to(BUILD) if path.is_relative_to(BUILD) else path)
+
+
 def review_points(timing, marks):
     """Return frame-indexed labels for transitions, settled reveals and cue samples."""
     last = timing["frames"] - 1
@@ -38,8 +44,8 @@ def review_points(timing, marks):
         record(mark["time"] - 0.22, f"{mark['name']} / motion")
         record(mark["time"] + 0.07, mark["name"])
     cues = [cue for beat in timing["beats"] for cue in beat["cues"]]
-    for name, cue in zip(("first", "middle", "last"), (cues[0], cues[len(cues) // 2], cues[-1])):
-        record((cue["start"] + cue["end"]) / 2, f"{name} caption")
+    for index, cue in enumerate(cues, start=1):
+        record((cue["start"] + cue["end"]) / 2, f"caption {index}")
     # Cover long intervals even where the production manifest logs no new mark.
     for left, right in zip(sorted(points), sorted(points)[1:]):
         for frame in range(left + 6 * FPS, right, 6 * FPS):
@@ -120,7 +126,7 @@ def review_chapter(video, start, chapter, quality, output):
     if batch:
         page = (len(receipt) + 11) // 12
         write_strip(output / f"NI{chapter}-{page:02d}.jpg", batch, chapter, page)
-    return {"chapter": chapter, "video": str(video), "samples": receipt}
+    return {"chapter": chapter, "video": review_path(video), "samples": receipt}
 
 
 def contact_sheet(output, runs):
@@ -205,12 +211,34 @@ def scan_video(path, clean=None, *, cues=()):
     if clean and next(original, None) is not None:
         raise ValueError("Clean video has more frames than captioned video.")
     return {
-        "video": str(path), "frames_scanned": frame + 1, "low_luma_content_frames": blanks,
+        "video": review_path(path), "frames_scanned": frame + 1, "low_luma_content_frames": blanks,
         "isolated_large_luma_excursions": flashes, "possible_caption_intrusions": caption_intrusions,
         "possible_missing_captions": missing_captions, "possible_stray_captions": stray_captions,
         "max_changed_pixels_above_caption_zone": largest_top_change,
         "possible_clean_content_in_caption_zone": clean_in_caption_zone,
     }
+
+
+def chapter_cuts(video, starts, output):
+    """Place the last and first decoded frames on either side of each cut together."""
+    w, h, gap = 512, 288, 14
+    heading, row = 52, h + 42
+    sheet = Image.new("RGB", (2 * w + 3 * gap, heading + (len(CHAPTERS) - 1) * row), "#101820")
+    draw = ImageDraw.Draw(sheet)
+    font = ImageFont.load_default(size=18)
+    for col, name in enumerate(("Last frame before the cut", "First frame after the cut")):
+        draw.text((gap + col * (w + gap), 14), name, font=font, fill="#F0F5F7")
+    for index, (left, right) in enumerate(zip(CHAPTERS, CHAPTERS[1:])):
+        cut = starts[right]
+        pair = frames(video, cut - 1 / FPS, [(0, [left]), (1, [right])], "final")
+        for col, when, labels, img in pair:
+            x, y = gap + col * (w + gap), heading + index * row
+            sheet.paste(ImageOps.contain(img, (w, h), Image.Resampling.LANCZOS), (x, y))
+            draw.text((x, y + h + 3), f"NI-{labels[0]}   {int(when // 60)}:{when % 60:05.2f}",
+                      font=font, fill="#BAC9D0")
+    path = output / "chapter-cuts.jpg"
+    sheet.save(path, quality=92, subsampling=0)
+    return path
 
 
 def main():
@@ -223,7 +251,7 @@ def main():
     args = parser.parse_args()
     chapters = args.chapters or CHAPTERS
     if any(chapter not in CHAPTERS for chapter in chapters):
-        parser.error("chapters must be zero-padded integers from 01 to 10")
+        parser.error(f"Choose a chapter from {', '.join(CHAPTERS)}.")
     final = OUT / f"{NAME}.captioned.mp4"
     preview = BUILD / "preview" / "NI{chapter}.mp4"
     template = args.video or str(preview if args.quality == "preview" else final)
@@ -234,7 +262,7 @@ def main():
         )).get("chapters", [])
         if chapters_from_video:
             if len(chapters_from_video) != len(CHAPTERS):
-                parser.error("assembled video must contain all ten chapter markers")
+                parser.error(f"Expected {len(CHAPTERS)} chapter markers from the manifest.")
             starts = {chapter: float(item["start_time"])
                       for chapter, item in zip(CHAPTERS, chapters_from_video)}
         elif len(chapters) == 1:
@@ -254,8 +282,9 @@ def main():
     (output / "sample-index.json").write_text(json.dumps(runs, indent=2) + "\n", encoding="utf-8")
     overview = contact_sheet(output, runs)
     if args.quality == "final" and not args.video and tuple(chapters) == CHAPTERS:
-        if overview.resolve() != (OUT / overview.name).resolve():
-            shutil.copyfile(overview, OUT / overview.name)
+        for sheet in (overview, chapter_cuts(final, starts, output)):
+            if sheet.resolve() != (OUT / sheet.name).resolve():
+                shutil.copyfile(sheet, OUT / sheet.name)
     if args.scan:
         if not args.video and args.quality == "final":
             cues = tuple(
@@ -266,7 +295,8 @@ def main():
             )
             scans = [scan_video(final, final.with_name(f"{NAME}.mp4"), cues=cues)]
         else:
-            scans = [scan_video(path) for path in dict.fromkeys(run["video"] for run in runs)]
+            video_paths = dict.fromkeys(Path(template.format(chapter=chapter)) for chapter in chapters)
+            scans = [scan_video(path) for path in video_paths]
         (output / "sequence-scan.json").write_text(json.dumps(scans, indent=2) + "\n", encoding="utf-8")
         print(f"Scanned {sum(result['frames_scanned'] for result in scans)} consecutive frames", flush=True)
 

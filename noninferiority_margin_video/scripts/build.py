@@ -11,7 +11,7 @@ from __future__ import annotations
 import argparse
 from array import array
 from concurrent.futures import ThreadPoolExecutor
-from functools import cache
+from functools import cache, lru_cache
 import hashlib
 import inspect
 import json
@@ -32,12 +32,12 @@ import wave
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = Path(os.environ.get("NI_BUILD_DIR", ROOT / "build")).resolve()
 FPS = 30
+VIDEO_TIMESCALE = 90_000
 SAMPLE_RATE = 48_000
 FRAME_SAMPLES = SAMPLE_RATE // FPS
 MAX_LINES = 2
 MAX_LINE = 42
 MAX_RATE = 17
-CHAPTERS = tuple(f"{number:02d}" for number in range(1, 11))
 SIZES = {"preview": (854, 480), "final": (1920, 1080)}
 NAME = "noninferiority-margin"
 TITLE = "Noninferiority: testing what matters"
@@ -116,6 +116,24 @@ def probe(path, *, frames=False):
 
 def read_json(path):
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def manifest():
+    ordered = read_json(ROOT / "chapters.json")
+    if not isinstance(ordered, list) or not ordered:
+        raise ValueError("The assembly manifest must contain at least one chapter.")
+    seen = set()
+    for item in ordered:
+        chapter = item.get("id") if isinstance(item, dict) else None
+        if not isinstance(chapter, str) or not re.fullmatch(r"[0-9]{2}", chapter) or chapter in seen:
+            raise ValueError(f"Expected a unique two-digit chapter ID, got {chapter!r}.")
+        if item.get("scene") != f"NI{chapter}" or not isinstance(item.get("title"), str) or not item["title"].strip():
+            raise ValueError(f"NI-{chapter} needs a title and its matching scene class.")
+        seen.add(chapter)
+    return ordered
+
+
+CHAPTERS = tuple(item["id"] for item in manifest())
 
 
 def write_text(path, text):
@@ -264,8 +282,8 @@ def spoken_clip(text, temporary, voice, rate, pace, recording):
     base_tempo = pace if recording is None else 1
     pcm = decode_pcm(source, tempo=base_tempo)
     first, last = speech_bounds(pcm)
-    target = min(5.84, max(0.86, len(text) / MAX_RATE + 0.01))
     speech_seconds = (last - first) / SAMPLE_RATE
+    target = 5.80 if speech_seconds > 5.88 else min(5.84, max(0.86, len(text) / MAX_RATE + 0.01))
     if speech_seconds > 5.88 or speech_seconds < target - 0.14:
         tempo = min(2.0, max(0.5, base_tempo * speech_seconds / target))
         pcm = decode_pcm(source, tempo=tempo)
@@ -282,8 +300,9 @@ def tool_version(binary):
 
 
 def build_audio(chapter, args):
-    script = narration(chapter)
     source = ROOT / "narration" / f"{chapter}.json"
+    authored_hash = sha256(source)
+    script = narration(chapter)
     time_path = BUILD / "timing" / f"{chapter}.json"
     audio_path = BUILD / "audio" / f"{chapter}.wav"
     recordings = None
@@ -298,10 +317,11 @@ def build_audio(chapter, args):
     ))
     key = digest([source, *(recordings or [])], script, algorithm, QUANTITY.pattern,
                  args.voice, args.rate, args.tempo, platform.release(), tool_version("ffmpeg"),
-                 SAMPLE_RATE, FPS)
+                 SAMPLE_RATE, FPS, MAX_LINE, MAX_RATE)
     if audio_path.is_file() and time_path.is_file():
         cached = read_json(time_path)
-        if (cached.get("source") == key and wav_frames(audio_path) == cached["frames"] * FRAME_SAMPLES
+        if (cached.get("source") == key and cached.get("author_script_sha256") == authored_hash
+                and wav_frames(audio_path) == cached["frames"] * FRAME_SAMPLES
                 and cached.get("audio_sha256") == sha256(audio_path)):
             print(f"NI-{chapter} audio cache hit", flush=True)
             return cached
@@ -351,22 +371,13 @@ def build_audio(chapter, args):
     measured = probe(audio_path)["streams"][0]
     if measured["duration_ts"] != frames * FRAME_SAMPLES:
         raise ValueError(f"NI-{chapter} PCM and ffprobe durations disagree")
-    stamp = {"title": script["title"], "chapter": chapter, "source": key,
+    stamp = {"title": script["title"], "chapter": chapter, "source": key, "author_script_sha256": authored_hash,
              "backend": "recording" if recordings else f"macOS say ({args.voice}, {args.rate} requested wpm; tempo {args.tempo:g})",
              "frames": frames, "duration": frames / FPS, "beats": timing,
              "audio_sha256": sha256(audio_path)}
     write_json(time_path, stamp)
     print(f"NI-{chapter} audio {frames / FPS:.2f} s ({clip_index} captions)", flush=True)
     return stamp
-
-
-def manifest():
-    ordered = read_json(ROOT / "chapters.json")
-    if [item["id"] for item in ordered] != list(CHAPTERS):
-        raise ValueError("Assembly manifest must contain NI-01 through NI-10 in order.")
-    if [item["scene"] for item in ordered] != [f"NI{chapter}" for chapter in CHAPTERS]:
-        raise ValueError("Assembly manifest has an unexpected scene class.")
-    return ordered
 
 
 def timing(chapter):
@@ -414,9 +425,39 @@ def render_source(chapter, quality):
     sources = sorted(path for path in (ROOT / "src").rglob("*") if path.suffix in {".py", ".json"})
     inputs = [*sources, ROOT / "pyproject.toml", ROOT / "uv.lock", BUILD / "timing" / f"{chapter}.json"]
     return digest(
-        inputs, chapter, width, height, FPS, platform.release(), os.environ.get("NI_FONT", "Arial"),
-        inspect.getsource(render_video), tool_version("ffmpeg"),
+        inputs, chapter, width, height, FPS, VIDEO_TIMESCALE, platform.release(), os.environ.get("NI_FONT", "Arial"),
+        inspect.getsource(render_video), inspect.getsource(finish_picture), tool_version("ffmpeg"),
     )
+
+
+def finish_picture(source, destination, expected, size, log):
+    """Put one chapter on the shared MP4 clock and publish the verified picture track."""
+    info = video_parameters(source)
+    actual = int(info["nb_frames"])
+    if abs(expected - actual) > 1:
+        raise ValueError(f"{source.name}: scene emitted {actual} frames. Timing specifies {expected}. See {log}")
+    if (info["width"], info["height"]) != size or info["r_frame_rate"] != f"{FPS}/1":
+        raise ValueError(f"{source.name}: unexpected picture dimensions or frame rate.")
+    result = source
+    if actual != expected or info["time_base"] != f"1/{VIDEO_TIMESCALE}":
+        result = source.with_name("normalized.mp4")
+        if actual == expected:
+            codec = ["-c:v", "copy"]
+        else:
+            # H.264 packets can be reordered. Trim decoded pictures in presentation order.
+            # One cloned frame supplies the last picture if a static Manim wait was short.
+            codec = ["-vf", f"tpad=stop_mode=clone:stop=1,trim=end_frame={expected},setpts=N/({FPS}*TB)",
+                     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "veryfast", "-crf", "19"]
+        run(["ffmpeg", "-nostdin", "-y", "-v", "warning", "-i", source, "-map", "0:v:0", *codec,
+             "-video_track_timescale", VIDEO_TIMESCALE, result], log=log)
+        info = video_parameters(result)
+    expected_duration = expected * (VIDEO_TIMESCALE // FPS)
+    if (int(info["nb_frames"]), info["time_base"], int(info["duration_ts"])) != (
+        expected, f"1/{VIDEO_TIMESCALE}", expected_duration
+    ):
+        raise ValueError(f"{source.name}: normalized chapter is off the shared frame clock. See {log}")
+    result.replace(destination)
+    return actual
 
 
 def render_video(chapter, quality):
@@ -443,33 +484,8 @@ def render_video(chapter, quality):
             rendered = list(Path(temporary).glob(f"videos/*/*/NI{chapter}.mp4"))
             if len(rendered) != 1:
                 raise RuntimeError(f"Unable to locate rendered NI-{chapter} file. See {log}")
-            info = video_parameters(rendered[0])
             expect = receipt["frames"]
-            actual = int(info["nb_frames"])
-            if abs(expect - actual) > 1:
-                raise ValueError(
-                    f"NI-{chapter}: scene emitted {actual} frames. Timing specifies {expect}. See {log}"
-                )
-            if actual < expect:
-                # Cairo static wait truncates any fractional frame at a segment boundary.
-                run(
-                    ["ffmpeg", "-nostdin", "-y", "-v", "warning", "-i", rendered[0],
-                     "-vf", "tpad=stop_mode=clone:stop=1", "-frames:v", expect,
-                     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "veryfast",
-                     "-crf", "19", video], log=log
-                )
-            elif actual > expect:
-                run(
-                    ["ffmpeg", "-nostdin", "-y", "-v", "warning", "-i", rendered[0],
-                     "-frames:v", expect, "-c:v", "copy", video], log=log
-                )
-            else:
-                rendered[0].replace(video)
-        info = video_parameters(video)
-        if (int(info["nb_frames"]), info["width"], info["height"], info["r_frame_rate"]) != (
-            expect, width, height, f"{FPS}/1"
-        ):
-            raise ValueError(f"NI-{chapter} emitted unexpected format: {video}")
+            actual = finish_picture(rendered[0], video, expect, (width, height), log)
         write_json(stamp, {"source": key, "manim_frames": actual, "frames": expect})
         print(f"NI-{chapter} {quality} rendered ({expect} frames)", flush=True)
     if quality == "preview":
@@ -618,12 +634,16 @@ def caption_tile(lines, size, font):
     return image
 
 
-def burn_captions(source, destination, cues, frames, size, log):
+def caption_style(size):
     from PIL import ImageFont
 
+    height = size[1]
+    return round(height * 0.20 / 2) * 2, ImageFont.truetype(str(caption_font()), round(height * 0.059))
+
+
+def burn_captions(source, destination, cues, frames, size, log):
     width, height = size
-    tile_height = round(height * 0.20 / 2) * 2
-    font = ImageFont.truetype(str(caption_font()), round(height * 0.059))
+    tile_height, font = caption_style(size)
     destination.parent.mkdir(parents=True, exist_ok=True)
     temporary_video = destination.with_suffix(".tmp.mp4")
     with TemporaryDirectory(prefix="ni-caption-", dir=destination.parent) as temporary:
@@ -657,13 +677,127 @@ def burn_captions(source, destination, cues, frames, size, log):
     temporary_video.replace(destination)
 
 
-def assemble(quality="final"):
-    output = OUT if quality == "final" else BUILD / "preview"
+def verify_burned_captions(clean, captioned, cues, frames, size):
+    """Identify decoded glyphs on both sides of each transition and at cue and gap midpoints."""
+    import av
+    import numpy as np
+
+    tile_height, font = caption_style(size)
+    samples = {}
+    intervals = []
+    blank_intervals = 0
+    radius = math.ceil(0.35 * FPS)
+    previous_end = 0
+    for cue in cues:
+        start, end = round(cue["start"] * FPS), round(cue["end"] * FPS)
+        if not previous_end <= start < end <= frames:
+            raise ValueError(f"Invalid burn-in frame boundaries for {cue['text']!r}.")
+        lines = tuple(cue["lines"])
+        intervals.append((start, end, lines))
+        if previous_end < start:
+            samples.setdefault((previous_end + start - 1) // 2, set())
+            blank_intervals += 1
+        samples.setdefault((start + end - 1) // 2, set()).add(lines)
+        for boundary in (start, end):
+            for number in range(max(0, boundary - radius - 1), min(frames, boundary + radius + 1)):
+                samples.setdefault(number, set()).add(lines)
+        previous_end = end
+    if previous_end < frames:
+        samples.setdefault((previous_end + frames - 1) // 2, set())
+        blank_intervals += 1
+
+    @lru_cache(maxsize=4)
+    def glyph_mask(lines):
+        tile = caption_tile(lines, (size[0], tile_height), font)
+        return np.asarray(tile.convert("L")) >= 175
+
+    count = 0
+    states = {-1: None, frames: None}
+    scores = {}
+    with av.open(str(clean)) as clean_movie, av.open(str(captioned)) as cc_movie:
+        pairs = zip(clean_movie.decode(video=0), cc_movie.decode(video=0), strict=True)
+        for number, (base, burned) in enumerate(pairs):
+            for frame in (base, burned):
+                if frame.time is None or abs(frame.time - number / FPS) > 0.002:
+                    raise ValueError(f"Picture timestamp {frame.time} falls off the frame clock at frame {number}.")
+            count += 1
+            if number not in samples:
+                continue
+            original = base.to_ndarray(format="gray")[-tile_height:].astype(np.int16)
+            rendered = burned.to_ndarray(format="gray")[-tile_height:]
+            # Bright ink newly visible over the clean film, excluding ordinary codec noise.
+            ink = (rendered >= 175) & (rendered - original > 45)
+            if not np.any(ink):
+                states[number] = None
+                continue
+            best, label = 0.0, None
+            for lines in samples[number]:
+                expected = glyph_mask(lines)
+                overlap = np.count_nonzero(ink & expected) / np.count_nonzero(ink | expected)
+                if overlap > best:
+                    best, label = overlap, lines
+            if best >= 0.80:
+                states[number], scores[number] = label, best
+            elif np.count_nonzero(ink) <= 12:
+                states[number] = None
+            else:
+                raise ValueError(f"Burned caption differs at frame {number} ({best:.1%} glyph overlap).")
+    if count != frames:
+        raise ValueError(f"Incomplete caption verification: {count}/{frames} frames.")
+
+    def transition(boundary, lines, entering):
+        found = []
+        for number in range(max(0, boundary - radius), min(frames, boundary + radius) + 1):
+            before, after = states[number - 1] == lines, states[number] == lines
+            if before != after and after == entering:
+                found.append(number)
+        if len(found) != 1:
+            raise ValueError(f"Burned caption differs near frame {boundary}: expected one decoded transition "
+                             f"for {' '.join(lines)!r}, found {found}.")
+        return found[0]
+
+    matches = []
+    for index, (start, end, lines) in enumerate(intervals):
+        midpoint = (start + end - 1) // 2
+        if states[midpoint] != lines:
+            raise ValueError(f"Burned caption differs at frame {midpoint}: expected {' '.join(lines)!r}.")
+        # Contiguous identical glyphs have no visible internal transition.
+        same_before = index > 0 and intervals[index - 1][1:] == (start, lines)
+        same_after = (index + 1 < len(intervals) and intervals[index + 1][0] == end
+                      and intervals[index + 1][2] == lines)
+        first = None if same_before else transition(start, lines, entering=True)
+        stop = None if same_after else transition(end, lines, entering=False)
+        if (first is not None and first != start) or (stop is not None and stop != end):
+            raise ValueError(f"Burned caption differs for cue {index + 1}: decoded [{first}, {stop}), "
+                             f"expected [{start}, {end}).")
+        matches.append({"cue": index + 1, "frame": midpoint, "glyph_overlap": round(scores[midpoint], 4),
+                        "scheduled_start_frame": start, "scheduled_end_frame_exclusive": end,
+                        "decoded_start_frame": first, "decoded_end_frame_exclusive": stop})
+
+    # Check gaps and continuity as well, including visually identical adjacent cues.
+    index = 0
+    for number in sorted(samples):
+        while index < len(intervals) and number >= intervals[index][1]:
+            index += 1
+        expected = intervals[index][2] if index < len(intervals) and number >= intervals[index][0] else None
+        if states[number] != expected:
+            raise ValueError(f"Burned caption differs at frame {number}.")
+    return {"frames": count, "blank_intervals_checked": blank_intervals, "cues": matches}
+
+
+def delivery_timings():
     order = manifest()
     receipts = [timing(item["id"]) for item in order]
-    if any(item["title"] != receipt["title"] for item, receipt in zip(order, receipts)):
-        raise ValueError("The narration and ordered manifest chapter titles must match.")
+    if any((item["id"], item["title"]) != (receipt["chapter"], receipt["title"])
+           for item, receipt in zip(order, receipts, strict=True)):
+        raise ValueError("The narration IDs and titles must match the ordered assembly manifest.")
     check_frame_timing(receipts)
+    return receipts
+
+
+def assemble(quality="final"):
+    output = OUT if quality == "final" else BUILD / "preview"
+    receipts = delivery_timings()
     for receipt in receipts:
         chapter = receipt["chapter"]
         picture = raw_video(chapter, quality)
@@ -708,6 +842,8 @@ def assemble(quality="final"):
 def check_frame_timing(receipts):
     for receipt in receipts:
         chapter = receipt["chapter"]
+        if receipt.get("author_script_sha256") != sha256(ROOT / "narration" / f"{chapter}.json"):
+            raise ValueError(f"NI-{chapter}: narration timing is stale. Rebuild audio and render this chapter.")
         previous = 0
         if receipt["duration"] != receipt["frames"] / FPS:
             raise ValueError(f"NI-{chapter}: chapter timing is not frame-quantized.")
@@ -725,7 +861,7 @@ def check_frame_timing(receipts):
                 safe_shape = len(cue["lines"]) <= MAX_LINES and max(map(len, cue["lines"])) <= MAX_LINE
                 if not previous <= cue["start"] < cue["end"] <= measured["end"]:
                     raise ValueError(f"NI-{chapter}: cues overlap or fall outside the beat.")
-                if not safe_shape or not 0.9999 <= length <= 6.0001 or len(cue["text"]) / length > 17.001:
+                if not safe_shape or not 0.9999 <= length <= 6.0001 or len(cue["text"]) / length > MAX_RATE + 0.001:
                     raise ValueError(f"NI-{chapter}: caption bounds failed for {cue['text']!r}")
                 if not (abs(cue["start"] - cue["speech_start"]) <= 0.20
                         and abs(cue["end"] - cue["speech_end"]) <= 0.20):
@@ -773,8 +909,8 @@ def verify_media(path, receipts, quality):
     return metadata
 
 
-def audio_alignment(path, receipts):
-    """Audit the first, middle and last caption of each chapter against delivered AAC."""
+def audio_alignment(path, receipts, burned_cues):
+    """Locate the whole waveform and both speech boundaries for every delivered cue."""
     import numpy as np
     from scipy.signal import correlate
 
@@ -787,35 +923,57 @@ def audio_alignment(path, receipts):
     cursor = 0
     allowance = round(0.18 * SAMPLE_RATE)
     snippet = round(0.24 * SAMPLE_RATE)
+
+    def locate(reference, location):
+        reference = reference.astype(float)
+        reference -= reference.mean()
+        length = len(reference)
+        left = max(0, location - allowance)
+        right = min(len(final), location + length + allowance)
+        area = final[left:right].astype(float)
+        energy = reference @ reference
+        if energy == 0 or len(area) < length:
+            raise ValueError(f"No matchable speech waveform at {location / SAMPLE_RATE:.3f}s.")
+        scores = correlate(area, reference, mode="valid", method="fft")
+        sums = np.concatenate(([0], np.cumsum(area)))
+        squares = np.concatenate(([0], np.cumsum(area * area)))
+        centered = squares[length:] - squares[:-length] - (sums[length:] - sums[:-length]) ** 2 / length
+        scores /= np.sqrt(np.maximum(centered, 1) * energy)
+        peak = int(np.argmax(scores))
+        return left + peak - location, float(scores[peak])
+
     for receipt in receipts:
         chapter = receipt["chapter"]
-        cues = [cue for beat in receipt["beats"] for cue in beat["cues"]]
+        cues = [(beat["id"], cue) for beat in receipt["beats"] for cue in beat["cues"]]
         with wave.open(str(BUILD / "audio" / f"{chapter}.wav"), "rb") as source:
             original = np.frombuffer(source.readframes(source.getnframes()), dtype="<i2")
-        for index in sorted({0, len(cues) // 2, len(cues) - 1}):
-            cue = cues[index]
-            check = {"chapter": chapter, "index": index + 1, "text": cue["text"]}
-            for key, speech_key, shift in (("start", "speech_start", 0), ("end", "speech_end", -snippet)):
-                location = round(cue[speech_key] * SAMPLE_RATE) + shift
-                reference = original[location:location + snippet].astype(float)
-                reference -= reference.mean()
-                left = max(0, cursor + location - allowance)
-                right = min(len(final), cursor + location + snippet + allowance)
-                area = final[left:right].astype(float)
-                scores = correlate(area, reference, mode="valid", method="fft")
-                sums = np.concatenate(([0], np.cumsum(area)))
-                squares = np.concatenate(([0], np.cumsum(area * area)))
-                centered_energy = squares[snippet:] - squares[:-snippet] - (
-                    (sums[snippet:] - sums[:-snippet]) ** 2 / snippet
-                )
-                scores /= np.sqrt(np.maximum(centered_energy, 1) * (reference @ reference))
-                peak = int(np.argmax(scores))
-                similarity = scores[peak]
-                shift_samples = left + peak - (cursor + location)
-                boundary_error = cue[key] - cue[speech_key] - shift_samples / SAMPLE_RATE
-                check[f"{key}_offset_ms"] = round(boundary_error * 1000, 1)
-                check[f"{key}_correlation"] = round(float(similarity), 4)
-                if not similarity >= 0.75 or abs(boundary_error) > 0.2:
+        for index, (beat, cue) in enumerate(cues, 1):
+            burned = burned_cues[len(results)]
+            first = round(cue["speech_start"] * SAMPLE_RATE)
+            last = round(cue["speech_end"] * SAMPLE_RATE)
+            shift, similarity = locate(original[first:last], cursor + first)
+            check = {"chapter": chapter, "beat": beat, "index": index, "text": cue["text"],
+                     "full_correlation": round(similarity, 4), "full_shift_ms": round(shift * 1000 / SAMPLE_RATE, 1)}
+            if similarity < 0.75:
+                raise ValueError(f"Delivered cue waveform differs from the narration: {check}")
+            window = min(snippet, last - first)
+            for key, boundary, location in (("start", first, first), ("end", last, last - window)):
+                shift, similarity = locate(original[location:location + window], cursor + location)
+                delivered = (cursor + boundary + shift) / SAMPLE_RATE
+                caption = cursor / SAMPLE_RATE + cue[key]
+                milliseconds = (math.floor(caption * 1000 + 1e-7) if key == "start"
+                                else math.ceil(caption * 1000 - 1e-7))
+                srt_error = milliseconds / 1000 - delivered
+                frame_key = "decoded_start_frame" if key == "start" else "decoded_end_frame_exclusive"
+                decoded_frame = burned[frame_key]
+                burned_error = None if decoded_frame is None else decoded_frame / FPS - delivered
+                check.update({f"{key}_correlation": round(similarity, 4),
+                              f"delivered_{key}_s": round(delivered, 6),
+                              f"{key}_offset_ms": round((caption - delivered) * 1000, 1),
+                              f"srt_{key}_offset_ms": round(srt_error * 1000, 1),
+                              f"burned_{key}_frame": decoded_frame,
+                              f"burned_{key}_offset_ms": None if burned_error is None else round(burned_error * 1000, 1)})
+                if similarity < 0.75 or abs(srt_error) > 0.2 or (burned_error is not None and abs(burned_error) > 0.2):
                     raise ValueError(f"Delivered audio alignment check failed: {check}")
             results.append(check)
         cursor += receipt["frames"] * FRAME_SAMPLES
@@ -869,11 +1027,10 @@ def measure_loudness(path, *seek):
 
 def verify(quality="final", *, decode=False):
     output = OUT if quality == "final" else BUILD / "preview"
-    receipts = [timing(chapter) for chapter in CHAPTERS]
+    receipts = delivery_timings()
     metadata = read_json(BUILD / "assembly" / f"{quality}.json")
     if sha256(output / f"{NAME}.srt") != metadata["finalized_captions_sha256"]:
         raise ValueError("Captions changed after burn-in. Reassemble the video.")
-    check_frame_timing(receipts)
     cues = list(cue_list(receipts))
     for suffix in ("srt", "vtt"):
         path = output / f"{NAME}.{suffix}"
@@ -903,7 +1060,11 @@ def verify(quality="final", *, decode=False):
     ]
     if audio_fingerprints[0] != audio_fingerprints[1]:
         raise ValueError("Clean and captioned exports contain different AAC payloads.")
-    timing_report = audio_alignment(clean, receipts)
+    if sha256(caption_font()) != metadata["caption_font"]["sha256"]:
+        raise ValueError("Use the caption font recorded at assembly to verify the burned glyphs.")
+    total_frames = sum(receipt["frames"] for receipt in receipts)
+    burned_report = verify_burned_captions(clean, captioned, cues, total_frames, SIZES[quality])
+    timing_report = audio_alignment(clean, receipts, burned_report["cues"])
     loudness = measure_loudness(clean) if decode else None
     chapter_levels = []
     if decode:
@@ -929,7 +1090,8 @@ def verify(quality="final", *, decode=False):
         "captioned_and_clean_audio_fingerprint": audio_fingerprints[0].decode().strip(),
         "voice_settings": sorted({receipt["backend"] for receipt in receipts}),
         "caption_font": metadata["caption_font"],
-        "sampled_caption_alignment": timing_report,
+        "burned_caption_checks": burned_report,
+        "all_cue_alignment": timing_report,
         "caption_duration_range_seconds": [
             round(bound(cue["end"] - cue["start"] for cue in cues), 3) for bound in (min, max)
         ],
@@ -946,7 +1108,7 @@ def verify(quality="final", *, decode=False):
     write_checksums(output)
     print(
         f"Verified {len(receipts)} chapters, {len(cues)} cues, "
-        f"{len(timing_report)} sampled AAC-to-caption alignments, "
+        f"{len(timing_report)} AAC-to-caption alignments and {len(burned_report['cues'])} decoded caption checks, "
         f"runtime {timestamp(report['duration'])}.",
         flush=True,
     )
@@ -964,8 +1126,8 @@ def write_checksums(output=OUT):
 def audio_options(parser):
     parser.add_argument("--voice", default=os.environ.get("NI_VOICE", "Samantha"))
     parser.add_argument("--rate", type=int, default=137, help="Requested backend speech rate")
-    parser.add_argument("--tempo", type=float, default=0.84,
-                        help="Pitch-preserving correction for local speech pacing (default .84)")
+    parser.add_argument("--tempo", type=float, default=0.78,
+                        help="Pitch-preserving correction for local speech pacing (default .78)")
     parser.add_argument("--jobs", type=int, default=2, help="Parallel chapters (default 2)")
     parser.add_argument("--recordings", type=Path, help="Directory of chapter/beat-id-NN.wav files")
 
@@ -1005,7 +1167,7 @@ def cli():
         requested = getattr(args, "chapter", None) or CHAPTERS
         numbers = [str(chapter).removeprefix("NI-").zfill(2) for chapter in requested]
         if any(number not in CHAPTERS for number in numbers) or len(set(numbers)) != len(numbers):
-            parser.error("Choose distinct chapter numbers from 01 through 10.")
+            parser.error(f"Choose distinct chapter IDs from {', '.join(CHAPTERS)}.")
         with ThreadPoolExecutor(max_workers=args.jobs) as pool:
             list(pool.map(lambda chapter: build_audio(chapter, args), numbers))
             if args.command != "audio":

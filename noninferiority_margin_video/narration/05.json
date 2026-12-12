@@ -1,54 +1,41 @@
 {
-  "title": "Sample size and the margin it can support",
+  "title": "What can enrollment tell us?",
   "beats": [
     {
       "id": "planning",
       "cues": [
-        "Set the trial result aside. This is a planning example.",
-        "Imagine a thousand patients per group,",
-        "with ten percent mortality anticipated in each.",
-        "The curve shows estimates across hypothetical trials.",
-        "A confidence interval would extend about two point six points",
-        "on either side of an estimate, under these planning assumptions."
+        "Suppose we are planning a separate trial.",
+        "We expect a thousand per arm and ten percent mortality in both groups.",
+        "Expect about two and a half points on each side of the estimate.",
+        "That distance is the half-width of the confidence interval."
       ]
     },
     {
       "id": "power",
       "cues": [
-        "Now work backward from ninety percent noninferiority power.",
-        "Assume the true difference is zero.",
-        "The margin needed is about four point three five points.",
-        "Power is the area to the left of the estimate cutoff.",
-        "Estimates there have upper limits below the margin."
+        "Noninferiority power is the chance of meeting the margin criterion.",
+        "Here we assume both treatments truly have the same mortality.",
+        "A margin a little over four points gives about ninety percent power."
       ]
     },
     {
-      "id": "n_changes",
+      "id": "change",
       "cues": [
-        "With two hundred and fifty per group,",
-        "the margin required for the same power is nearly nine points.",
-        "With four thousand it is just over two.",
-        "Have patients changed what they would accept?"
-      ],
-      "hold": 3.0
-    },
-    {
-      "id": "gap",
-      "cues": [
-        "Superiority often plans for a benefit versus zero.",
-        "Noninferiority often plans for equal efficacy versus a margin.",
-        "Here the gap to the five-point margin is five points.",
-        "Expect a two-point loss and the gap shrinks to three.",
-        "At the same approximate variance, the required sample grows",
-        "from seven hundred fifty-seven to over two thousand per arm."
+        "Raise enrollment to four thousand per arm and keep the risks fixed.",
+        "The interval now reaches about one and a third points on each side.",
+        "A margin just over two points now gives the same power.",
+        "Four times the enrollment halves both distances under these assumptions.",
+        "Have patients changed what they are willing to give up?"
       ]
     },
     {
-      "id": "direction",
+      "id": "objective",
       "cues": [
-        "Recruitment limits the precision a trial can achieve.",
-        "A clinical reason has to justify the loss first.",
-        "Even a prespecified margin needs that rationale."
+        "With more patients, we can estimate the same difference more precisely.",
+        "A clinical reason still has to justify any loss we would accept.",
+        "Without that reason, plan for a useful interval width.",
+        "Explain why that precision would matter and report what you can achieve.",
+        "The width in the actual trial can differ from what you anticipate."
       ]
     }
   ]
