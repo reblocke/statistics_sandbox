@@ -1,0 +1,55 @@
+{
+  "title": "Sample size and the margin it can support",
+  "beats": [
+    {
+      "id": "planning",
+      "cues": [
+        "Set the trial result aside. This is a planning example.",
+        "Imagine a thousand patients per group,",
+        "with ten percent mortality anticipated in each.",
+        "The curve shows estimates across hypothetical trials.",
+        "A confidence interval would extend about two point six points",
+        "on either side of an estimate, under these planning assumptions."
+      ]
+    },
+    {
+      "id": "power",
+      "cues": [
+        "Now work backward from ninety percent noninferiority power.",
+        "Assume the true difference is zero.",
+        "The margin needed is about four point three five points.",
+        "Power is the area to the left of the estimate cutoff.",
+        "Estimates there have upper limits below the margin."
+      ]
+    },
+    {
+      "id": "n_changes",
+      "cues": [
+        "With two hundred and fifty per group,",
+        "the margin required for the same power is nearly nine points.",
+        "With four thousand it is just over two.",
+        "Have patients changed what they would accept?"
+      ],
+      "hold": 3.0
+    },
+    {
+      "id": "gap",
+      "cues": [
+        "Superiority often plans for a benefit versus zero.",
+        "Noninferiority often plans for equal efficacy versus a margin.",
+        "Here the gap to the five-point margin is five points.",
+        "Expect a two-point loss and the gap shrinks to three.",
+        "At the same approximate variance, the required sample grows",
+        "from seven hundred fifty-seven to over two thousand per arm."
+      ]
+    },
+    {
+      "id": "direction",
+      "cues": [
+        "Recruitment limits the precision a trial can achieve.",
+        "A clinical reason has to justify the loss first.",
+        "Even a prespecified margin needs that rationale."
+      ]
+    }
+  ]
+}

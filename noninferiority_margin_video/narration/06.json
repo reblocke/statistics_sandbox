@@ -1,0 +1,46 @@
+{
+  "title": "What would justify a switching threshold?",
+  "beats": [
+    {
+      "id": "consequences",
+      "cues": [
+        "Return to the two active treatments.",
+        "Over one year, switching costs two lives per hundred",
+        "and prevents fifteen serious nonfatal toxicities.",
+        "How would we weigh those consequences?"
+      ],
+      "hold": 3.0
+    },
+    {
+      "id": "derive",
+      "cues": [
+        "Suppose a patient values avoiding five of those toxicities",
+        "as highly as avoiding one death.",
+        "These weights are stipulated for this illustration.",
+        "Count each consequence once.",
+        "Fifteen fewer toxicities balance three additional deaths.",
+        "Three percentage points is the break-even mortality increase."
+      ]
+    },
+    {
+      "id": "apply",
+      "cues": [
+        "Apply that threshold to the separate trial estimate,",
+        "assuming the toxicity gain is known.",
+        "Two extra deaths per hundred leave a positive estimated gain.",
+        "But the confidence interval spans gains and losses.",
+        "Choices can depend on expected benefit, preferences and risk."
+      ]
+    },
+    {
+      "id": "uncertain",
+      "cues": [
+        "With only five toxicities avoided, the threshold falls to one.",
+        "Measure the other benefits we are counting on.",
+        "If their size is uncertain, estimate both outcomes jointly",
+        "and carry their covariance through to the net benefit.",
+        "A confirmatory margin remains the one specified in advance."
+      ]
+    }
+  ]
+}

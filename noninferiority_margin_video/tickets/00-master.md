@@ -1,6 +1,6 @@
 # NI-00 — Master implementation ticket: Noninferiority: testing what matters
 
-Status: specification / not implemented. Audience: clinicians, critical-care fellows, clinical investigators who read randomized trials. Deliver one original, continuous Manim-style narrated film with ten individually renderable slide-sized chapters and synchronized subtitles. Target 11–13 min, nominal 12:10 (730 seconds); do not pad or expand scope to meet runtime. Complete only when rendered, reviewed media and verification evidence exist.
+Status: local build complete. See the [verification report](../VERIFICATION.md). Audience: clinicians, critical-care fellows, clinical investigators who read randomized trials. Deliver one original, continuous Manim-style narrated film with ten individually renderable slide-sized chapters and synchronized subtitles. Target 11–13 min, nominal 12:10 (730 seconds); do not pad or expand scope to meet runtime. Complete only when rendered, reviewed media and verification evidence exist.
 
 ## Thesis and strict scope
 
@@ -68,12 +68,12 @@ Ticket timings indicative, not independent clocks. One machine-readable source o
 
 ## Six acceptance gates
 
-- [ ] G1 Statistical: independent numerical oracles, automated tests for all A/B/C computations, CI/p agreement, signs, equality/rounding, historical counterexample, utility and uncertainty, power/precision distinction, invalid inputs. Check actual labels and geometry. No posterior probability, NI=equal, post hoc confirmatory test or concealed transport assumptions.
-- [ ] G2 Pedagogy: skeptical trialist can explain (a) why valid tests may be irrelevant; (b) why fixed active outcomes defeat historical fraction as switching threshold; (c) why n cannot determine clinical acceptability and NI power differs from width; (d) what justifies clinical and regulatory thresholds and why different; (e) how interval claims and precision-first design work, including limits. Record scene/timecode evidence, fix failed explanations, stay in scope.
-- [ ] G3 Engineering: pinned local env, documented commands, math tests pass without Manim, ten individual preview/final renders, ordered assembly, no hidden dependencies/unrelated changes/large binaries. Log commands, versions, test output/exit codes and paths.
-- [ ] G4 Visual: inspect actual frames/reveals and transitions of all scenes, verify fixed CI/active bars and common scales, accuracy, safe area, readability, no clipping/flash/color-only cue. Watch full film and record contact sheet/timecoded corrections and rerenders.
-- [ ] G5 Audio/accessibility: actual intelligible narration, faithful captions/transcript, measured cue sync/reading rate and audio duration, playback. Silent/placeholder audio not final; report blockers.
-- [ ] G6 Delivery: actual playable 1080p/30fps H.264/AAC clean and captioned MP4s verified by ffprobe, SRT/VTT, transcript, chapter manifest, checksums, QA report, statuses and unresolved defects. Actual runtime and reason for deviations. No merge/deploy/publication.
+- [x] G1 Statistical: independent numerical oracles, automated tests for all A/B/C computations, CI/p agreement, signs, equality/rounding, historical counterexample, utility and uncertainty, power/precision distinction, invalid inputs. Check actual labels and geometry. No posterior probability, NI=equal, post hoc confirmatory test or concealed transport assumptions.
+- [x] G2 Pedagogy: skeptical trialist can explain (a) why valid tests may be irrelevant; (b) why fixed active outcomes defeat historical fraction as switching threshold; (c) why n cannot determine clinical acceptability and NI power differs from width; (d) what justifies clinical and regulatory thresholds and why different; (e) how interval claims and precision-first design work, including limits. Record scene/timecode evidence, fix failed explanations, stay in scope.
+- [x] G3 Engineering: pinned local env, documented commands, math tests pass without Manim, ten individual preview/final renders, ordered assembly, no hidden dependencies/unrelated changes/large binaries. Log commands, versions, test output/exit codes and paths.
+- [x] G4 Visual: inspect actual frames/reveals and transitions of all scenes, verify fixed CI/active bars and common scales, accuracy, safe area, readability, no clipping/flash/color-only cue. Watch full film and record contact sheet/timecoded corrections and rerenders.
+- [x] G5 Audio/accessibility: actual intelligible narration, faithful captions/transcript, measured cue sync/reading rate and audio duration, playback. Silent/placeholder audio not final; report blockers.
+- [x] G6 Delivery: actual playable 1080p/30fps H.264/AAC clean and captioned MP4s verified by ffprobe, SRT/VTT, transcript, chapter manifest, checksums, QA report, statuses and unresolved defects. Actual runtime and reason for deviations. No merge/deploy/publication.
 
 ## Sources (developer notes/optional credits only)
 

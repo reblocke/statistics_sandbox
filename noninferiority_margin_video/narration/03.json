@@ -1,0 +1,44 @@
+{
+  "title": "Move the margin, keep the evidence",
+  "beats": [
+    {
+      "id": "restore",
+      "cues": [
+        "Here is the original trial result.",
+        "Suppose the protocol specified a noninferiority margin",
+        "of five percentage points.",
+        "The null is an increase of at least five points."
+      ]
+    },
+    {
+      "id": "both",
+      "cues": [
+        "The upper confidence limit is below five.",
+        "The trial meets its noninferiority criterion.",
+        "The interval also lies entirely above zero.",
+        "How can both findings hold?"
+      ],
+      "hold": 2.5
+    },
+    {
+      "id": "move",
+      "cues": [
+        "The two claims concern different amounts of harm.",
+        "In a sensitivity exercise, set the boundary at three.",
+        "The interval includes increases on both sides of three.",
+        "Move it to eight and it is met again.",
+        "At three and a half the upper limit touches the margin.",
+        "The rule requires the limit to be strictly below it."
+      ]
+    },
+    {
+      "id": "reason",
+      "cues": [
+        "The confidence interval stayed fixed throughout.",
+        "Its position above zero is nominal evidence of higher mortality.",
+        "Prespecifying a rule helps control false claims.",
+        "Why would this loss be acceptable?"
+      ]
+    }
+  ]
+}

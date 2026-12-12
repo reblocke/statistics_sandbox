@@ -1,0 +1,43 @@
+{
+  "title": "Report what the trial establishes",
+  "beats": [
+    {
+      "id": "label",
+      "cues": [
+        "Here are two conclusions from the same fictional abstract.",
+        "The first leads with the noninferiority label,",
+        "based on a margin of five percentage points.",
+        "What does that label tell you about mortality?"
+      ],
+      "hold": 3.0
+    },
+    {
+      "id": "estimate",
+      "cues": [
+        "The second leads with the estimated increase,",
+        "two additional deaths per hundred at one year.",
+        "The confidence interval runs from half a point",
+        "to three and a half.",
+        "A loss of five or more is inconsistent with those data",
+        "at the stated level. Smaller increases could still matter."
+      ]
+    },
+    {
+      "id": "questions",
+      "cues": [
+        "What did the trial estimate, and how precise was it?",
+        "What clinical or policy reason supports its boundary?",
+        "Were the benefits that might justify the loss demonstrated?"
+      ]
+    },
+    {
+      "id": "close",
+      "cues": [
+        "A meaningful question gives a hypothesis test its purpose.",
+        "When you cannot justify a margin, estimate the effect",
+        "and report what remains uncertain."
+      ],
+      "hold": 0.55
+    }
+  ]
+}

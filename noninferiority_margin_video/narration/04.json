@@ -1,0 +1,54 @@
+{
+  "title": "Historical efficacy and the decision to switch",
+  "beats": [
+    {
+      "id": "world_a",
+      "cues": [
+        "Imagine a world where we know the outcome risks exactly.",
+        "Without treatment, twenty in a hundred die within a year.",
+        "With standard treatment, ten die.",
+        "With the new treatment, twelve die.",
+        "The new treatment retains eight of ten points of benefit."
+      ]
+    },
+    {
+      "id": "rule",
+      "cues": [
+        "A rule requiring half the benefit allows a loss of five points.",
+        "Switching costs two lives per hundred in this example,",
+        "and prevents fifteen serious nonfatal toxicities."
+      ]
+    },
+    {
+      "id": "change",
+      "cues": [
+        "Now imagine a second world.",
+        "Untreated mortality falls to thirteen percent.",
+        "Both active treatments have exactly the same consequences",
+        "as before, and preferences stay the same.",
+        "Does the preservation rule give the same answer?"
+      ],
+      "hold": 3.0
+    },
+    {
+      "id": "compare",
+      "cues": [
+        "The standard now saves three lives per hundred",
+        "compared with no treatment.",
+        "The new treatment preserves one of those three.",
+        "The rule now allows a loss of one and a half points.",
+        "The same switch still costs two, so it fails the rule.",
+        "The choice between the two active treatments is unchanged."
+      ]
+    },
+    {
+      "id": "third",
+      "cues": [
+        "If going without treatment is a real option,",
+        "its outcome matters to that decision.",
+        "Historical evidence can help establish efficacy against placebo",
+        "if the old evidence applies and the trial can detect differences."
+      ]
+    }
+  ]
+}

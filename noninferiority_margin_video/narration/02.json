@@ -1,0 +1,43 @@
+{
+  "title": "What makes a hypothesis worth testing?",
+  "beats": [
+    {
+      "id": "zero",
+      "cues": [
+        "Zero separates lower mortality from higher mortality.",
+        "Evidence that a treatment changes an outcome can matter",
+        "even when there is no immediate decision to make.",
+        "Here a schematic interval supports a reduction."
+      ]
+    },
+    {
+      "id": "burden",
+      "cues": [
+        "Imagine that the new treatment is a burdensome procedure.",
+        "A patient would accept it only if it prevented",
+        "at least three deaths per hundred.",
+        "Does ruling out zero answer that question?"
+      ],
+      "hold": 3.0
+    },
+    {
+      "id": "claims",
+      "cues": [
+        "The relevant boundary is now minus three percentage points.",
+        "Any smaller benefit, no change, and higher mortality",
+        "are all part of the null.",
+        "This interval is entirely beyond the required benefit.",
+        "We could also ask whether we can exclude a large loss,",
+        "or whether we can bound the difference in both directions."
+      ]
+    },
+    {
+      "id": "reason",
+      "cues": [
+        "Those are different claims about the same mortality difference.",
+        "For a clinical claim, ask what knowing the answer would change.",
+        "Now return to the result we started with."
+      ]
+    }
+  ]
+}

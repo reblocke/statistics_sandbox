@@ -1,0 +1,47 @@
+{
+  "title": "The case for a regulatory efficacy floor",
+  "beats": [
+    {
+      "id": "availability",
+      "cues": [
+        "Consider a different decision.",
+        "Regulators may want to make another effective treatment available",
+        "to patients who cannot use the standard.",
+        "A clinician deciding whether to switch a patient",
+        "weighs consequences across that patient's options."
+      ]
+    },
+    {
+      "id": "margins",
+      "cues": [
+        "When a placebo trial is infeasible or unethical,",
+        "an active control can provide indirect evidence of efficacy.",
+        "The first boundary, M one, is a conservative estimate",
+        "of the active control's benefit over placebo.",
+        "M two is the justified loss permitted to retain a benefit.",
+        "That inference needs comparable historical trials,",
+        "a credible constancy assumption, and assay sensitivity.",
+        "Safety needs its own evidence."
+      ]
+    },
+    {
+      "id": "why",
+      "cues": [
+        "A minimum efficacy rule has a purpose.",
+        "Why require a third of the historical benefit,",
+        "or half, or ninety percent in a particular setting?"
+      ],
+      "hold": 3.0
+    },
+    {
+      "id": "floor",
+      "cues": [
+        "Explain what loss the policy protects against,",
+        "the harms of approving a weak treatment,",
+        "and the cost of denying access to a useful one.",
+        "The resulting efficacy floor may differ",
+        "from a patient's threshold for switching."
+      ]
+    }
+  ]
+}
