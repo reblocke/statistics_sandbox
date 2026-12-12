@@ -4,7 +4,7 @@ A five-chapter, approximately 5:40 narrated Manim film for clinical trialists. T
 
 ## Build and inspect
 
-Run these commands from this directory. The pinned Python environment uses Python 3.11 or 3.12, Manim Community, Cairo, Pango and FFmpeg with ffprobe, H.264 and AAC. On macOS the Homebrew dependencies are `uv python@3.11 cairo pango pkgconf ffmpeg`. On Debian-based Linux install Python, uv, `build-essential pkg-config libcairo2-dev libpango1.0-dev ffmpeg`. The bundled Liberation Sans font provides the same glyphs for the plots and burned captions. [Font license](fonts/LICENSE_LIBERATION)
+Run these commands from this directory. The pinned Python environment uses Python 3.11 or 3.12, Manim Community, Cairo, Pango and FFmpeg with ffprobe, H.264 and AAC. On macOS the Homebrew dependencies are `uv python@3.11 cairo pango pkgconf ffmpeg`. On Debian-based Linux install Python, uv, `build-essential pkg-config libcairo2-dev libpango1.0-dev ffmpeg`. The plots and burned captions use the bundled Liberation Sans 2.00.1 fonts. The Regular and Bold files come from the `fontLiberation` 0.1.0 distribution under the SIL Open Font License 1.1. [Font license](fonts/LICENSE_LIBERATION)
 
 | Task | Command |
 | --- | --- |
@@ -18,7 +18,11 @@ Run these commands from this directory. The pinned Python environment uses Pytho
 | Make timecoded strips and scan every final frame | `uv run --locked --offline python scripts/review_frames.py --quality final --scan` |
 | Refresh file hashes after review | `uv run --locked --offline python scripts/build.py checksums` |
 
-The default narrator is the installed macOS Samantha voice. Rendering, assembly and verification run locally after dependencies and voice assets are installed. For recorded narration, pass `--recordings DIRECTORY` to `audio`, `render` or `build`. Supply one verbatim WAV per cue at `DIRECTORY/NN/beat-id-NN.wav`, with cue numbering starting at 01. The build measures speech again and checks that the resulting cut meets its timing and caption limits. Voice and platform versions can affect the runtime. An optional offline speech-recognition check uses `scripts/check_intelligibility.py PATH_TO_LOCAL_GGML_MODEL` in an environment with NumPy, Pillow and pywhispercpp.
+The default narrator is the installed macOS Samantha voice. Rendering, assembly and verification run locally after dependencies and voice assets are installed. For recorded narration, pass `--recordings DIRECTORY` to `audio`, `render` or `build`. Supply one verbatim WAV per cue at `DIRECTORY/NN/beat-id-NN.wav`, with cue numbering starting at 01. The build measures speech again and checks that the resulting cut meets its timing and caption limits. Voice and platform versions can affect the runtime.
+
+For offline speech recognition, run `python scripts/check_intelligibility.py PATH_TO_LOCAL_GGML_MODEL` in an environment with NumPy and pywhispercpp. The check reads the five chapter markers in the delivered MP4. Append a chapter ID such as `02` to check only that chapter. Use `--wav` to check available chapter recordings before assembly.
+
+The render cache checks each chapter’s inputs and MP4 checksum. Assembly records those chapter checksums and the checksums of both completed editions. Standalone verification checks them against the current files and compares both chapter indexes with the narration timings. Run the full build command above to replace stale or damaged outputs.
 
 ## Source and outputs
 

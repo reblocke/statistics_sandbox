@@ -12,7 +12,7 @@ Use the master fixture, visual grammar and timing/QA contract. Each beat is a vi
 
 ### Beat 1 (0–19 s)
 
-**Visual / action:** Duplicate collection A, then shift five B estimates symmetrically to [-13,-9,-5,-1,+3]; CIs translate with their points, widths stay 4.9 pp each. Use same axis for both (e.g. -20 to +10) and zero/pooled -5 guides. Reveal both sets have 3 significant benefit, 2 nonreject, same pooled estimate and SE.
+**Visual / action:** Duplicate collection A, then shift five B estimates symmetrically to [-13,-9,-5,-1,+3]. Each 95% CI moves with its estimate and extends 4.9 percentage points on either side (9.8 points wide). Use same axis for both (e.g. -20 to +10) and zero/pooled -5 guides. Reveal both sets have 3 significant benefit, 2 nonreject, same pooled estimate and SE.
 
 **Narration:** Here is a second collection. Same number of significant results, same number of nonsignificant results, same average effect, same precision in every trial. The only thing we have changed is the dispersion of the estimates.
 

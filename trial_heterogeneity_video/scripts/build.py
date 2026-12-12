@@ -80,9 +80,10 @@ def read_json(path):
 
 def write_text(path, text):
     path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_suffix(path.suffix + ".tmp")
-    temporary.write_text(text, encoding="utf-8")
-    temporary.replace(path)
+    with TemporaryDirectory(prefix=f".{path.name}-", dir=path.parent) as directory:
+        temporary = Path(directory) / path.name
+        temporary.write_text(text, encoding="utf-8")
+        temporary.replace(path)
 
 
 def write_json(path, value):
@@ -382,6 +383,30 @@ def render_source(chapter, quality):
                   chapter, width, height, FPS, inspect.getsource(render_video), tool_version("ffmpeg"))
 
 
+def verified_render_hash(video, source):
+    """A cache hit requires both the current inputs and the exact completed picture."""
+    try:
+        stamp = read_json(video.with_suffix(".json"))
+        if isinstance(stamp, dict) and stamp.get("source") == source and stamp.get("video_sha256"):
+            actual = sha256(video)
+            if actual == stamp["video_sha256"]:
+                return actual
+    except (FileNotFoundError, UnicodeDecodeError, json.JSONDecodeError):
+        pass
+    return None
+
+
+def chapter_video_hashes(receipts, quality):
+    hashes = {}
+    for receipt in receipts:
+        chapter = receipt["chapter"]
+        checksum = verified_render_hash(raw_video(chapter, quality), render_source(chapter, quality))
+        if checksum is None:
+            raise ValueError(f"TH-{chapter}: {quality} picture is missing, stale or damaged. Render that chapter.")
+        hashes[chapter] = checksum
+    return hashes
+
+
 def render_video(chapter, quality):
     receipt = timing(chapter)
     width, height = SIZES[quality]
@@ -390,7 +415,7 @@ def render_video(chapter, quality):
     scene_entry = ROOT / "src" / "trial_heterogeneity" / "scenes.py"
     key = render_source(chapter, quality)
     log = BUILD / "logs" / f"render-{quality}-{chapter}.log"
-    if video.is_file() and stamp.is_file() and read_json(stamp).get("source") == key:
+    if verified_render_hash(video, key):
         print(f"TH-{chapter} {quality} render cache hit", flush=True)
     else:
         video.parent.mkdir(parents=True, exist_ok=True)
@@ -406,34 +431,38 @@ def render_video(chapter, quality):
             rendered = list(Path(temporary).glob(f"videos/*/*/TH{chapter}.mp4"))
             if len(rendered) != 1:
                 raise RuntimeError(f"Unable to locate rendered TH-{chapter} file. See {log}")
-            info = video_parameters(rendered[0])
+            original = rendered[0]
+            info = video_parameters(original)
             expect = receipt["frames"]
             actual = int(info["nb_frames"])
             if abs(expect - actual) > 1:
                 raise ValueError(
                     f"TH-{chapter}: scene emitted {actual} frames. Timing specifies {expect}. See {log}"
                 )
+            aligned = Path(temporary) / "aligned.mp4"
             if actual < expect:
                 # Cairo static wait truncates any fractional frame at a segment boundary.
                 run(
-                    ["ffmpeg", "-nostdin", "-y", "-v", "warning", "-i", rendered[0],
+                    ["ffmpeg", "-nostdin", "-y", "-v", "warning", "-i", original,
                      "-vf", "tpad=stop_mode=clone:stop=1", "-frames:v", expect,
                      "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "veryfast",
-                     "-crf", "19", video], log=log
+                     "-crf", "19", aligned], log=log
                 )
             elif actual > expect:
                 run(
-                    ["ffmpeg", "-nostdin", "-y", "-v", "warning", "-i", rendered[0],
-                     "-frames:v", expect, "-c:v", "copy", video], log=log
+                    ["ffmpeg", "-nostdin", "-y", "-v", "warning", "-i", original,
+                     "-frames:v", expect, "-c:v", "copy", aligned], log=log
                 )
             else:
-                rendered[0].replace(video)
-        info = video_parameters(video)
-        if (int(info["nb_frames"]), info["width"], info["height"], info["r_frame_rate"]) != (
-            expect, width, height, f"{FPS}/1"
-        ):
-            raise ValueError(f"TH-{chapter} emitted unexpected format: {video}")
-        write_json(stamp, {"source": key, "manim_frames": actual, "frames": expect})
+                aligned = original
+            info = video_parameters(aligned)
+            if (int(info["nb_frames"]), info["width"], info["height"], info["r_frame_rate"]) != (
+                expect, width, height, f"{FPS}/1"
+            ):
+                raise ValueError(f"TH-{chapter} emitted unexpected format: {video}")
+            checksum = sha256(aligned)
+            aligned.replace(video)
+        write_json(stamp, {"source": key, "manim_frames": actual, "frames": expect, "video_sha256": checksum})
         print(f"TH-{chapter} {quality} rendered ({expect} frames)", flush=True)
     if quality == "preview":
         destination = BUILD / "preview" / f"TH{chapter}.mp4"
@@ -491,7 +520,7 @@ def transcript_text(receipts):
     return "\n".join(spoken)
 
 
-def write_sidecars(receipts, cues, output):
+def delivery_text(receipts, cues):
     rows = []
     chapter_frames = 0
     index = ["# Chapter index", "", "| Start | Duration | Chapter |", "|---|---:|---|"]
@@ -504,16 +533,16 @@ def write_sidecars(receipts, cues, output):
         rows.append({"chapter": chapter, "title": title, "start": start,
                      "end": chapter_frames / FPS, "duration": receipt["duration"]})
         index.append(f"| {timestamp(start)} | {receipt['duration']:.2f} s | TH-{chapter} · {title} |")
-        metadata.extend(["", "[CHAPTER]", "TIMEBASE=1/30", f"START={chapter_frames - receipt['frames']}",
+        metadata.extend(["", "[CHAPTER]", f"TIMEBASE=1/{FPS}", f"START={chapter_frames - receipt['frames']}",
                          f"END={chapter_frames}", f"title={metadata_value(title)}"])
-    for kind in ("srt", "vtt"):
-        write_text(output / f"{NAME}.{kind}", subtitle(cues, kind))
-    write_text(output / "transcript.md", transcript_text(receipts))
-    write_text(output / "chapters.md", "\n".join(index) + "\n")
-    write_json(output / "chapters.json", rows)
-    chapter_meta = BUILD / "assembly" / f"{output.name}-chapters.ffmeta"
-    write_text(chapter_meta, "\n".join(metadata) + "\n")
-    return chapter_meta
+    documents = {
+        f"{NAME}.srt": subtitle(cues, "srt"),
+        f"{NAME}.vtt": subtitle(cues, "vtt"),
+        "transcript.md": transcript_text(receipts),
+        "chapters.md": "\n".join(index) + "\n",
+        "chapters.json": json.dumps(rows, ensure_ascii=False, indent=2) + "\n",
+    }
+    return documents, "\n".join(metadata) + "\n"
 
 
 def metadata_value(text):
@@ -628,18 +657,19 @@ def assembly_timing():
 def assemble(quality="final"):
     output = OUT if quality == "final" else BUILD / "preview"
     receipts, frames = assembly_timing()
-    for receipt in receipts:
-        chapter = receipt["chapter"]
-        picture = raw_video(chapter, quality)
-        receipt_path = picture.with_suffix(".json")
-        if (not picture.is_file() or not receipt_path.is_file()
-            or read_json(receipt_path)["source"] != render_source(chapter, quality)):
-            raise ValueError(f"TH-{chapter}: {quality} picture is missing or stale. Render that chapter.")
+    chapter_hashes = chapter_video_hashes(receipts, quality)
     cues = list(cue_list(receipts))
-    chapter_meta = write_sidecars(receipts, cues, output)
+    documents, metadata = delivery_text(receipts, cues)
     log = BUILD / "logs" / f"assembly-{quality}.log"
-    with TemporaryDirectory(prefix="th-mux-", dir=chapter_meta.parent) as temporary:
+    assembly = BUILD / "assembly"
+    assembly.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(prefix=f"{quality}-", dir=assembly) as temporary:
         scratch = Path(temporary)
+        exports = scratch / "exports"
+        chapter_meta = scratch / f"{output.name}-chapters.ffmeta"
+        write_text(chapter_meta, metadata)
+        for name, content in documents.items():
+            write_text(exports / name, content)
         concat = scratch / "picture.ffconcat"
         write_text(concat, "ffconcat version 1.0\n" + "".join(
             concat_entry(raw_video(receipt["chapter"], quality))
@@ -655,16 +685,24 @@ def assemble(quality="final"):
                 raise ValueError(f"TH-{chapter} PCM changed after alignment.")
             voice_entries.append(concat_entry(path))
         write_text(voice, "".join(voice_entries))
-        clean = output / f"{NAME}.mp4"
+        clean = exports / f"{NAME}.mp4"
         mux(["-f", "concat", "-safe", "0", "-i", concat,
              "-f", "concat", "-safe", "0", "-i", voice], clean,
             audio_filters(frames), logs=log, chapter_meta=chapter_meta)
-    captioned = output / f"{NAME}.captioned.mp4"
-    burn_captions(clean, captioned, cues, frames, SIZES[quality], log)
-    write_json(BUILD / "assembly" / f"{quality}.json", {
-        "caption_font": {"name": caption_font().name, "sha256": sha256(caption_font())},
-        "finalized_captions_sha256": sha256(output / f"{NAME}.srt"),
-    })
+        captioned = exports / f"{NAME}.captioned.mp4"
+        burn_captions(clean, captioned, cues, frames, SIZES[quality], log)
+        stamp = {
+            "chapter_video_sha256": chapter_hashes,
+            "editions_sha256": {path.name: sha256(path) for path in (clean, captioned)},
+            "caption_font": {"name": caption_font().name, "sha256": sha256(caption_font())},
+            "finalized_captions_sha256": sha256(exports / f"{NAME}.srt"),
+        }
+        output.mkdir(parents=True, exist_ok=True)
+        for path in exports.iterdir():
+            path.replace(output / path.name)
+        chapter_meta.replace(assembly / chapter_meta.name)
+        # Verification can accept this set only after both editions have been installed.
+        write_json(assembly / f"{quality}.json", stamp)
     print(f"Narrated and captioned {quality} video assembled in {output}", flush=True)
 
 
@@ -895,21 +933,29 @@ def verify_burned_captions(clean, captioned, cues, frames, *, decode=False):
 
 def verify(*, decode=False):
     receipts, frames = assembly_timing()
+    chapter_hashes = chapter_video_hashes(receipts, "final")
     metadata = read_json(BUILD / "assembly" / "final.json")
-    if sha256(OUT / f"{NAME}.srt") != metadata["finalized_captions_sha256"]:
-        raise ValueError("Captions changed after burn-in. Reassemble the video.")
+    if metadata.get("chapter_video_sha256") != chapter_hashes:
+        raise ValueError("The assembled video does not match the current chapter renders. Reassemble the video.")
     cues = list(cue_list(receipts))
+    documents, _ = delivery_text(receipts, cues)
+    for name, expected in documents.items():
+        path = OUT / name
+        if not path.is_file() or path.read_text(encoding="utf-8") != expected:
+            raise ValueError(f"{name} is missing or differs from the current narration, chapter order or timing.")
+    if sha256(OUT / f"{NAME}.srt") != metadata.get("finalized_captions_sha256"):
+        raise ValueError("Captions changed after burn-in. Reassemble the video.")
     for suffix in ("srt", "vtt"):
         path = OUT / f"{NAME}.{suffix}"
-        if path.read_text(encoding="utf-8") != subtitle(cues, suffix):
-            raise ValueError(f"{suffix.upper()} does not match source narration and timing.")
         if probe(path)["streams"][0]["codec_type"] != "subtitle":
             raise ValueError(f"ffprobe could not parse {path.name}")
-    if (OUT / "transcript.md").read_text(encoding="utf-8") != transcript_text(receipts):
-        raise ValueError("Transcript differs from the source narration.")
     clean = OUT / f"{NAME}.mp4"
     captioned = OUT / f"{NAME}.captioned.mp4"
     editions = (clean, captioned)
+    edition_hashes = metadata.get("editions_sha256")
+    for path in editions:
+        if not isinstance(edition_hashes, dict) or not path.is_file() or edition_hashes.get(path.name) != sha256(path):
+            raise ValueError(f"{path.name} has no matching hash from the completed assembly. Reassemble the video.")
     info = {path.name: verify_media(path, receipts) for path in editions}
     caption_pixels = verify_burned_captions(clean, captioned, cues, frames, decode=decode)
     decoded = {path.name: "complete decode exit 0" for path in editions} if decode else {}
@@ -935,6 +981,7 @@ def verify(*, decode=False):
     report = {
         "duration": frames / FPS,
         "chapters": len(receipts), "cues": len(cues), "decoded": decoded,
+        "chapter_video_sha256": chapter_hashes, "editions_sha256": edition_hashes,
         "spoken_words": spoken_words, "active_speech_wpm": round(60 * spoken_words / active_seconds, 1),
         "max_caption_characters_per_second": round(
             max(len(cue["text"]) / (cue["end"] - cue["start"]) for cue in cues), 2
