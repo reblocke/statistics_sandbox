@@ -1,44 +1,42 @@
 {
-  "title": "Which hypothesis are we interested in?",
+  "title": "What can explain the spread?",
   "beats": [
     {
       "id": "1",
       "cues": [
-        "Back to our two opening trials, A and B.",
-        "Each p-value compares one trial's estimate with zero.",
-        "Under the testing model, it tells us how unusual that result",
-        "or a more extreme one would be if the effect were zero.",
-        "What would we compare to ask whether the effects differ?"
-      ],
-      "hold": 2.8
+        "Here the diamonds mark the underlying effects.",
+        "The dots mark trial estimates. Each line shows the estimation error.",
+        "Shift the underlying effects and keep each error the same.",
+        "The estimates spread farther apart."
+      ]
     },
     {
       "id": "2",
       "cues": [
-        "Subtract the estimate in trial A from the estimate in trial B.",
-        "The observed difference is zero.",
-        "On this new axis, zero means the two effects are equal.",
-        "Both estimates are uncertain, so their difference is uncertain."
+        "Real trials give us estimates and intervals.",
+        "The underlying effects remain unknown.",
+        "Check that trials address comparable treatment questions.",
+        "Are their estimates and standard errors credible?",
+        "What spread did we observe?",
+        "What spread would sampling alone produce?",
+        "How unusual is the observed spread given that uncertainty?"
       ]
     },
     {
       "id": "3",
       "cues": [
-        "For independent trials, we add the variances.",
-        "The two standard errors are two and three percentage points.",
-        "Square each one, then add. Four plus nine is thirteen.",
-        "The square root gives about three point six percentage points.",
-        "The ninety-five percent interval for the difference",
-        "runs from about minus seven to plus seven percentage points."
+        "Excess spread can reflect different effects, bias,",
+        "or underestimated uncertainty. The cause remains open.",
+        "Independent biological evidence can motivate hypotheses.",
+        "An effect shared by these trials can still differ elsewhere."
       ]
     },
     {
       "id": "4",
       "cues": [
-        "Several points of difference in either direction remain plausible.",
-        "The point estimate and its interval answer the direct question."
+        "Establish the phenomenon before explaining it."
       ],
-      "hold": 1.3
+      "hold": 2.9
     }
   ]
 }

@@ -27,7 +27,7 @@ def main():
     if not args.model.is_file():
         parser.error("Supply a local model file. This script does not download assets.")
     if any(chapter not in CHAPTERS for chapter in args.chapters):
-        parser.error("Use zero-padded chapter identifiers from 01 to 10.")
+        parser.error(f"Use zero-padded chapter identifiers from {CHAPTERS[0]} to {CHAPTERS[-1]}.")
     available = [chapter for chapter in CHAPTERS if (BUILD / "timing" / f"{chapter}.json").is_file()]
     if not available:
         parser.error("Generate the narration timings before checking speech.")

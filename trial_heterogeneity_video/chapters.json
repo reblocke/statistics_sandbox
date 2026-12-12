@@ -1,12 +1,7 @@
 [
-  {"id": "01", "title": "Did the second trial fail to replicate?", "scene": "TH01"},
-  {"id": "02", "title": "What changes when a p-value crosses a threshold?", "scene": "TH02"},
-  {"id": "03", "title": "What if we conducted the same trial repeatedly?", "scene": "TH03"},
-  {"id": "04", "title": "How often should statistical significance replicate?", "scene": "TH04"},
-  {"id": "05", "title": "Which hypothesis are we interested in?", "scene": "TH05"},
-  {"id": "06", "title": "Can two nonsignificant trials disagree?", "scene": "TH06"},
-  {"id": "07", "title": "What would a common effect look like?", "scene": "TH07"},
-  {"id": "08", "title": "How much dispersion should we expect?", "scene": "TH08"},
-  {"id": "09", "title": "What makes trial estimates differ?", "scene": "TH09"},
-  {"id": "10", "title": "Establish the phenomenon before explaining it", "scene": "TH10"}
+  {"id": "01", "title": "Did these two trials disagree?", "scene": "TH01"},
+  {"id": "02", "title": "Compare the effects directly", "scene": "TH02"},
+  {"id": "03", "title": "How far should estimates vary?", "scene": "TH03"},
+  {"id": "04", "title": "How much spread would one effect predict?", "scene": "TH04"},
+  {"id": "05", "title": "What can explain the spread?", "scene": "TH05"}
 ]

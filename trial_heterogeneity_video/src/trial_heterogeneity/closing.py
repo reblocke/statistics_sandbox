@@ -1,183 +1,117 @@
-"""The two sources of dispersion and the final appraisal questions."""
+"""A controlled shift in underlying effects and a clinical appraisal framework."""
 
-from manim import Create, FadeIn, Transform, TransformFromCopy, VGroup
+from manim import Create, FadeIn, VGroup
 
-from trial_heterogeneity.model import AXES, TRIALS, constructed_worlds
-from trial_heterogeneity.pairs import cards, cards_to_rows, matching_guide, pair_plot
+from trial_heterogeneity.model import constructed_worlds
 from trial_heterogeneity.style import (
     AMBER, COMMON, EFFECT_CAPTION, INK, LEFT, MUTED, RAW, RIGHT,
-    DifferenceAxis, NarratedScene, ci_path, diamond, dot, fmt, label, rule,
+    NarratedScene, ci_path, diamond, dot, label, mortality_axis, point, rule,
 )
 
 
-WORLD_ROWS = (1.15, .69, .23, -.23, -.69)
+WORLD_ROWS = (1.40, .93, .46, -.01, -.48)
 
 
-class WorldPanel:
-    """Matched study rows with distinct latent effects and observed estimates."""
-
-    def __init__(self, side, world, name):
-        axis_left, axis_right = {
-            "center": (-2.58, 2.58),
-            "left": (-5.70, -.54),
-            "right": (.82, 5.98),
-        }[side]
-        axis = DifferenceAxis(AXES["mortality"], (-20, -10, 0, 10), -.96,
-                              left=axis_left, right=axis_right, tick_size=31)
-        self.axis = axis
-        self.title = label(name, (axis_left+axis_right)/2, 1.63, 42, INK, bold=True)
-        self.ids = VGroup(*(label(str(i), axis_left-.42, y, 35, MUTED)
-                            for i, y in enumerate(WORLD_ROWS, 1)))
-        self.truths, self.errors, self.dots, self.cis = (VGroup() for _ in range(4))
-        for (truth, est), y in zip(world, WORLD_ROWS):
-            start, observed = axis.x(truth), axis.x(est.value)
-            self.truths.add(diamond(start, y, COMMON, .119))
-            if truth != est.value:
-                self.errors.add(rule(start, y, observed, y, AMBER, 4.0))
-            self.dots.add(dot(observed, y, RAW, .069))
-            self.cis.add(ci_path(axis, est, y))
-        self.base = VGroup(self.axis, self.title, self.ids)
-        self.known = VGroup(self.errors, self.truths, self.dots)
+def shape_key():
+    return VGroup(
+        VGroup(diamond(-6.07, 2.12, COMMON, .119),
+               label("Underlying effect", -5.82, 2.12, 36, COMMON, align="left",
+                     bold=True, max_width=3.75)),
+        VGroup(dot(-1.48, 2.12, RAW, .072),
+               label("Trial estimate", -1.24, 2.12, 36, INK, align="left", max_width=3.12)),
+        VGroup(rule(2.52, 2.12, 2.87, 2.12, AMBER, 4.0),
+               label("Estimation error", 3.06, 2.12, 36, INK, align="left", max_width=3.27)),
+    )
 
 
-def shape_key(*, known):
-    if known:
-        return VGroup(
-            diamond(-6.05, 2.12, COMMON, .119),
-            label("Underlying effect", -5.84, 2.12, 36, COMMON, align="left", bold=True),
-            dot(-1.31, 2.12, RAW, .069),
-            label("Trial estimate", -1.11, 2.12, 36, INK, align="left"),
-            rule(2.34, 2.12, 2.71, 2.12, AMBER, 4.0),
-            label("Estimation error", 2.91, 2.12, 36, INK, align="left", max_width=3.35),
-        )
-    return label("Trial estimates and 95% confidence intervals", 0, 2.12, 41, INK, bold=True)
-
-
-class TH09(NarratedScene):
-    number = "09"
+class TH05(NarratedScene):
+    number = "05"
 
     def chapter(self):
-        self.title("Two synthetic worlds with the same estimation errors")
+        self.title("A separate hypothetical example")
         common, varied = constructed_worlds()
-        one = WorldPanel("center", common, "A common underlying effect")
-        key = shape_key(known=True)
-        scale = label(EFFECT_CAPTION, 0, -1.60, 32, INK)
-        self.add(one.axis, one.title, one.ids, scale, key[0], key[1])
-        self.at(1, 0)
-        self.show(one.truths)
-        self.mark("latent-common-effects")
-        self.at(1, 2)
-        self.play(Create(one.errors), FadeIn(one.dots), *(FadeIn(obj) for obj in key[2:]),
-                  run_time=.64)
-        self.mark("same-truth-different-estimates")
+        axis = mortality_axis(y=-.88, left=-4.72, right=5.98, caption=EFFECT_CAPTION)
+        trial_names = VGroup(*(label(f"Trial {i}", LEFT+.13, y, 36, MUTED, align="left")
+                              for i, y in enumerate(WORLD_ROWS, 1)))
+        key = shape_key()
+        truths = VGroup()
+        estimates = VGroup()
+        errors = VGroup()
+        rows = []
+        for (truth, estimate), y in zip(common, WORLD_ROWS):
+            start = axis.x(truth)
+            observed = axis.x(estimate.value)
+            diamond_mark = diamond(start, y, COMMON, .119)
+            estimate_mark = dot(observed, y, RAW, .070)
+            truths.add(diamond_mark)
+            estimates.add(estimate_mark)
+            if truth != estimate.value:
+                error = rule(start, y, observed, y, AMBER, 4.0)
+                errors.add(error)
+                rows.append(VGroup(error, diamond_mark, estimate_mark))
+            else:
+                rows.append(VGroup(diamond_mark, estimate_mark))
 
-        self.at(2)
-        left = WorldPanel("left", common, "Common effects")
-        copied = WorldPanel("right", common, "Second world")
-        more = WorldPanel("right", varied, "Different effects")
-        self.remove(one.truths, one.errors, one.dots)
-        self.add(one.known)
-        self.hide(one.title, duration=.22)
-        self.play(Transform(one.axis, left.axis), Transform(one.ids, left.ids),
-                  Transform(one.known, left.known), FadeIn(left.title), run_time=.75)
-        self.remove(one.axis, one.ids, one.known, left.title)
-        self.add(left.base, left.known)
-        self.play(TransformFromCopy(left.axis, copied.axis), TransformFromCopy(left.ids, copied.ids),
-                  TransformFromCopy(left.known, copied.known), FadeIn(copied.title), run_time=.75)
-        self.at(2, 1)
-        self.play(Transform(copied.known, more.known), run_time=2.25)
-        self.swap(copied.title, more.title)
-        self.mark("paired-shifts-preserve-estimation-error")
-        self.at(2, 2)
-        same = label("The estimation errors stay the same", 0, -2.11, 37, AMBER, bold=True)
-        self.show(same)
-        self.mark("same-error-lengths-across-worlds")
-
-        self.at(3)
-        observed = shape_key(known=False)
-        equation = label("Estimate  =  underlying effect  +  estimation error",
-                         0, -2.11, 37, INK, bold=True, max_width=12.33)
-        self.hide(left.truths, left.errors, copied.truths, copied.errors, *key, same, duration=.30)
-        self.show(left.cis.set_z_index(-1), more.cis.set_z_index(-1),
-                  observed, equation, duration=.31)
-        self.mark("what-the-trial-reports-show")
-
-        self.at(4)
-        title = label("Possible reasons for excess spread", 0, 1.92, 49, INK, bold=True)
-        causes = VGroup(
-            label("Different treatment questions", LEFT+.49, 1.03, 45, INK, align="left"),
-            label("Biased estimates", LEFT+.49, .18, 45, INK, align="left"),
-            label("Mischaracterized uncertainty", LEFT+.49, -.66, 45, INK, align="left"),
-        )
-        self.hide(*self.body(), duration=.23)
-        self.show(title, duration=.23)
-        self.at(4, 1)
-        self.show(causes[0], causes[1])
-        self.at(4, 2)
-        self.show(causes[2])
-        self.at(4, 3)
-        caveat = label("The observed spread leaves the cause open", 0, -1.87, 47, AMBER,
-                       bold=True, max_width=12.2)
-        self.show(caveat)
-        self.mark("excess-dispersion-has-several-possible-sources")
-
-
-class TH10(NarratedScene):
-    number = "10"
-
-    def chapter(self):
-        self.title("A framework for reading trial results")
-        a, b = cards("AB")
-        possible = label("Severity  ·  Treatment timing  ·  Phenotype",
-                         0, -.86, 46, MUTED, max_width=12.22)
-        self.add(a, b, possible)
-        self.mark("opening-conjectures-return")
+        self.add(axis, trial_names)
+        self.show(key[0], truths, duration=.42)
+        self.mark("common-underlying-effects")
         self.at(1, 1)
-        plot = pair_plot("AB")
-        cards_to_rows(self, (a, b), plot, (possible,))
-        guide = matching_guide(plot)
-        gap = TRIALS["B"].minus(TRIALS["A"])
-        equal_estimates = label(f"Observed difference  {fmt(gap.value)} pp",
-                                0, -2.035, 42, AMBER, bold=True)
-        self.add(guide.set_z_index(-1))
-        self.show(equal_estimates)
-        self.mark("opening-estimates-revisited")
+        self.play(Create(errors), FadeIn(estimates), FadeIn(key[1]), FadeIn(key[2]),
+                  run_time=.61)
+        self.mark("underlying-effect-and-estimation-error")
+        self.at(1, 2)
+        shifts = [axis.x(new[0])-axis.x(old[0]) for old, new in zip(common, varied)]
+        # Moving a whole row preserves its signed error exactly throughout the animation.
+        self.remove(errors, truths, estimates)
+        self.add(*rows)
+        self.play(*(row.animate.shift(point(dx, 0)) for row, dx in zip(rows, shifts)),
+                  run_time=1.17)
+        self.at(1, 3)
+        shift_label = label("Different underlying effects  ·  Same estimation errors",
+                            0, -2.03, 42, INK, bold=True, max_width=12.2)
+        self.show(shift_label)
+        self.mark("shift-effects-without-changing-errors")
 
         self.at(2)
-        premise = VGroup(
-            label("Comparable questions  ·  Credible estimates and uncertainty",
-                  0, 2.03, 39, MUTED, max_width=12.24),
-            rule(LEFT+.03, 1.70, RIGHT-.03, 1.70),
-        )
-        self.hide(plot.group, guide, equal_estimates, duration=.25)
-        self.show(premise, duration=.26)
-        questions = tuple(
-            VGroup(label(str(index), LEFT+.13, y, 47, COMMON, bold=True, align="left"),
-                   label(words, LEFT+.81, y, 47, INK, align="left", bold=True, max_width=11.78))
-            for index, (y, words) in enumerate((
-                (1.15, "What variation did we observe?"),
-                (.29, "What variation should we expect?"),
-                (-.57, "How unusual is the spread given that uncertainty?"),
-            ), 1)
-        )
-        for i, item in enumerate(questions):
-            self.at(2, i+2)
-            self.show(item)
-        self.mark("three-appraisal-questions")
+        for row in rows:
+            self.remove(row)
+            self.add(*row)
+        visible = label("Trial estimates and 95% confidence intervals",
+                        0, 2.12, 41, INK, bold=True, max_width=11.9)
+        intervals = VGroup(*(ci_path(axis, estimate, y)
+                             for (_, estimate), y in zip(varied, WORLD_ROWS)))
+        self.hide(*truths, *errors, *key, shift_label, duration=.29)
+        self.show(intervals.set_z_index(-1), visible, duration=.37)
+        self.mark("observed-estimates-and-intervals")
 
-        self.at(3, 0)
-        biology = label("Independent biological evidence can motivate a hypothesis",
-                        LEFT+.13, -1.43, 38, MUTED, align="left", max_width=12.32)
-        self.show(biology)
+        self.at(2, 2)
+        self.hide(*self.body(), duration=.27)
+        premise = label("Comparable treatment questions", LEFT+.17, 1.99, 40, MUTED, align="left")
+        self.show(premise, duration=.36)
+        self.at(2, 3)
+        uncertainty = label("Credible estimates and standard errors",
+                            LEFT+.17, 1.45, 40, MUTED, align="left")
+        separator = rule(LEFT+.12, 1.06, RIGHT-.12, 1.06)
+        self.show(uncertainty, separator, duration=.39)
+        for cue, text, y in (
+            (4, "What spread did we observe?", .63),
+            (5, "What spread would sampling alone produce?", -.20),
+            (6, "How unusual is the observed spread?", -1.03),
+        ):
+            self.at(2, cue)
+            self.show(label(text, LEFT+.17, y, 49, INK, align="left",
+                            bold=True, max_width=12.0), duration=.41)
+        self.mark("three-clinical-appraisal-questions")
+
         self.at(3, 1)
-        valid_here = label("Fit here leaves effects in other populations uncertain",
-                           LEFT+.13, -1.95, 38, MUTED, align="left", max_width=12.32)
-        self.show(valid_here)
-        self.mark("interpretive-limits")
+        caveat = label("Excess spread leaves the cause open", LEFT+.17, -1.95, 42,
+                       AMBER, align="left", bold=True)
+        self.show(caveat)
+        self.mark("the-cause-remains-open")
 
         self.at(4)
         final = label("Establish the phenomenon\nbefore explaining it", 0, .32, 84, INK,
                       bold=True, max_width=12.22)
-        self.hide(*self.mobjects, duration=.29)
-        self.show(final, duration=.54)
+        self.hide(*self.mobjects, duration=.26)
+        self.show(final, duration=.47)
         self.mark("closing-title")

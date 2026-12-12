@@ -1,372 +1,151 @@
-"""Threshold and direct-comparison counterexamples."""
+"""Two trial pairs on risk-difference and between-trial contrast scales."""
 
-from manim import Create, FadeIn, FadeOut, Rectangle, Transform, ValueTracker, VGroup
+from manim import Create, Rectangle, Transform, VGroup, linear
 
 from trial_heterogeneity.model import AXES, FIXTURE, TRIALS, Estimate, Z
 from trial_heterogeneity.style import (
-    AMBER, BG, CONTRAST_CAPTION, CONTRAST_TICKS, EFFECT_CAPTION, INK, LEFT,
-    MUTED, NULL, RIGHT, DifferenceAxis, ForestPlot, ForestRow, NarratedScene,
-    TrialCard, arrow, bracket, ci_path, dot, fmt, interval_text, label,
-    mortality_axis, panel, point, prompt, rule,
+    AMBER, CONTRAST_CAPTION, CONTRAST_TICKS, EFFECT_CAPTION, INK, LEFT, MUTED,
+    NULL, RAW, RIGHT, DifferenceAxis, ForestPlot, ForestRow, NarratedScene,
+    ci_path, fmt, interval_text, label, mortality_axis, point, prompt, rule,
 )
 
 
-PAIR_Y = (1.22, .13)
-PAIR_X = (-3.12, 3.12)
+ROWS = (1.12, -.15)
+PLOT_LEFT, PLOT_RIGHT = -4.56, 2.50
+READOUT_LEFT = 2.96
 
 
-def cards(names):
-    return tuple(TrialCard(name, TRIALS[name], x, .72) for x, name in zip(PAIR_X, names))
+def study_view(names):
+    axis = mortality_axis(y=-.88, left=PLOT_LEFT, right=PLOT_RIGHT, caption=EFFECT_CAPTION)
+    studies = tuple(TRIALS[name] for name in names)
+    plot = ForestPlot(axis, studies, ROWS, LEFT+.02,
+                      names=tuple(f"Trial {name}" for name in names), radius=.090)
+    frame = VGroup(
+        axis, axis.guide(0, 1.65).set_z_index(-1),
+        label("Treatment − control", LEFT+.02, 2.06, 35, MUTED, align="left"),
+        label("No effect", axis.x(0), 2.06, 35, MUTED),
+    )
+    values = VGroup(*(label(f"{fmt(study.value, 1, signed=True)} pp",
+                            row.center_x, y+.38, 39, INK, bold=True, backdrop=True)
+                      for study, row, y in zip(studies, plot.rows, ROWS)))
+    return plot, frame, values
 
 
-def pair_plot(names):
-    axis = mortality_axis(caption=EFFECT_CAPTION)
-    plot = ForestPlot(axis, tuple(TRIALS[name] for name in names), PAIR_Y,
-                      LEFT+.04, names=tuple(f"Trial {name}" for name in names), readouts=True)
-    plot.group.add(axis.guide(0, 1.82).set_z_index(-1),
-                   label("No effect", axis.x(0), 2.12, 36, MUTED),
-                   label("Estimate and 95% CI", LEFT+.04, 2.12, 36, MUTED, align="left"))
-    return plot
+def decision(study, y):
+    wording = "Significant" if study.rejects else "Nonsignificant"
+    return label(wording, READOUT_LEFT, y, 38, INK, align="left", bold=True,
+                 max_width=RIGHT-READOUT_LEFT)
 
 
-def matching_guide(plot):
-    x = plot.axis.x(plot.trials[0].value)
-    return rule(x, PAIR_Y[1]-.16, x, PAIR_Y[0]+.16, AMBER, 3.2, dash=.1).set_z_index(-1)
+def p_value(study, y):
+    return label(f"p = {study.p:.3f}", READOUT_LEFT, y-.58, 33, MUTED, align="left")
 
 
-def cards_to_rows(scene, card_items, plot, extra=()):
-    """Follow the study names into the vertical lanes as the verdicts disappear."""
-    names = [card[1] for card in card_items]
-    shells = [VGroup(card[0], *card[2:]) for card in card_items]
-    marks = VGroup(*(obj for obj in plot.group if obj is not plot.ids))
-    scene.remove(*card_items)
-    scene.add(*shells, *names)
-    scene.hide(*shells, *extra, duration=.25)
-    scene.play(*(Transform(name, target) for name, target in zip(names, plot.ids)),
-               FadeIn(marks), run_time=.62)
-    scene.remove(*names, marks)
-    scene.add(plot.group)
+def comparison_scale():
+    axis = DifferenceAxis(AXES["contrast"], CONTRAST_TICKS, -.88,
+                          left=PLOT_LEFT, right=PLOT_RIGHT, caption=CONTRAST_CAPTION)
+    guide = axis.guide(0, 1.69).set_z_index(-1)
+    headings = VGroup(
+        label("Zero = equal effects", axis.x(0), 2.05, 36, MUTED),
+        label("Gap and 95% CI", READOUT_LEFT, 2.05, 35, MUTED, align="left",
+              max_width=RIGHT-READOUT_LEFT),
+    )
+    return axis, guide, headings
 
 
-def contrast_axis(y=-.85):
-    return DifferenceAxis(AXES["contrast"], CONTRAST_TICKS, y, caption=CONTRAST_CAPTION)
-
-
-def contrast_chart(value, expression, *, show_interval=False):
-    axis = contrast_axis()
-    y = .27
-    result = ForestRow(axis, value, y, color=AMBER)
-    contrast = label(f"{expression} = {fmt(value.value, signed=True)} pp", axis.x(value.value),
-                     y+.42, 52, AMBER, bold=True)
-    # At zero, the guide shares the result's x position and ends below its label.
-    at_zero = value.value == 0
-    guide_top = contrast.get_bottom()[1]-.09 if at_zero else .84
-    guide = axis.guide(0, guide_top).set_z_index(-1)
-    zero_x = RIGHT-.12 if at_zero else axis.x(0)-.23
-    zero = label("Zero = equal effects", zero_x, .93, 37, MUTED, align="right")
-    bounds = label(f"95% CI  {interval_text(value)} pp", axis.x(value.value), y-.39, 38, INK, backdrop=True)
-    group = VGroup(axis, guide, zero, contrast, result.estimate_dot)
-    if show_interval:
-        group.add(result.interval, bounds)
-    return group, result.interval, bounds
+def comparison_row(axis, first, second, y, color):
+    estimate = TRIALS[second].minus(TRIALS[first])
+    name = label(f"{second} − {first}", LEFT+.02, y, 42, INK, bold=True, align="left")
+    row = ForestRow(axis, estimate, y, color=color, radius=.093)
+    value = label(f"{fmt(estimate.value, signed=True)} pp", READOUT_LEFT, y+.22,
+                  43, color, bold=True, align="left")
+    interval = label(interval_text(estimate), READOUT_LEFT, y-.34, 35, INK,
+                     align="left", max_width=RIGHT-READOUT_LEFT)
+    return name, row, value, interval
 
 
 class TH01(NarratedScene):
     number = "01"
 
     def chapter(self):
-        self.title("Conflicting trials or conflicting interpretations?")
-        assumptions = label("Synthetic sepsis trials  ·  Same intervention  ·  28-day mortality",
-                            0, 2.08, 37, MUTED, max_width=12.35)
-        a, b = cards("AB")
-        self.add(assumptions, a, b)
-        self.mark("opening-verdicts")
-        self.at(1, 4)
-        question = prompt("Did the second trial fail to replicate?")
-        self.show(question)
-        self.mark("replication-question")
+        self.title("Two hypothetical sepsis trials")
+        plot, frame, values = study_view("AB")
+        a, b = plot.trials
+        matched_x = plot.axis.x(a.value)
+        guide = rule(matched_x, ROWS[1]-.14, matched_x, ROWS[0]-.12, AMBER,
+                     2.7, dash=.10).set_z_index(-1)
+        self.add(frame, guide, plot.ids, values, *(row.estimate_dot for row in plot.rows))
+        self.mark("two-estimates-at-minus-five")
 
         self.at(2)
-        possible = label("Possible explanations", 0, -.58, 37, MUTED)
-        suggestions = tuple(label(word, x, -1.23, 42, INK, bold=True)
-                            for word, x in zip(("Severity", "Treatment timing", "Phenotype"),
-                                               (-4.14, -.12, 3.98)))
-        self.swap(question, possible)
-        for i, item in enumerate(suggestions):
-            if i:
-                self.at(2, i)
-            self.show(item)
-        self.mark("possible-explanations")
+        moving = ci_path(plot.axis, a, ROWS[1])
+        key = label("95% confidence intervals", 0, -2.03, 40, MUTED)
+        self.play(Create(plot.rows[0].interval), Create(moving), run_time=.69)
+        self.show(key, duration=.28)
+        self.at(2, 1)
+        decision_a = decision(a, ROWS[0])
+        initial_b = decision(a, ROWS[1])
+        self.show(decision_a, initial_b, p_value(a, ROWS[0]), duration=.42)
+        self.mark("starting-precision")
+
+        # At the unrounded boundary the strict two-sided rule stops rejecting.
+        self.at(2, 2)
+        boundary = Estimate(b.value, abs(b.value)/Z)
+        near = Estimate(b.value, FIXTURE["threshold"]["before"])
+        self.play(Transform(moving, ci_path(plot.axis, near, ROWS[1])),
+                  rate_func=linear, run_time=1.64)
+        self.at(2, 3)
+        self.play(Transform(moving, ci_path(plot.axis, boundary, ROWS[1])),
+                  rate_func=linear, run_time=.48)
+        self.remove(initial_b)
+        self.add(decision(b, ROWS[1]))
+        self.play(Transform(moving, plot.rows[1].interval), rate_func=linear, run_time=1.18)
+        self.show(p_value(b, ROWS[1]), duration=.28)
+        self.mark("one-interval-crosses-zero")
 
         self.at(3)
-        plot = pair_plot("AB")
-        cards_to_rows(self, (a, b), plot, (assumptions, possible, *suggestions))
-        self.mark("estimates-and-intervals")
-        self.at(3, 2)
-        guide = matching_guide(plot)
-        meaning = label(f"Both estimates = {fmt(plot.trials[0].value)} percentage points", 0, -2.04, 42, AMBER, bold=True)
-        self.add(guide.set_z_index(-1))
-        self.show(meaning)
-        self.mark("coincident-point-estimates")
-        self.at(3, 4)
-        wider = label("Trial B has the wider interval", 0, -2.04, 42, INK)
-        self.swap(meaning, wider)
-        self.at(4, 1)
-        close = prompt("What difference in the estimates would we explain?")
-        self.swap(wider, close)
-        self.mark("aligned-estimates-close")
+        result = label(f"Both estimates   {fmt(a.value)} pp", 0, -2.03, 44, AMBER, bold=True)
+        self.swap(key, result)
+        self.mark("different-decisions-identical-estimates")
 
 
 class TH02(NarratedScene):
     number = "02"
 
     def chapter(self):
-        self.title("A controlled change in precision")
-        original = TRIALS["A"]
-        axis = mortality_axis(caption=EFFECT_CAPTION)
-        x = axis.x(original.value)
-        y = .59
-        tracker = ValueTracker(original.se)
-        self.add(axis, axis.guide(0, 1.76).set_z_index(-1),
-                 label("No effect", axis.x(0)-.09, 2.10, 36, MUTED, align="right"))
-        fixed = label(f"Fixed estimate  {fmt(original.value, 1)} pp", -1.37, 1.33, 46, INK, bold=True)
-        separator = rule(LEFT+.35, -.09, RIGHT-.15, -.09)
-        self.add(fixed, separator)
-        span = ci_path(axis, original, y)
+        self.title("Two further synthetic trials")
+        plot, frame, values = study_view("CD")
+        verdicts = VGroup(*(decision(study, y) for study, y in zip(plot.trials, ROWS)),
+                          *(p_value(study, y) for study, y in zip(plot.trials, ROWS)))
+        self.add(frame, plot.ids, plot.rows, values, verdicts)
+        self.mark("matching-decisions-opposite-estimates")
 
-        def current():
-            return Estimate(original.value, tracker.get_value())
-
-        def update_interval(obj):
-            obj.become(ci_path(axis, current(), y))
-
-        def readouts():
-            est = current()
-            return (
-                f"SE {est.se:.3f} pp",
-                f"p = {est.p:.4f}",
-                "Reject at 5%" if est.rejects else "Do not reject at 5%",
-            )
-
-        def refresh(obj):
-            state = readouts()
-            if obj.rendered_state != state:
-                obj.become(VGroup(
-                    label(state[0], -4.19, -.44, 37, MUTED),
-                    label(state[1], -.44, -.44, 38, INK),
-                    label(state[2], 3.89, -.44, 38, INK, bold=True, backdrop=True),
-                ))
-                obj.rendered_state = state
-
-        numbers = VGroup()
-        numbers.rendered_state = None
-        refresh(numbers)
-
-        def sweep(target, seconds, *extra):
-            updaters = ((span, update_interval), (numbers, refresh), *extra)
-            for obj, update in updaters:
-                obj.add_updater(update)
-            self.play(tracker.animate.set_value(target), run_time=seconds)
-            for obj, update in updaters:
-                update(obj)
-                obj.remove_updater(update)
-
-        fixed_dot = dot(x, y)
-        self.add(span, fixed_dot, numbers)
-        self.mark("fixed-estimate-initial")
-        before, after = (FIXTURE["threshold"][name] for name in ("before", "after"))
-        self.at(1, 2)
-        sweep(2.43, 2.05)
-        self.at(2)
-        sweep(before, 1.45)
-        zoom_axis = DifferenceAxis((-.06, .06), (0,), .78, left=3.49, right=5.79, tick_size=30)
-        zoom = VGroup(
-            panel(4.64, 1.16, 3.36, 1.62, fill=BG),
-            label("CI endpoint", 4.64, 1.72, 36, INK, bold=True),
-            label("Magnified scale (pp)", 4.64, 1.36, 31, MUTED, max_width=3.05),
-            zoom_axis, zoom_axis.guide(0, 1.17),
-            label("−0.06", zoom_axis.left, .55, 30, MUTED),
-            label("+0.06", zoom_axis.right, .55, 30, MUTED),
-        )
-
-        def endpoint():
-            edge = zoom_axis.x(current().interval[1])
-            return VGroup(rule(zoom_axis.left, 1.06, edge, 1.06, AMBER, 3.9),
-                          rule(edge, .975, edge, 1.145, AMBER, 3.9))
-
-        detail = endpoint()
-        self.show(zoom, detail, duration=.38)
-        detail_update = (detail, lambda obj: obj.become(endpoint()))
-        self.mark("just-below-alpha")
-        self.at(2, 3)
-        sweep(abs(original.value)/Z, .72, detail_update)
-        self.wait(.29)
-        sweep(after, .80, detail_update)
-        self.mark("just-above-alpha")
-
-        self.at(3)
-        self.hide(span, numbers, fixed, separator, fixed_dot, zoom, detail)
-        # Same scale and fixed x position in the before/after view.
-        rows = []
-        for index, se in enumerate((before, after)):
-            yy = (1.24, .20)[index]
-            est = Estimate(original.value, se)
-            rows.extend([
-                ForestRow(axis, est, yy),
-                label(f"SE {se:.2f} pp", LEFT+.02, yy, 36, MUTED, align="left"),
-                label(f"Upper end  {fmt(est.interval[1], 4, signed=True)} pp",
-                      x-.17, yy+.34, 37, INK, backdrop=True),
-                label(f"p = {est.p:.4f}", RIGHT-.10, yy+.26, 38, INK, align="right"),
-                label("Reject" if est.rejects else "Do not reject", RIGHT-.10, yy-.15,
-                      37, AMBER, align="right", bold=True),
-            ])
-        paired = VGroup(*rows)
-        self.show(paired)
-        self.mark("nearly-identical-intervals-opposite-decisions")
-        self.at(4)
-        protocol = VGroup(
-            panel(0, .59, 10.0, 2.17),
-            label("Repeat the trial", 0, 1.18, 54, bold=True),
-            label("Same protocol and analysis", 0, .58, 42, MUTED),
-            label("New patients and a new randomization", 0, .08, 38, MUTED, max_width=9.36),
-        )
-        self.hide(*self.body(), duration=.27)
-        self.show(protocol, duration=.27)
-        self.mark("repeated-protocol-bridge")
-
-
-class TH05(NarratedScene):
-    number = "05"
-
-    def chapter(self):
-        self.title("Direct contrasts  ·  Independent normal estimates")
-        plot = pair_plot("AB")
-        self.add(plot.group)
-        self.at(1, 1)
-        arrows = VGroup(*(arrow(row.center_x, y-.19, plot.axis.x(0), y-.19, NULL)
-                          for row, y in zip(plot.rows, PAIR_Y)))
-        nulls = VGroup(*(label(f"Trial {name} effect = 0", RIGHT-.03, y-.19,
-                               36, MUTED, align="right") for name, y in zip("AB", PAIR_Y)))
-        self.play(Create(arrows), FadeIn(nulls), run_time=.62)
-        self.mark("two-comparisons-with-zero")
-        self.at(1, 4)
-        question = prompt("How should we compare the effects?")
-        self.show(question)
-        self.mark("direct-comparison-question")
+        self.at(1, 3)
+        left = plot.axis.x(TRIALS["D"].interval[0])
+        right = plot.axis.x(TRIALS["C"].interval[1])
+        top, bottom = ROWS[0]+.09, ROWS[1]-.09
+        overlap = Rectangle(width=right-left, height=top-bottom, fill_color=NULL,
+                            fill_opacity=.31, stroke_width=0).move_to(
+                                point((left+right)/2, (top+bottom)/2))
+        question = prompt("How far apart are the estimates?")
+        self.show(overlap.set_z_index(-1), question, duration=.38)
+        self.mark("overlapping-study-intervals")
 
         self.at(2)
-        result = TRIALS["B"].minus(TRIALS["A"])
-        guide = matching_guide(plot)
-        compare = label(f"B − A = {fmt(result.value)} pp", 0, -2.04, 45, AMBER, bold=True)
-        self.hide(arrows, nulls, question, duration=.23)
-        self.show(guide, compare, duration=.25)
-        self.mark("compare-A-with-B")
+        self.hide(*self.body(), duration=.24)
+        axis, guide, headings = comparison_scale()
+        cd_name, cd, cd_value, cd_ci = comparison_row(axis, "C", "D", ROWS[1], AMBER)
+        self.show(axis, guide, headings, cd_name, cd.estimate_dot, cd_value, duration=.40)
+        self.mark("nine-point-direct-difference")
         self.at(2, 2)
-        chart, interval, bounds = contrast_chart(result, "B − A")
-        self.hide(plot.group, guide, compare, duration=.25)
-        self.show(chart, duration=.33)
-        self.mark("equal-effect-zero")
-
-        left, right = TRIALS["A"], TRIALS["B"]
-        self.at(3)
-        vars_title = label("Variance of the difference", 0, 2.03, 40, MUTED)
-        variances = label(f"{fmt(left.se)}² + {fmt(right.se)}² = {fmt(result.variance)} pp²",
-                          0, 1.53, 49, INK, bold=True)
-        self.show(vars_title)
-        self.at(3, 1)
-        inputs = label(f"Trial A SE {fmt(left.se)} pp   ·   Trial B SE {fmt(right.se)} pp",
-                       0, 2.03, 40, MUTED)
-        self.swap(vars_title, inputs)
-        self.at(3, 2)
-        self.show(variances)
-        self.mark("independent-variances-add")
-        self.at(3, 3)
-        se = label(f"SE of B − A  =  √{fmt(result.variance)}  =  {fmt(result.se, 2)} pp",
-                   0, 1.61, 45, INK, bold=True)
-        self.hide(inputs, variances, duration=.22)
-        self.show(se, duration=.22)
-        self.at(3, 4)
-        self.play(Create(interval), FadeIn(bounds), run_time=.66)
-        self.mark("B-minus-A-interval")
-        self.at(4)
-        note = label("Effects could differ in either direction", 0, -2.04,
-                     41, INK, bold=True)
-        self.show(note)
-        self.mark("B-minus-A-interpretation")
-
-
-class TH06(NarratedScene):
-    number = "06"
-
-    def chapter(self):
-        self.title("Direct contrasts  ·  Independent normal estimates")
-        c, d = cards("CD")
-        lead = label("Two more synthetic trials", 0, 2.08, 39, MUTED)
-        self.add(c, d, lead)
-        self.at(1, 1)
-        question = prompt("Would you count these as two trials that agree?")
-        self.show(question)
-        self.mark("matching-verdicts-question")
-
-        self.at(2)
-        plot = pair_plot("CD")
-        cards_to_rows(self, (c, d), plot, (lead, question))
-        self.mark("opposite-observed-directions")
-        self.at(2, 2)
-        overlap_low = TRIALS["D"].interval[0]
-        overlap_high = TRIALS["C"].interval[1]
-        low, high = (plot.axis.x(v) for v in (overlap_low, overlap_high))
-        overlap = Rectangle(width=high-low, height=1.36, fill_color=NULL, fill_opacity=.32,
-                            stroke_width=0).move_to(point((low+high)/2, .66))
-        overlap_label = label("CI overlap", high+.24, 1.01, 37, MUTED, align="left")
-        self.add(overlap.set_z_index(-1))
-        self.show(overlap_label)
-        self.mark("overlap-visible-on-shared-axis")
-        self.at(2, 3)
-        delta = TRIALS["D"].minus(TRIALS["C"])
-        x1, x2 = (row.center_x for row in plot.rows)
-        span = bracket(x1, x2, -.37)
-        drop = VGroup(rule(x1, PAIR_Y[0]-.10, x1, -.37, AMBER, 2, dash=.07),
-                      rule(x2, PAIR_Y[1]-.10, x2, -.37, AMBER, 2, dash=.07))
-        gap = label(f"{fmt(delta.value)} pp apart", (x1+x2)/2, -.65, 39, AMBER, bold=True)
-        self.play(FadeOut(overlap), FadeOut(overlap_label), Create(drop), Create(span),
-                  FadeIn(gap), run_time=.60)
-        self.mark("nine-point-span")
+        self.draw(cd.interval, duration=.65)
+        self.show(cd_ci, duration=.30)
+        self.mark("direct-CD-interval")
 
         self.at(3)
-        chart, interval, bounds = contrast_chart(delta, "D − C")
-        se = label(f"SE of the difference  {fmt(delta.se, 2)} pp", 0, 1.78, 45, INK)
-        self.hide(plot.group, drop, span, gap, duration=.25)
-        self.show(chart, duration=.33)
+        ab_name, ab, ab_value, ab_ci = comparison_row(axis, "A", "B", ROWS[0], RAW)
+        self.show(ab_name, ab.estimate_dot, ab_value, duration=.42)
         self.at(3, 1)
-        self.show(se)
-        self.at(3, 2)
-        self.play(Create(interval), FadeIn(bounds), run_time=.67)
-        self.mark("D-minus-C-interval")
-        self.at(3, 4)
-        reading = label("Equal effects are difficult to reconcile with these estimates",
-                        0, -2.04, 40, INK, bold=True, max_width=12.35)
-        self.show(reading)
-
-        self.at(4)
-        recap = pair_recap()
-        self.hide(chart, se, interval, bounds, reading, duration=.29)
-        self.show(recap, duration=.30)
-        self.mark("verdicts-versus-differences")
-
-
-def pair_recap():
-    items = [label("Trials", -5.61, 1.8, 38, MUTED, align="left"),
-             label("Significance labels", -2.77, 1.8, 38, MUTED, align="left"),
-             label("Gap between estimates", 2.45, 1.8, 37, MUTED, align="left", max_width=3.73)]
-    for names, y in zip(("AB", "CD"), (.87, -.38)):
-        a, b = (TRIALS[name] for name in names)
-        items.extend([
-            panel(0, y, 12.30, 1.02),
-            label(" and ".join(names), -5.61, y, 49, INK, bold=True, align="left"),
-            label("Same label" if a.rejects == b.rejects else "Different labels",
-                  -2.77, y, 45, INK, align="left"),
-            label(f"{fmt(b.minus(a).value)} pp apart", 2.45, y, 45, AMBER,
-                  bold=True, align="left"),
-        ])
-    return VGroup(*items)
+        self.draw(ab.interval, duration=.56)
+        self.show(ab_ci, duration=.28)
+        self.mark("both-direct-intervals-on-one-scale")

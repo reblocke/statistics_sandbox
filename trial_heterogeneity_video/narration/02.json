@@ -1,41 +1,34 @@
 {
-  "title": "What changes when a p-value crosses a threshold?",
+  "title": "Compare the effects directly",
   "beats": [
     {
       "id": "1",
       "cues": [
-        "Keep the estimated reduction at five percentage points.",
-        "Suppose a trial gave this same estimate with less precision.",
-        "As the standard error grows, the confidence interval widens.",
-        "The p-value rises and the dot stays in place."
-      ]
+        "Both of these trials are called nonsignificant.",
+        "Trial C estimates a four-and-a-half-point reduction in mortality.",
+        "Trial D estimates an increase of the same size.",
+        "Their intervals overlap. How far apart are the estimates?"
+      ],
+      "hold": 1.7
     },
     {
       "id": "2",
       "cues": [
-        "Watch the right end of the interval as it approaches zero.",
-        "Here the p-value is just under point zero five.",
-        "The interval stops just short of zero.",
-        "Widen it a little further and the interval includes zero.",
-        "The p-value is now just over point zero five."
+        "Subtract C from D. The difference is nine percentage points.",
+        "On this axis, zero means that the two effects are equal.",
+        "The interval for a difference uses both trials' standard errors.",
+        "For these independent trials it runs from about two to sixteen points."
       ]
     },
     {
       "id": "3",
       "cues": [
-        "Both estimates are still five points below zero.",
-        "Their intervals differ by a small fraction of a point.",
-        "A prespecified threshold can guide a decision.",
-        "The label changes all at once. The evidence changes gradually."
-      ]
-    },
-    {
-      "id": "4",
-      "cues": [
-        "Now suppose we keep the design fixed and repeat the experiment.",
-        "How closely should the results agree?"
+        "Put the opening pair on this same comparison axis.",
+        "B minus A is zero, with an interval from minus seven to plus seven points.",
+        "Several points of difference in either direction fit the first pair.",
+        "For C and D, equal effects are hard to reconcile with the data."
       ],
-      "hold": 2.5
+      "hold": 1.2
     }
   ]
 }

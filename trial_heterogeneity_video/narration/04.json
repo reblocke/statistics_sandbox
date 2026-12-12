@@ -1,43 +1,66 @@
 {
-  "title": "How often should statistical significance replicate?",
+  "title": "How much spread would one effect predict?",
   "beats": [
     {
       "id": "1",
       "cues": [
-        "Keep the true effect and the sampling curve from the last chapter.",
-        "Either shaded tail shows estimates for which we reject zero.",
-        "At this true effect, about eighty in a hundred trials reject.",
-        "That is eighty percent power for the two-sided test."
-      ]
+        "Here are two collections of five hypothetical trials.",
+        "They start as copies. Each dot is a mortality risk difference.",
+        "Each line marks its ninety-five percent confidence interval.",
+        "Watch the estimates in collection B move away from the middle.",
+        "Each interval moves with its dot and keeps the same width.",
+        "Three results in each collection reject zero in favor of benefit.",
+        "The other two fail to reject zero.",
+        "In both sets, the average estimate is minus five percentage points.",
+        "Trial standard errors stay at two and a half percentage points.",
+        "The fitted effect has the same standard error in both collections."
+      ],
+      "hold": 1.4
     },
     {
       "id": "2",
       "cues": [
-        "Now run two independent copies.",
-        "The first trial can reject or fail to reject.",
-        "In what fraction of pairs will exactly one trial reject?"
+        "Which spread is harder to reconcile with one underlying effect?",
+        "Measure each departure from its fitted common effect.",
+        "The furthest estimate in B lies eight points from that line.",
+        "Divide eight by its standard error of two and a half points.",
+        "That is three point two standard errors.",
+        "In A the furthest estimate is three points from the fit.",
+        "That is one point two standard errors."
       ],
-      "hold": 3.0
+      "pauses": {"1": 2.8},
+      "hold": 1.25
     },
     {
       "id": "3",
       "cues": [
-        "From either first result, the second trial has the same two chances.",
-        "Both reject in sixty-four percent of pairs.",
-        "Neither rejects in four percent.",
-        "The first alone rejects in sixteen percent.",
-        "The second alone rejects in another sixteen percent.",
-        "Together that's thirty-two percent, nearly one pair in three."
-      ]
+        "Square the distances so estimates on either side contribute.",
+        "Then add them within each collection. This sum is Cochran's Q.",
+        "Collection A has a Q of three point two.",
+        "Collection B has a Q of twenty-five point six."
+      ],
+      "hold": 0.93
     },
     {
       "id": "4",
       "cues": [
-        "Now look only at pairs in which the first trial rejected.",
-        "In that branch, the second fails to reject twenty percent of the time.",
-        "Those probabilities follow from the fixed effect and independent trials."
+        "This curve shows how Q would vary if the effects were equal.",
+        "We assume the estimates are independent and normally distributed.",
+        "Their sampling variances are known in this example.",
+        "Five trials and one fitted mean leave four degrees of freedom.",
+        "About half its values reach or exceed three point two.",
+        "Only about four in a hundred thousand reach twenty-five point six.",
+        "The further into the tail, the rarer that much spread is."
       ],
-      "hold": 0.8
+      "hold": 0.9
+    },
+    {
+      "id": "5",
+      "cues": [
+        "The observed spread in B is unusual under the common-effect model.",
+        "That leaves the cause open."
+      ],
+      "hold": 1.0
     }
   ]
 }

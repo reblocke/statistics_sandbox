@@ -1,80 +1,37 @@
-# Verification report
+# Verification of the 5:40 trial heterogeneity explainer
 
-**Conflicting trials or conflicting interpretations?** runs **11:21.667** in ten chapters. The 1,446-word narration and the holds for the reasoning questions set the runtime. The held questions last 2.64–3.14 seconds after speech. The final title remains for 4.31 seconds after speech.
+The film runs **5:40.000** in five chapters. It replaces an 11:21.667 cut, a 50.1% reduction. The local Samantha voice speaks 729 words at 142.3 words/min during speech. The change in runtime comes from merging the paired examples, removing the probability tree and per-row arithmetic, and shortening repeated explanations and holds. The three counterexamples retain their original data and inferential assumptions.
 
-## Scientific review
+## Scientific and visual review
 
-The film describes constructed examples with independent normal estimates and known sampling variances. The math tests check numerical estimates, interval endpoints, tail areas, probability branches, seed order, density normalization and axis limits against independently calculated values. Chapter 02 uses the exact cutoff `5 / z(.975)`. It displays upper endpoints −0.0217 and +0.0175 percentage points, rounded from the canonical calculation, and applies a strict two-sided p < 0.05 rule before rounding. The fixture is tracked in `src/trial_heterogeneity/fixtures.json`.
+| Film time | Original tickets | Finding in the final render |
+| --- | --- | --- |
+| 0:00–0:42 | TH-01/02 | Both estimates open at −5 percentage points. Widening B’s interval moves its endpoint across zero while its dot stays fixed. The final labels and p-values occupy separate rows. |
+| 0:42–1:39 | TH-05/06 | Both C and D have p = 0.072. Their individual intervals overlap. On the direct comparison axis D−C is +9 points with a 95% CI of [2.07, 15.93]. B−A is 0 with a CI of [−7.07, 7.07]. The values sit in a separate column from the intervals and zero line. |
+| 1:39–2:31 | TH-03/04 | The first 16 seeded estimates vary around one true effect. The one-standard-error ruler belongs to the sampling distribution. A separate study interval extends about two standard errors either side of its estimate. The 32% result shows both ways that exactly one independent trial can reject at 80% power. |
+| 2:31–4:38 | TH-07/08 | B’s estimates and intervals move together. Each collection retains three rejections for benefit, two nonrejections, a fitted mean of −5 points, a trial SE of 2.5 points and a fitted-mean SE of 1.12 points. The largest departures are 1.2 and 3.2 SEs. Q values of 3.2 and 25.6 have respective upper-tail areas of 52.5% and 0.00381% under the stated model. The two percentage labels, their explanations and the caption have separate space. |
+| 4:38–5:40 | TH-09/10 | A separate hypothetical example shows underlying effects as diamonds, estimates as dots and signed estimation error as the connector. Moving a row preserves its error. The hidden quantities fade before the clinical appraisal. The close leaves the causes of excess dispersion open and allows independent biological evidence to motivate hypotheses. |
 
-A separate agent reviewed the script, measured audio timeline and rendered previews from the perspective of a skeptical critical-care trialist. It independently checked the direct intervals, replication probabilities and chi-square tails. That review was an AI simulation of the reader perspective. Human clinician signoff was outside this production run.
+The independent clinical-trialist review was AI-simulated. It prompted a motivating question in the first ten seconds, an on-screen calculation for 32%, a spoken explanation of the four degrees of freedom, and an explicit introduction to the separate closing example. A second review inspected the direct contrasts, power calculation, Q readouts and closing-example label on the captioned 1080p export. The film uses synthetic trials throughout. Human audience comprehension was not measured.
 
-- **Same estimates, different decisions.** At 00:40 the two estimates align at −5 percentage points despite different p-values. Around 01:22–01:39 the full axis stays fixed and a labeled magnification shows the interval endpoint crossing zero.
-- **Expected variation in replication.** Around 02:34–02:53 the first 16 of 500 draws, normalized density, one-SE ruler and one trial's CI show distinct quantities. At 03:55 and 04:04 the tree distinguishes 32% of all pairs from 20% conditional on the first trial rejecting.
-- **Compare effects directly.** Around 05:12 B−A is 0 with a 95% CI of [−7.07, +7.07] percentage points. At 06:04 D−C is +9 with a CI of [+2.07, +15.93], despite two nonsignificant trials and overlapping individual intervals.
-- **Use precision to judge the spread.** At 07:55 the collections retain the same vote counts, fitted mean, and trial-level and pooled precision. Around 08:40–09:07 their Q values are 3.2 and 25.6. The upper-tail areas under the common-effect model are 52.49% and 0.00381%.
-- **Evidence before explanation.** Around 09:45–09:53 the diamonds and circles separate the underlying effects from estimation errors. At 10:53–11:02 three appraisal questions connect the statistical argument to comparable treatment questions, credible uncertainty, and independent biological hypotheses.
+## Code review repairs
 
-## Production decisions and repairs
+1. **Stale timing.** Each measured narration receipt now includes the SHA-256 digest of its authored source. Standalone assembly and verification reject receipts after a hold or an internal question pause changes, including edits that shorten the interval. They also reject older receipts without the digest. The normal build remeasures the changed chapter.
+2. **Missing burned captions.** Verification decodes both pictures and checks the visible caption pixels at all 81 cue midpoints and 82 blank-gap midpoints. Substituting the delivered clean MP4 for the captioned MP4 failed at 0:02.333. An FFmpeg regression covers 82 cues and 83 gaps. The separate full-frame scan checks the transition boundaries and the actual caption lettering. The final line breaks keep “collection B” and the full denominator “a hundred thousand” together.
 
-- The bookend chapter layouts and geometric number lines follow the companion film. Liberation Sans provides compatible type metrics, with locally bundled regular and bold fonts. Production uses the local Samantha voice and pauses measured from audio.
-- The precision sweep gained a labeled endpoint inset at the same time as the full forest axis. The direct comparisons now clear the previous axis before drawing the contrast axis. Guide lines pass behind legible interval labels. The standard-error ruler sits outside the five forest rows.
-- In the dispersion chapter, the paired forest panels retain equal scales, and the squared-distance bars have a separate text column. The density label and fitted references have separate space. The second tail stays at its literal scale and the film reports its area numerically.
-- The latent-effect chapter keeps the two worlds on matched scales. The right panel's label changes after the truth and estimate marks move together. Removing the diamonds and error segments reveals the confidence intervals at the same estimate locations.
-- Manim's default version check appeared in early preview logs. The runner now uses `--silent` to suppress that check. The final command ran with uv in offline mode. A brief local storage shortage interrupted two preview attempts. Subsequent renders used the same working files after space became available.
+Seven isolated command-line negative checks exercised these errors against copies of the delivery inputs. The approved outputs passed the same verifier. The cases and exit statuses are in `negative-checks.json`.
 
-## Environment and commands
-
-The build host was arm64 macOS 27.0.1. It used Python 3.11.18, uv 0.13.6, Manim Community 0.19.0, Pango 1.58.2, Cairo 1.18.6, and FFmpeg and ffprobe 9.0.2. The repeated-trial simulation used seed `20261211`. The local voice was Samantha with a requested rate of 137 words per minute and pitch-preserving timing adjustment. The measured rates are 142.4 words per minute during speech and 127.3 across the whole film.
-
-From the project directory, the primary checks use these commands.
-
-```sh
-uv sync --locked --offline --python 3.11
-PYTHONPATH=src python3 -m unittest discover -s tests -p test_statistics.py -v
-uv run --locked --offline python -m unittest discover -s tests -v
-uv run --locked --offline python scripts/build.py render --quality preview --jobs 1
-uv run --locked --offline python scripts/build.py assemble --quality preview
-uv run --locked --offline python scripts/build.py build --jobs 2 --decode
-uv run --locked --offline python scripts/review_frames.py --quality final --scan
-uv run --locked --offline python scripts/build.py checksums
-```
-
-Install the dependencies and local voice first if they are missing. The silent picture tracks render independently. The build assembles the measured chapter WAVs, then creates a separate edition with burned-in captions. The two editions share an identical AAC narration payload.
-
-## Chapter evidence
-
-| Ticket | Start | Duration | Checked in the render |
-| --- | ---: | ---: | --- |
-| TH-01 | 00:00.000 | 62.80 s | Same −5 pp centers with different decisions and interval widths. |
-| TH-02 | 01:02.800 | 61.47 s | The inset and numerical readout preserve the unrounded threshold crossing on a fixed main scale. |
-| TH-03 | 02:04.267 | 62.20 s | Sixteen original draw positions, all 500 draws in the density histogram, and one CI on a separate row. |
-| TH-04 | 03:06.467 | 68.50 s | Both rejection tails, four joint outcomes, 32% discordance, and the conditional 20% branch. |
-| TH-05 | 04:14.967 | 73.87 s | Independent variances add. The B−A interval straddles zero on the contrast scale. |
-| TH-06 | 05:28.833 | 67.47 s | The overlap marker and direct D−C interval are separate displays. |
-| TH-07 | 06:36.300 | 65.73 s | The fitted line and the SE ruler define the reference and scale for the departures. |
-| TH-08 | 07:42.033 | 102.23 s | Translated intervals, same pooled precision and votes, squared standardized distances, and continuous reference tails. |
-| TH-09 | 09:24.267 | 60.03 s | Diamonds and circles move together. The observed estimates and intervals remain when the latent marks disappear. |
-| TH-10 | 10:24.300 | 57.37 s | The opening example returns before the three appraisal questions and the final title hold. |
-
-The initial clean and captioned exports played in order through 11:21.67 in a local browser. That review exposed a TH-05 collision between the equality label and the B−A result. The first repair separated the two labels. A packet comparison for that repair passed for all 18,234 frames outside TH-05 and found the same AAC payload. The receipt is `playback-revision.json`.
-
-## Layout follow-up
-
-The follow-up checked settled views and the middle of transitions in all ten chapters. At about 04:38 the B−A callout covered part of Trial B’s interval readout. At 05:12 the contrast’s zero guide crossed the formula. At 07:55 and again at 09:12 the paired forest guides crossed the fit readouts. The revised plots reserve space for each label. The trial-repeat card, probability tree root, final forest-row verdict and standard-error ruler also gained clearance.
-
-Several fades briefly drew both texts in the same space. The new labels enter after the departing labels fade, including the switch from observed intervals to possible causes at 10:09. The two geometry tests fail against the original source and pass with the repair. Review of the rebuilt captioned film sampled nine settled frames and three frames around each of 17 transitions. Both revised MP4s decode in full and retain the original AAC payload. The SRT, WebVTT, transcript and chapter index are byte-identical to the original exports. The deliverables include the comparison crops in `layout-before-after.jpg` and the sampled times in `layout-audit.json`.
-
-The independent code review found two open build checks. Standalone `assemble` can accept a stale measured timeline after a narration pause edit. Standalone `verify` accepted the clean MP4 at the captioned path in a scratch test. This revision used the complete build and a separate paired scan of the actual rendered captions.
-
-## Acceptance results
+## Six acceptance gates
 
 | Gate | Result | Evidence |
 | --- | --- | --- |
-| G1 Statistical | Pass | Ten standard-library numeric tests passed, and the rendered values, axes, confidence intervals and direct comparisons agree with the fixtures. |
-| G2 Pedagogy and scope | Pass | Independent simulated clinical-trialist review supported all five objectives above. The film keeps the interpretation conditional on the assumed model. |
-| G3 Engineering | Pass | The locked environment synced offline. All 24 numeric, production and layout tests passed. All ten standalone previews and final picture tracks rendered, and the complete preview assembled. The final build matched 20 decoded picture samples to the corresponding standalone final scenes. |
-| G4 Visuals | Pass | Timed strips and close-ups cover settled layouts and transitions. The full scan of 20,450 captioned frames found no isolated flashes, caption intrusion, missing captions, stray captions or body content in the caption area. Ten low-luma frames are the intended closing fade at approximately 11:14.3. |
-| G5 Audio and accessibility | Pass | The 160 verbatim cues match the transcript, with at most two 42-character lines, 1.395–5.795 seconds per cue, and 16.78 characters per second at the fastest. The largest start or end offset among 30 sampled cues was 60 ms. Final audio measured −18.00 LUFS and −3.21 dBTP. The unprompted offline reading of the delivered AAC recovered the key quantities and conclusions. Literal token agreement averaged 95.5%. A second pass recovered “eighty in a hundred”. The recognizer misparsed “A and B” once in the TH-06 recap. The trial labels appear in the caption and on screen. |
-| G6 Delivery | Pass | Both MP4s fully decoded with exit 0. Each has 20,450 frames of 1920×1080 H.264 at 30 fps, the same 48 kHz AAC narration, and matching audio and video durations of 11:21.667. Ten embedded chapter markers match the supplied chapter index. FFprobe parsed both caption formats. The local checksum inventory covers the exports and review receipts. |
+| G1 · Statistics | Pass | Ten standard-library tests check the original numerical fixtures, threshold boundary, contrast variance, deterministic draws, power, weights and Q. Independent SciPy calculations reproduced the plotted intervals, both Q values and their upper tails of 52.49309% and 0.00380987%. |
+| G2 · Pedagogy | Simulated review passed | The table maps all ten original scene tickets to the five-chapter cut. The three counterexamples build to a graded assessment of compatibility under a common-effect model. The closing example distinguishes dispersion from its possible causes. |
+| G3 · Engineering | Pass | All 29 tests passed using Python 3.11.18 and Manim Community v0.19.0. All five standalone narrated previews, the assembled preview, final chapter tracks and both final MP4s built locally. Ten decoded picture samples matched the intended standalone chapters. |
+| G4 · Visuals | Pass | The review strips cover 212 timed reveals, transitions and caption samples. The final scan examined 10,200 consecutive frames. It found no missing or stray captions, chart content in the caption band, intrusion from captions into the figures, or isolated flashes. The 9 low-luma frames at 5:33.8 occur during the fade into the closing title. Both exports played from start to finish at normal speed in a local browser, with zero seeks and zero dropped frames. |
+| G5 · Audio and accessibility | Pass | All 81 cues match the script, SRT, WebVTT and transcript. The longest line is 42 characters, with a maximum of two lines, 16.54 characters/s and 1.715–5.695 s per cue. The rendered lettering matched the authored lines in all 81 cues (minimum Dice overlap coefficient 0.99634). Both edges of all 81 cues were checked against the delivered AAC. The worst absolute offsets were 60 ms for the sidecars and 61.7 ms on the 30 fps picture. Narration measured −18.03 LUFS integrated and −3.23 dBTP. |
+| G6 · Delivery | Pass | Both MP4s fully decoded with exit 0 at 1920×1080, 30 fps, H.264 and identical 48 kHz AAC. The five embedded chapter markers match the index. FFprobe parsed both subtitle formats and the delivery hashes verified. |
 
-The machine-readable AV checks are in `verification.json`, the whole-film scan is in `sequence-scan.json`, and the delivered speech check is in `asr-delivered.json`. The chapter strips and sample index are in `build/review/final/`, and command transcripts are in `build/logs/`. The user-facing contact sheet and chapter index are in `build/deliverables/`.
+Offline speech recognition confused the singular words “diamond” and “dot” in an early render. The closing now names the diamonds and dots in separate sentences. The unprompted check of the final AAC used local English Whisper weights. The recognizer recovered the five-percent cutoff, the nine-point contrast, 32%, both Q values and their natural-frequency interpretation, and the labels “diamonds” and “dots.” Literal token agreement ranged from 87.8% to 97.8% across chapters. The recognizer sometimes changes punctuation, number formatting and word inflections. The authored words are available in both subtitle files and the transcript.
+
+The exports and their checksums are in `build/deliverables/`. That directory also contains `verification.json`, `sequence-scan.json`, `asr-delivered.json`, `negative-checks.json`, `playback.json` and the contact sheet. The timecoded strips and their frame index are in `build/review/final/`. The README contains the build and verification commands. The locked environment check also passed.

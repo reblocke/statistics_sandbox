@@ -150,31 +150,16 @@ class ForestRow(VGroup):
         super().__init__(self.interval, self.estimate_dot)
 
 
-class TrialCard(VGroup):
-    def __init__(self, name, estimate, x, y, *, width=5.78, height=1.82):
-        super().__init__(
-            panel(x, y, width, height),
-            label(f"Trial {name}", x-width/2+.32, y+.51, 41, bold=True, align="left"),
-            label(f"p = {estimate.p:.3f}", x+width/2-.31, y+.51, 37, MUTED, align="right"),
-            rule(x-width/2+.30, y+.16, x+width/2-.30, y+.16),
-            label("Statistically significant" if estimate.rejects else "Nonsignificant",
-                  x-width/2+.32, y-.28, 43, INK, align="left", max_width=width-.64),
-        )
-
-
 class ForestPlot:
     """Matched axis, ordered study identities, and swappable interval rows."""
 
-    def __init__(self, axis, trials, ys, label_x, *, names=None, readouts=False, radius=.078):
+    def __init__(self, axis, trials, ys, label_x, *, names=None, radius=.078):
         self.axis, self.trials, self.ys = axis, trials, ys
         names = names or tuple(str(i + 1) for i in range(len(trials)))
         self.ids = VGroup(*(label(name, label_x, y, 37, MUTED, align="left", bold=True)
                            for name, y in zip(names, ys)))
         self.rows = VGroup(*(ForestRow(axis, est, y, radius=radius) for est, y in zip(trials, ys)))
-        self.numbers = VGroup(*(label(f"{fmt(est.value, 1, signed=True)}   {interval_text(est)}",
-                                      row.center_x, y+.39, 38, INK, backdrop=True)
-                                 for est, row, y in zip(trials, self.rows, ys))) if readouts else VGroup()
-        self.group = VGroup(axis, self.ids, self.rows, self.numbers)
+        self.group = VGroup(axis, self.ids, self.rows)
 
     def residuals(self, reference, y_offset=.16):
         return VGroup(*(arrow(self.axis.x(reference), y+y_offset,

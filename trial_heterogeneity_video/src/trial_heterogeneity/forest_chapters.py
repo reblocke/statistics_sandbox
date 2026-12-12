@@ -1,45 +1,17 @@
-"""Fitted references, standardized residuals, and the common-effect counterexample."""
+"""The fitted common effect and the two-collection dispersion comparison."""
 
-from manim import Create, FadeIn, LaggedStart, ReplacementTransform, Transform, TransformFromCopy, VMobject, VGroup
+from manim import RIGHT, Circle, Create, FadeIn, Transform, VMobject, VGroup
 import numpy as np
 
-from trial_heterogeneity.model import (
-    AXES, COLLECTIONS, FIXTURE, Z, chi_square_density, fit_common_effect,
-    standardized_distance, vote_counts,
-)
+from trial_heterogeneity.model import AXES, COLLECTIONS, chi_square_density, fit_common_effect, vote_counts
 from trial_heterogeneity.style import (
-    AMBER, BG, COMMON, EFFECT_CAPTION, INK, LEFT, MUTED, NULL, RAW, RIGHT,
-    DifferenceAxis, ForestPlot, NarratedScene, bracket, diamond, dot, fmt, label,
-    mortality_axis, panel, point, prompt, rule,
+    AMBER, COMMON, EFFECT_CAPTION, INK, MUTED, NULL, RAW, DifferenceAxis, ForestPlot,
+    NarratedScene, bracket, diamond, dot, fmt, label, point, prompt, rule,
 )
 
 
-ROWS = (1.60, 1.075, .55, .025, -.50)
 COMPACT_ROWS = (1.16, .685, .21, -.265, -.74)
 FITS = {name: fit_common_effect(trials) for name, trials in COLLECTIONS.items()}
-
-
-def full_collection():
-    axis = mortality_axis(y=-.87, caption=EFFECT_CAPTION, left=-4.93, right=5.47)
-    return ForestPlot(axis, COLLECTIONS["A"], ROWS, LEFT+.12)
-
-
-def fitted_guide(plot, name, *, direct_label=False):
-    axis = plot.axis
-    mean = FITS[name].estimate.value
-    items = [axis.guide(mean, plot.ys[0]+.22, color=COMMON, dash=.105)]
-    if direct_label:
-        items.append(label(f"Fitted common effect  {fmt(mean)} pp", -2.70, 2.11,
-                           39, COMMON, bold=True, max_width=6.62))
-    return VGroup(*items)
-
-
-def zero_guide(plot, *, direct_label=False):
-    axis = plot.axis
-    items = [axis.guide(0, plot.ys[0]+.22)]
-    if direct_label:
-        items.append(label("No effect", axis.x(0), 2.11, 36, MUTED))
-    return VGroup(*items)
 
 
 def compact_collection(name, side):
@@ -52,80 +24,54 @@ def compact_collection(name, side):
 def panel_compare():
     plot_a = compact_collection("A", "left")
     plot_b = compact_collection("A", "right")
-    guides = VGroup(fitted_guide(plot_a, "A"), zero_guide(plot_a),
-                    fitted_guide(plot_b, "B"), zero_guide(plot_b))
-    key = VGroup(
+    guides = VGroup()
+    for name, plot in (("A", plot_a), ("B", plot_b)):
+        top = plot.ys[0] + .22
+        guides.add(plot.axis.guide(FITS[name].estimate.value, top, color=COMMON, dash=.105),
+                   plot.axis.guide(0, top))
+    keys = VGroup(
         label("Collection A", -3.66, 2.19, 44, INK, bold=True),
         label("Collection B", 3.66, 2.19, 44, INK, bold=True),
         label("0 = no effect", 0, 2.19, 33, MUTED, max_width=2.69),
         label(EFFECT_CAPTION, 0, -1.53, 34, INK),
         rule(0, -.97, 0, 1.82),
     )
-    return plot_a, plot_b, guides, key
+    return plot_a, plot_b, guides, keys
 
 
 def vote_summary():
-    a = vote_counts(COLLECTIONS["A"])
-    se = COLLECTIONS["A"][0].se
-    fitted = FITS["A"].estimate
-    suffix = f"{a[0]} reject for benefit  ·  {a[1]} do not reject"
-    return VGroup(
-        label(f"Both sets   ·   {suffix}  ·  SE {fmt(se, 1)} pp per trial",
-              0, -2.06, 38, INK, bold=True, max_width=12.30),
-        label(f"Fit {fmt(fitted.value)} pp  ·  Fit SE {fmt(fitted.se, 2)} pp", -3.45, 1.67, 35, COMMON, max_width=5.64),
-        label(f"Fit {fmt(fitted.value)} pp  ·  Fit SE {fmt(fitted.se, 2)} pp", 3.45, 1.67, 35, COMMON, max_width=5.64),
+    benefit, no_rejection, _ = vote_counts(COLLECTIONS["A"])
+    trial_se = COLLECTIONS["A"][0].se
+    summary = label(
+        f"Both sets  ·  {benefit} reject for benefit  ·  {no_rejection} do not reject  ·  Trial SE {fmt(trial_se, 1)} pp",
+        0, -2.06, 37, INK, bold=True, max_width=12.30,
     )
+    fits = []
+    for name, x in (("A", -3.45), ("B", 3.45)):
+        fit = FITS[name].estimate
+        fits.append(label(f"Fitted mean {fmt(fit.value)} pp  ·  SE {fmt(fit.se, 2)} pp",
+                          x, 1.67, 35, COMMON, max_width=5.66))
+    return VGroup(summary, *fits)
 
 
-def scaled_departures():
-    spec = FIXTURE["unequal_se"]
-    departure = spec["departure"]
-    left, right = -3.42, 3.42
-    items = [
-        label(f"Same {fmt(departure)} pp departure from a fixed line", 0, 1.99,
-              43, INK, bold=True, max_width=12.18),
-        label("Distances measured in standard errors", 0, -1.76, 40, MUTED),
-    ]
-    for x, se in zip((left, right), spec["standard_errors"]):
-        d = standardized_distance(departure, 0, se)
-        ruler_start = x-2.0
-        ruler_end = ruler_start+4.0
-        items.extend([
-            panel(x, .14, 5.98, 2.61),
-            label(f"Departure {fmt(departure)} pp   ·   SE {fmt(se)} pp", x, 1.09, 42, INK, bold=True, max_width=5.48),
-            rule(ruler_start, .48, ruler_end, .48, AMBER, 3.2),
-            diamond(ruler_start, .48),
-            dot(ruler_end, .48),
-            label(f"{fmt(departure)} ÷ {fmt(se)} = {fmt(d)} SE", x, -.02, 48, INK),
-            label(f"{fmt(d)}² = {fmt(d*d)}", x, -.72, 48, AMBER, bold=True),
-        ])
-    return VGroup(*items)
-
-
-def square_panels():
-    key = VGroup(
-        label("Squared distances from the fitted estimate", 0, 2.06, 43, INK, bold=True),
-        rule(0, -1.16, 0, 1.79),
+def departure_ruler(plot, fit, color):
+    """Show the first trial's departure with a tick for each full SE."""
+    axis = plot.axis
+    value, mean = plot.trials[0].value, fit.estimate.value
+    units = abs(fit.residuals[0])
+    y = plot.ys[0]
+    ruler_y = y + .20
+    estimate_x = axis.x(value)
+    ruler = VGroup(
+        bracket(estimate_x, axis.x(mean), ruler_y, color, height=.058),
+        Circle(radius=.126, color=color, stroke_width=2.5).move_to(point(estimate_x, y)),
     )
-    triplets = []
-    for name, x in (("A", -6.14), ("B", .48)):
-        key.add(label(f"Collection {name}", x, 1.55, 42, MUTED, align="left", bold=True))
-        row_items = []
-        for i, (r, term) in enumerate(zip(FITS[name].residuals, FITS[name].terms), start=1):
-            y = 1.02 - (i-1)*.47
-            length = term * .116
-            color = RAW if name == "A" else AMBER
-            left = x+1.37
-            shape = (rule(left, y, left+length, y, color, 9)
-                     if length > 0 else dot(left, y, MUTED, .045))
-            row_items.append(VGroup(
-                label(str(i), x+.03, y, 36, MUTED, align="left"),
-                shape,
-                label(f"{fmt(abs(r), 1)}² = {fmt(term, 2)}", x+5.49, y, 37, INK,
-                      align="right"),
-            ))
-        triplets.append(VGroup(*row_items))
-    return key, *triplets
+    step = (value-mean) / units
+    ticks = VGroup()
+    for unit in range(1, int(units)+1):
+        x = axis.x(mean + unit*step)
+        ticks.add(rule(x, ruler_y-.07, x, ruler_y+.07, INK, 2.5))
+    return ruler, ticks
 
 
 def q_reference():
@@ -133,219 +79,161 @@ def q_reference():
     axis = DifferenceAxis(AXES["q"], (0, 4, 8, 12, 16, 20, 24, 28, 32), -.94,
                           left=-5.41, right=6.10, caption="Cochran’s Q", signed=False)
     df = FITS["A"].df
-    top = axis.y+2.33
+    top = axis.y + 2.33
 
     def height(q):
-        return axis.y + (top-axis.y)*chi_square_density(q, df)/maximum
+        return axis.y + (top-axis.y) * chi_square_density(q, df) / maximum
 
     def boundary(low, high):
         return [point(axis.x(q), height(q)) for q in np.linspace(low, high, 251)]
 
-    def tail_area(low, color):
-        patch = VMobject(color=color, stroke_width=0, fill_color=color, fill_opacity=.29)
-        patch.set_points_as_corners([point(axis.x(low), axis.y), *boundary(low, axis.high),
-                                    point(axis.x(axis.high), axis.y), point(axis.x(low), axis.y)])
-        return patch
-
-    curve = VMobject(color=COMMON, stroke_width=4.4).set_points_as_corners(
-        boundary(axis.low, axis.high))
-    ys = VGroup(rule(axis.left, axis.y, axis.left, top, NULL),
-                label("Density", axis.left, 1.66, 35, MUTED, align="left"))
+    curve = VMobject(color=COMMON, stroke_width=4.4)
+    curve.set_points_as_corners(boundary(axis.low, axis.high))
+    y_axis = VGroup(rule(axis.left, axis.y, axis.left, top, NULL),
+                    label("Density", axis.left, 1.66, 35, MUTED, align="left"))
     for value in (.10, .20):
-        y = axis.y+(top-axis.y)*value/maximum
-        ys.add(rule(axis.left-.075, y, axis.left+.075, y, NULL),
-               label(f"{value:.2f}", axis.left-.11, y, 33, MUTED, align="right"))
-    title = label(f"Common-effect model  ·  χ² with {df} degrees of freedom",
-                  0, 2.08, 41, INK, bold=True, max_width=12.30)
-    expected = VGroup(
-        rule(axis.x(df), axis.y+.12, axis.x(df), 1.54, COMMON, 2.55, dash=.085),
-        label(f"Expected Q = {df}", axis.x(df)+.36, 1.53, 33, COMMON, align="left"),
-    )
-    areas, marks = [], []
+        y = axis.y + (top-axis.y) * value / maximum
+        y_axis.add(rule(axis.left-.075, y, axis.left+.075, y, NULL),
+                   label(f"{value:.2f}", axis.left-.11, y, 33, MUTED, align="right"))
+    heading = label(f"Common-effect reference  ·  χ² with {df} degrees of freedom",
+                    0, 2.08, 41, INK, bold=True, max_width=12.30)
+    areas, markers = {}, {}
     for name, color in (("A", RAW), ("B", AMBER)):
         q = FITS[name].q
         x = axis.x(q)
-        areas.append(tail_area(q, color))
+        tail = VMobject(color=color, stroke_width=0, fill_color=color, fill_opacity=.29)
+        tail.set_points_as_corners([point(x, axis.y), *boundary(q, axis.high),
+                                   point(axis.x(axis.high), axis.y), point(x, axis.y)])
+        areas[name] = tail.set_z_index(-1)
         mark = dot(x, axis.y+.06, color, .080) if name == "A" else diamond(x, axis.y+.06, color)
-        marks.append(VGroup(
-            mark,
-            rule(x, axis.y+.12, x, height(q), color, 3.15) if name == "A"
-            else rule(x, axis.y+.14, x, axis.y+.37, color, 2.4),
-        ))
-    return VGroup(axis, ys, title), curve, expected, *areas, *marks
+        marker_top = height(q) if name == "A" else axis.y+.37
+        markers[name] = VGroup(mark, rule(x, axis.y+.14, x, marker_top, color, 2.4))
+    return VGroup(axis, y_axis, heading), curve, areas, markers
 
 
-class TH07(NarratedScene):
-    number = "07"
-
-    def chapter(self):
-        self.title("Five constructed trial results")
-        plot = full_collection()
-        zero = zero_guide(plot, direct_label=True)
-        verdicts = VGroup(*(label("Reject" if est.rejects else "Do not reject", RIGHT-.03, y,
-                                  36, MUTED, align="right")
-                            for est, y in zip(plot.trials, plot.ys)))
-        self.add(plot.axis, plot.ids, zero)
-        self.play(LaggedStart(*(FadeIn(row) for row in plot.rows), lag_ratio=.2), run_time=1.28)
-        self.at(1, 2)
-        self.play(LaggedStart(*(FadeIn(item) for item in verdicts), lag_ratio=.18), run_time=1.07)
-        self.mark("five-studies-and-votes")
-        self.at(1, 4)
-        ask = prompt("Do the true effects differ?")
-        self.show(ask)
-        self.mark("common-effect-question")
-
-        self.at(2)
-        self.hide(ask, verdicts)
-        self.at(2, 2)
-        guide = fitted_guide(plot, "A", direct_label=True)
-        self.show(guide)
-        self.mark("re-referenced-to-fitted-mean")
-        self.at(2, 3)
-        dashes = plot.residuals(FITS["A"].estimate.value)
-        self.draw(dashes)
-        self.mark("observed-residuals")
-
-        self.at(3)
-        axis, result = plot.axis, plot.trials[0]
-        mean = FITS["A"].estimate.value
-        length = abs(result.value-mean)
-        words = label(f"Largest departure  {fmt(length)} pp", 0, -2.045, 41, AMBER, bold=True)
-        self.show(words)
-        self.at(3, 1)
-        se = result.se
-        ruler_x = 4.53
-        half_width = (axis.x(se)-axis.x(0))/2
-        ruler = VGroup(
-            bracket(ruler_x-half_width, ruler_x+half_width, .74, COMMON),
-            label(f"1 SE = {fmt(se, 1)} pp", ruler_x, .33, 36, COMMON, bold=True),
-        )
-        self.show(ruler)
-        self.mark("SE-ruler-and-largest-residual")
-        self.at(3, 2)
-        half = label(f"CI half-width  {fmt(Z*se, 1)} pp  ≈  2 standard errors", 0, -2.045, 39, INK)
-        self.swap(words, half)
-        self.mark("interval-width-versus-SE")
-        self.at(4)
-        self.hide(ruler, half, dashes)
-        self.at(4, 1)
-        closing = prompt("How surprising is this spread?")
-        self.show(closing)
-        self.mark("spread-question")
+def tail_readout(name, x, color, decimals):
+    fit = FITS[name]
+    mark = dot(0, 0, color, .080) if name == "A" else diamond(0, 0, color)
+    words = label(f"{name}  ·  Q = {fmt(fit.q, 1)}", 0, 0, 40, color, bold=True)
+    header = VGroup(mark, words).arrange(RIGHT, buff=.15).move_to(point(x, 1.31))
+    return VGroup(
+        header,
+        label(f"{100*fit.tail:.{decimals}f}%", x, .68, 46, INK, bold=True),
+        label("at or above", x, .11, 35, MUTED),
+    )
 
 
-class TH08(NarratedScene):
-    number = "08"
+class TH04(NarratedScene):
+    number = "04"
 
     def chapter(self):
-        self.title("Two constructed collections of five trials")
+        self.title("Constructed sepsis trials")
         plot_a, plot_b, guides, keys = panel_compare()
-        opening = full_collection()
-        single_guides = VGroup(fitted_guide(opening, "A", direct_label=True),
-                               zero_guide(opening, direct_label=True))
-        self.add(single_guides, opening.axis, opening.ids, opening.rows)
-        self.mark("retained-collection-A")
-        self.at(1, 0, offset=.34)
-        self.hide(single_guides, opening.axis, duration=.21)
-        self.play(ReplacementTransform(opening.rows, plot_a.rows),
-                  ReplacementTransform(opening.ids, plot_a.ids),
-                  FadeIn(plot_a.axis), run_time=.69)
-        self.play(FadeIn(guides), FadeIn(keys), FadeIn(plot_b.axis), FadeIn(plot_b.ids),
-                  TransformFromCopy(plot_a.rows, plot_b.rows), run_time=.84)
-        self.remove(plot_a.axis, plot_a.ids, plot_a.rows, plot_b.axis, plot_b.ids, plot_b.rows)
-        self.add(plot_a.group, plot_b.group)
-        self.mark("duplicate-collection-A")
-        self.at(1, 1)
-        widely_spaced = compact_collection("B", "right")
-        self.play(*(Transform(old, new) for old, new in zip(plot_b.rows, widely_spaced.rows)),
-                  run_time=3.1)
-        fixed = vote_summary()
+        votes, fit_a, fit_b = vote_summary()
+        plots = (guides, keys, plot_a.group, plot_b.group, fit_a, fit_b)
+        self.add(*plots)
+        self.mark("two-identical-collections")
+
         self.at(1, 3)
-        self.show(fixed)
-        self.mark("equal-votes-and-precision-different-dispersion")
+        spread = compact_collection("B", "right")
+        self.play(*(Transform(old, new) for old, new in zip(plot_b.rows, spread.rows)), run_time=2.8)
+        self.mark("intervals-travel-with-estimates")
+        self.at(1, 5)
+        self.show(votes)
+        self.mark("same-votes-fits-and-precision")
 
         self.at(2, 0)
         question = prompt("Which spread is harder to reconcile with one effect?", y=-2.08, height=.54)
-        self.swap(fixed[0], question)
-        self.mark("compare-the-two-spreads")
+        self.swap(votes, question)
+        self.mark("consider-the-two-spreads")
         self.at(2, 1)
         residuals = VGroup(plot_a.residuals(FITS["A"].estimate.value),
-                           widely_spaced.residuals(FITS["B"].estimate.value))
-        r0 = abs(FITS["A"].residuals[0])
-        r1 = abs(FITS["B"].residuals[0])
-        standardized = label(f"Largest departures   ·   {fmt(r0, 1)} SE in A   ·   {fmt(r1, 1)} SE in B",
-                             0, -2.06, 40, AMBER, bold=True)
+                           spread.residuals(FITS["B"].estimate.value))
         self.hide(question, duration=.26)
-        self.play(Create(residuals), FadeIn(standardized), run_time=.36)
-        self.mark("distance-in-standard-error-units")
+        self.draw(residuals, duration=.70)
+        self.mark("departures-from-each-fitted-line")
+
         self.at(2, 2)
-        comparison = scaled_departures()
-        shown = (guides, keys, plot_a.group, plot_b.group, fixed[1], fixed[2],
-                 residuals, standardized)
-        self.hide(*shown, duration=.26)
-        self.show(comparison, duration=.26)
-        self.mark("same-distance-unequal-precision")
+        result = spread.trials[0]
+        mean = FITS["B"].estimate.value
+        distance = abs(result.value-mean)
+        units = abs(FITS["B"].residuals[0])
+        ruler, ticks = departure_ruler(spread, FITS["B"], AMBER)
+        departure_note = label(f"Study 1 in B  ·  {fmt(distance)} pp from the fitted line",
+                               0, -2.06, 40, AMBER, bold=True)
+        self.hide(residuals, duration=.24)
+        self.play(Create(ruler), FadeIn(departure_note), run_time=.62)
+        self.mark("eight-point-departure")
+
+        self.at(2, 3)
+        se_note = label(f"Each ruler step is one SE ({fmt(result.se, 1)} pp)",
+                        0, -2.06, 40, INK, bold=True)
+        self.hide(departure_note, duration=.22)
+        self.show(ticks, se_note, duration=.28)
+        self.mark("ruler-in-standard-error-units")
+        self.at(2, 4)
+        quotient = label(f"{fmt(distance)} pp ÷ {fmt(result.se, 1)} pp = {fmt(units, 1)} standard errors",
+                         0, -2.06, 41, AMBER, bold=True)
+        self.swap(se_note, quotient)
+        self.mark("three-point-two-standard-errors")
+
+        self.at(2, 5)
+        fit = FITS["A"]
+        a_distance = abs(plot_a.trials[0].value-fit.estimate.value)
+        a_units = abs(fit.residuals[0])
+        a_ruler, a_ticks = departure_ruler(plot_a, fit, RAW)
+        a_points = label(f"A  ·  {fmt(a_distance)} pp from the fit", -3.30, -2.06, 38, RAW, bold=True)
+        a_measure = label(f"A  ·  {fmt(a_distance)} pp ({fmt(a_units, 1)} SE)", -3.30, -2.06, 38, RAW, bold=True)
+        b_measure = label(f"B  ·  {fmt(distance)} pp ({fmt(units, 1)} SE)", 3.30, -2.06, 38, AMBER, bold=True)
+        self.hide(quotient, duration=.21)
+        self.show(a_ruler, a_points, b_measure, duration=.39)
+        self.at(2, 6)
+        self.show(a_ticks, duration=.24)
+        self.swap(a_points, a_measure)
+        self.mark("A-and-B-standardized-departures")
 
         self.at(3)
-        square_key, a_terms, b_terms = square_panels()
-        self.swap(comparison, square_key)
-        self.play(LaggedStart(*(FadeIn(VGroup(a, b)) for a, b in zip(a_terms, b_terms)),
-                              lag_ratio=.34), run_time=2.15)
-        self.mark("squared-distances-by-study")
+        self.hide(ruler, ticks, a_ruler, a_ticks, a_measure, b_measure, duration=.28)
+        squared = label("Square each distance in standard error units", 0, -2.06, 39, INK, bold=True)
+        self.play(FadeIn(residuals), FadeIn(squared), run_time=.52)
         self.at(3, 1)
-        sum_line = label("Add the squared distances within each collection", 0, -1.43,
-                         38, MUTED, bold=True)
-        self.show(sum_line)
+        q_words = label("Cochran’s Q is the sum of the squared distances", 0, -2.06, 40, INK, bold=True)
+        self.swap(squared, q_words)
+        self.mark("sum-of-squared-departures")
+
+        a_total, b_total = (label(f"Q = {fmt(FITS[name].q, 1)}", x, -2.06, 48, color, bold=True)
+                            for name, x, color in (("A", -3.30, RAW), ("B", 3.30, AMBER)))
         self.at(3, 2)
-        q_words = label("Cochran’s Q", 0, -2.04, 40, INK, bold=True)
-        self.show(q_words)
-        a_total, b_total = (label(f"Q = {fmt(FITS[name].q, 1)}", x, -2.04, 52, color, bold=True)
-                            for name, x, color in (("A", -3.3, RAW), ("B", 3.3, AMBER)))
+        self.swap(q_words, a_total)
         self.at(3, 3)
-        self.show(a_total)
-        self.at(3, 4)
         self.show(b_total)
-        self.mark("computed-Q-totals")
+        self.mark("two-Q-totals")
 
         self.at(4)
-        base, curve, expected, tail_a, tail_b, mark_a, mark_b = q_reference()
-        self.hide(*self.body(), duration=.28)
-        self.show(base, duration=.32)
-        self.draw(curve, duration=1.0)
-        self.mark("chi-square-reference-curve")
+        base, curve, areas, markers = q_reference()
+        self.hide(*self.body(), duration=.25)
+        self.show(base, duration=.28)
+        self.draw(curve, duration=.90)
+        self.mark("common-effect-reference-density")
         self.at(4, 1)
         assumptions = label("Independent normal estimates  ·  Known sampling variances",
                             0, -2.06, 37, MUTED, max_width=12.30)
         self.show(assumptions)
-        self.at(4, 3)
-        self.show(expected)
-        self.mark("four-degrees-of-freedom")
+        self.mark("normal-model-assumptions-and-four-df")
+
         self.at(4, 4)
-        a_note = VGroup(
-            label(f"A  ·  Q = {fmt(FITS['A'].q, 1)}", .94, 1.10, 40, RAW, bold=True),
-            label(f"{100*FITS['A'].tail:.1f}%", .94, .58, 46, INK, bold=True),
-            label("at or above", .94, .14, 35, MUTED),
-        )
-        self.add(tail_a.set_z_index(-1))
-        self.show(mark_a, a_note)
-        self.mark("ordinary-upper-tail-area")
+        a_note = tail_readout("A", .72, RAW, 1)
+        self.add(areas["A"])
+        self.show(markers["A"], a_note)
+        self.mark("A-upper-tail-area")
         self.at(4, 5)
-        b_note = VGroup(
-            label(f"B  ·  Q = {fmt(FITS['B'].q, 1)}", 4.58, 1.10, 40, AMBER, bold=True),
-            label(f"{100*FITS['B'].tail:.5f}%", 4.58, .58, 46, INK, bold=True),
-            label("at or above", 4.58, .14, 35, MUTED),
-            label("Tail too small to see", 4.58, -.28, 32, MUTED, max_width=3.54),
-        )
-        self.add(tail_b.set_z_index(-1))
-        self.show(mark_b, b_note)
-        self.mark("extreme-upper-tail-area")
+        b_note = tail_readout("B", 4.60, AMBER, 5)
+        b_note.add(label("Tail too small to see", 4.60, -.33, 32, MUTED, max_width=3.54))
+        self.add(areas["B"])
+        self.show(markers["B"], b_note)
+        self.mark("B-upper-tail-area")
 
         self.at(5)
-        self.hide(*self.body(), duration=.29)
-        self.show(guides, keys, plot_a.group, plot_b.group, fixed, duration=.34)
-        self.mark("paired-forest-plots-return")
-        self.at(5, 2)
-        conclusion = label("The common-effect model usually predicts much less spread than B",
-                           0, -2.06, 40, AMBER, bold=True, max_width=12.35)
-        self.swap(fixed[0], conclusion)
-        self.mark("spread-relative-to-expected-error")
+        self.hide(*self.body(), duration=.30)
+        self.show(*plots, a_total, b_total, duration=.42)
+        self.mark("the-spread-that-needs-explaining")

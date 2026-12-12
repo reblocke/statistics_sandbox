@@ -25,6 +25,14 @@ class CaptionTests(unittest.TestCase):
         text = "A sample shift was minus zero point two percentage points."
         self.assertEqual(build.wrap(text), ["A sample shift was", "minus zero point two percentage points."])
 
+    def test_keeps_natural_frequency_denominator_and_collection_name_together(self):
+        for text, phrase in (
+            ("Only about four in a hundred thousand reach twenty-five point six.", "a hundred thousand"),
+            ("Watch the estimates in collection B move away from the middle.", "collection B"),
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertTrue(any(phrase in line for line in build.wrap(text)))
+
     def test_does_not_break_single_long_word(self):
         with self.assertRaises(ValueError):
             build.wrap("Z" * 60)
@@ -46,8 +54,8 @@ class CaptionTests(unittest.TestCase):
         self.assertTrue(build.subtitle(cues, "vtt").startswith("WEBVTT\n\n00:00:00.100"))
         self.assertIn("00:00:01.766 --> 00:00:02.767", build.subtitle(cues, "vtt"))
 
-    def test_manifest_has_ten_ordered_scenes(self):
-        self.assertEqual([scene["id"] for scene in build.manifest()], list(build.CHAPTERS))
+    def test_manifest_has_five_ordered_scenes(self):
+        self.assertEqual([scene["id"] for scene in build.manifest()], ["01", "02", "03", "04", "05"])
 
 
 class AudioTests(unittest.TestCase):
@@ -74,10 +82,11 @@ class CacheTests(unittest.TestCase):
             package = root / "src" / "trial_heterogeneity"
             fixture = package / "fixtures.json"
             timing = root / "build" / "timing" / "01.json"
-            sources = set(build.SHARED_PICTURE_FILES + build.CHAPTER_PICTURE_FILES["09"])
+            sources = set(build.SHARED_PICTURE_FILES + build.CHAPTER_PICTURE_FILES["01"]
+                          + build.CHAPTER_PICTURE_FILES["05"])
             for name in sources:
                 build.write_text(package / name, "first version")
-            for path in (timing, timing.with_name("09.json"), root / "uv.lock", root / "pyproject.toml"):
+            for path in (timing, timing.with_name("05.json"), root / "uv.lock", root / "pyproject.toml"):
                 build.write_text(path, "first version")
             with patch.multiple(build, ROOT=root, BUILD=root / "build"), patch.object(
                 build, "tool_version", return_value="local ffmpeg"
@@ -87,10 +96,10 @@ class CacheTests(unittest.TestCase):
                 new_fixture = build.render_source("01", "preview")
                 build.write_text(timing, "changed clock")
                 new_timing = build.render_source("01", "preview")
-                closing_before = build.render_source("09", "preview")
+                closing_before = build.render_source("05", "preview")
                 build.write_text(package / "closing.py", "revised world panel")
                 self.assertEqual(build.render_source("01", "preview"), new_timing)
-                self.assertNotEqual(build.render_source("09", "preview"), closing_before)
+                self.assertNotEqual(build.render_source("05", "preview"), closing_before)
             self.assertEqual(len({original, new_fixture, new_timing}), 3)
 
 
@@ -116,6 +125,42 @@ class MediaIntegrationTests(unittest.TestCase):
             self.assertGreaterEqual(second["speech_start"] - first["speech_end"], 2.5)
             self.assertEqual(receipt["duration"], receipt["frames"] / build.FPS)
 
+    def test_pacing_edits_and_old_receipts_require_fresh_timing(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "narration" / "01.json"
+            timing = root / "build" / "timing" / "01.json"
+            recordings = root / "recordings"
+            beat = {"id": "1", "hold": 2.8, "pauses": {"1": 1.5}, "cues": ["Pause here.", "Continue now."]}
+            build.write_json(source, {"title": "Timing test", "beats": [beat]})
+            build.write_json(root / "chapters.json", [{"id": "01", "scene": "TH01", "title": "Timing test"}])
+            tone = array("h", [650, -650] * 31_200).tobytes()
+            for index in (1, 2):
+                build.write_wave(recordings / "01" / f"1-{index:02d}.wav", tone)
+            options = SimpleNamespace(recordings=recordings, voice="unused", rate=137, tempo=0.84)
+            with patch.multiple(build, ROOT=root, BUILD=root / "build", OUT=root / "out",
+                                CHAPTERS=("01",)):
+                original = build.build_audio("01", options)
+                self.assertEqual(build.assembly_timing(), ([original], original["frames"]))
+                for field, new in (("hold", 0.1), ("pauses", {"1": 0.25})):
+                    with self.subTest(field=field):
+                        edited = {**beat, field: new}
+                        build.write_json(source, {"title": "Timing test", "beats": [edited]})
+                        for stage in (build.assemble, build.verify):
+                            with self.assertRaisesRegex(ValueError, "narration timing is stale"):
+                                stage()
+                refreshed = build.build_audio("01", options)
+                self.assertLess(refreshed["frames"], original["frames"])
+                self.assertEqual(build.assembly_timing(), ([refreshed], refreshed["frames"]))
+
+                old_format = dict(refreshed)
+                del old_format["narration_sha256"]
+                build.write_json(timing, old_format)
+                for stage in (build.assemble, build.verify):
+                    with self.assertRaisesRegex(ValueError, "narration timing is stale"):
+                        stage()
+                self.assertEqual(build.build_audio("01", options), refreshed)
+
     def test_real_burn_keeps_caption_inside_the_timed_lower_band(self):
         with TemporaryDirectory(prefix="th-test-") as directory:
             root = Path(directory)
@@ -129,6 +174,13 @@ class MediaIntegrationTests(unittest.TestCase):
             cue = {"start": 0.40, "end": 1.62, "lines": ["An exact caption.", "A second line."]}
             build.burn_captions(raw, captioned, [cue], 60, build.SIZES["preview"], log)
             self.assertEqual(int(build.video_parameters(captioned)["nb_frames"]), 60)
+            with patch.object(build, "BUILD", root):
+                self.assertEqual(build.verify_burned_captions(raw, captioned, [cue], 60, decode=True),
+                                 {"cue_midpoints": 1, "blank_gap_midpoints": 2})
+                with self.assertRaisesRegex(ValueError, "no burned-in caption"):
+                    build.verify_burned_captions(raw, raw, [cue], 60)
+                with self.assertRaisesRegex(ValueError, "caption in a blank gap"):
+                    build.verify_burned_captions(raw, captioned, [{**cue, "start": 0.95}], 60)
             for second, has_caption in ((0.2, False), (0.92, True), (1.8, False)):
                 png = root / f"{second:.2f}.png"
                 build.run(
@@ -140,6 +192,32 @@ class MediaIntegrationTests(unittest.TestCase):
                     self.assertLess(luminance.crop((0, 0, 854, 384)).getextrema()[1], 50)
                     self.assertEqual(luminance.crop((0, 384, 854, 480)).getextrema()[1] > 200,
                                      has_caption)
+
+    def test_caption_schedule_can_select_more_than_eighty_cues(self):
+        with TemporaryDirectory(prefix="th-test-") as directory:
+            root = Path(directory)
+            raw, captioned, log = root / "raw.mp4", root / "cc.mp4", root / "test.log"
+            size = (320, 180)
+            count, interval = 82, 36
+            frames = count * interval
+            cues = [
+                {"start": (i * interval + 3) / build.FPS,
+                 "end": (i * interval + 33) / build.FPS,
+                 "lines": [f"Caption {i + 1}"]}
+                for i in range(count)
+            ]
+            build.run(
+                ["ffmpeg", "-nostdin", "-v", "error", "-f", "lavfi", "-i",
+                 f"color=c=#101820:s=320x180:r={build.FPS}:d={frames / build.FPS}",
+                 "-f", "lavfi", "-i", "anullsrc=r=48000:cl=mono", "-shortest",
+                 "-c:v", "libx264", "-preset", "ultrafast", "-c:a", "aac", raw], log=log
+            )
+            build.burn_captions(raw, captioned, cues, frames, size, log)
+            with patch.object(build, "BUILD", root):
+                self.assertEqual(
+                    build.verify_burned_captions(raw, captioned, cues, frames),
+                    {"cue_midpoints": count, "blank_gap_midpoints": count + 1},
+                )
 
 
 if __name__ == "__main__":

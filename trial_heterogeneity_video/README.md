@@ -1,41 +1,37 @@
 # Conflicting trials or conflicting interpretations?
 
-This ten-chapter Manim film follows synthetic sepsis trials that estimate the intention-to-treat difference in 28-day mortality risk, in percentage points. A negative estimate means lower mortality in the group assigned to treatment. The film compares trial estimates with one another and compares their spread with the estimation error expected under a common-effect model.
+A five-chapter, approximately 5:40 narrated Manim film for clinical trialists. Two hypothetical sepsis trials open with the same estimated reduction in 28-day mortality. Three counterexamples show how to compare the trial effects directly and judge whether their spread is unusual for estimates of this precision.
 
-## Build the film
+## Build and inspect
 
-Run the commands from this directory. The project uses Python 3.11 or 3.12, uv, Manim Community with Cairo and Pango, and FFmpeg with ffprobe, libx264, and AAC. On macOS, the system dependencies are available through Homebrew as `uv python@3.11 cairo pango pkgconf ffmpeg`. On Debian-based Linux, install Python 3.11 or 3.12, `build-essential pkg-config libcairo2-dev libpango1.0-dev ffmpeg`, and uv. The bundled Liberation Sans typeface is licensed under the SIL Open Font License. Equations use Pango glyphs, so the build requires no LaTeX installation. [Font license](fonts/LICENSE_LIBERATION)
+Run these commands from this directory. The pinned Python environment uses Python 3.11 or 3.12, Manim Community, Cairo, Pango and FFmpeg with ffprobe, H.264 and AAC. On macOS the Homebrew dependencies are `uv python@3.11 cairo pango pkgconf ffmpeg`. On Debian-based Linux install Python, uv, `build-essential pkg-config libcairo2-dev libpango1.0-dev ffmpeg`. The bundled Liberation Sans font provides the same glyphs for the plots and burned captions. [Font license](fonts/LICENSE_LIBERATION)
 
 | Task | Command |
 | --- | --- |
-| Sync the pinned environment | `uv sync --locked --python 3.11` |
-| Run the math tests without Manim | `PYTHONPATH=src python3 -m unittest discover -s tests -p test_statistics.py -v` |
-| Run all tests | `uv run --locked python -m unittest discover -s tests -v` |
-| Show the chapter order and scene names | `uv run --locked python scripts/build.py list` |
-| Generate and measure narration | `uv run --locked python scripts/build.py audio` |
-| Render a narrated chapter preview | `uv run --locked python scripts/build.py render --quality preview 08` |
-| Render all narrated previews | `uv run --locked python scripts/build.py render --quality preview` |
-| Assemble the full preview | `uv run --locked python scripts/build.py assemble --quality preview` |
-| Render, assemble, verify, and decode both final editions | `uv run --locked --offline python scripts/build.py build --jobs 1 --decode` |
-| Repeat the final media checks | `uv run --locked python scripts/build.py verify --decode` |
-| Generate timecoded review strips and scan the rendered film for caption placement and flashes | `uv run --locked python scripts/review_frames.py --quality final --scan` |
-| Include new review artifacts in the checksum list | `uv run --locked python scripts/build.py checksums` |
+| Install the pinned Python dependencies | `uv sync --locked --python 3.11` |
+| Run the statistical tests with the standard library | `PYTHONPATH=src python3 -m unittest discover -s tests -p test_statistics.py -v` |
+| Run all tests | `uv run --locked --offline python -m unittest discover -s tests -v` |
+| Render the five narrated previews | `uv run --locked --offline python scripts/build.py render --quality preview` |
+| Assemble the preview | `uv run --locked --offline python scripts/build.py assemble --quality preview` |
+| Render, assemble, verify and fully decode both 1080p exports | `uv run --locked --offline python scripts/build.py build --jobs 2 --decode` |
+| Check the existing exports | `uv run --locked --offline python scripts/build.py verify --decode` |
+| Make timecoded strips and scan every final frame | `uv run --locked --offline python scripts/review_frames.py --quality final --scan` |
+| Refresh file hashes after review | `uv run --locked --offline python scripts/build.py checksums` |
 
-The built-in narrator uses the installed macOS Samantha voice. After installing the dependencies and voice assets, rendering and assembly run locally. On another platform or with a recorded voice, pass `--recordings DIRECTORY` to `audio`, `render`, or `build`. Supply one WAV per authored cue at `DIRECTORY/NN/beat-id-NN.wav`, where both numbered positions are zero-padded and the cue index starts at 01. Record each cue verbatim. The build measures the input and checks caption length, timing, and reading rate again. A change in voice, speed, or platform can change chapter durations.
+The default narrator is the installed macOS Samantha voice. Rendering, assembly and verification run locally after dependencies and voice assets are installed. For recorded narration, pass `--recordings DIRECTORY` to `audio`, `render` or `build`. Supply one verbatim WAV per cue at `DIRECTORY/NN/beat-id-NN.wav`, with cue numbering starting at 01. The build measures speech again and checks that the resulting cut meets its timing and caption limits. Voice and platform versions can affect the runtime. An optional offline speech-recognition check uses `scripts/check_intelligibility.py PATH_TO_LOCAL_GGML_MODEL` in an environment with NumPy, Pillow and pywhispercpp.
 
-The default output location is `build/`. Set `TH_BUILD_DIR` to use another local directory. Each chapter render depends on the source, fixture, font, lockfile, and measured narration. Preview and final outputs have separate caches.
+## Source and outputs
 
-## Source and exports
+- [Chapter order](chapters.json) and [narration](narration/) define the five chapters, cue text and holds. Measured speech drives the animation clock, subtitles and embedded chapter markers.
+- [Numerical fixtures](src/trial_heterogeneity/fixtures.json) and [statistical functions](src/trial_heterogeneity/model.py) define the examples independently of Manim.
+- `build/deliverables/` contains the clean and burned-caption MP4s, SRT, WebVTT, transcript, chapter index and verification files. Videos are local, ignored Git artifacts. `TH_BUILD_DIR` selects another output directory.
+- `build/preview/` contains the narrated chapter previews. `build/video/final/` contains the standalone final picture tracks. `build/review/final/` contains the transition strips and frame index.
+- The short cut consolidates the original ten scene tickets into five chapters. Its three counterexamples use the original fixtures. The probability tree, per-row arithmetic and extended recap were cut in the pacing revision. [Original specification](tickets/00-master.md) · [Short-cut verification report](QA.md)
 
-- `chapters.json` defines the chapter order. `narration/` contains the spoken cues and question holds. Measured audio drives the animation clock, caption files, and chapter offsets.
-- `src/trial_heterogeneity/fixtures.json` supplies the canonical numerical examples. `model.py` computes the plotted quantities without Manim. The scene modules contain the visual transformations, and `style.py` supplies the shared geometry and typography.
-- `build/deliverables/` contains both MP4 editions, the SRT and WebVTT captions, the transcript, chapter timestamps, verification data, the contact sheet, and SHA-256 checksums.
-- `build/preview/` contains the standalone narrated previews. `build/video/final/` contains the standalone final picture tracks. The `build/timing/`, `build/marks/`, `build/logs/`, and `build/review/` directories retain evidence for local review.
+## Statistical interpretation
 
-## Statistical and production notes
+Negative values mean lower mortality with assignment to treatment. All effects are treatment-minus-control risk differences in percentage points. The direct contrasts use independent trial estimates, so their variances add. The individual two-sided tests use unrounded values and a strict 0.05 threshold.
 
-The worked examples assume independent normal trial-level estimates with known sampling variances. The two-sided rule rejects for an unrounded p-value strictly less than 0.05. The direct contrast uses the difference of independent estimates, with variance equal to the sum of their variances. The repeated-trial example uses 500 estimator draws from a fixed normal model with seed `20261211`. The first 16 draws appear in order, without selection. The idealized probability tree uses 80% power at the specified true effect.
+The repeated-trial example shows the first 16 estimator draws from a fixed normal model using seed `20261211`. The standard error measures the spread of repeated estimates. One study’s normal-theory 95% confidence interval extends 1.96 standard errors on either side of its estimate. With 80% power in each of two independent trials, the probability that exactly one rejects is 32%.
 
-The five-trial collections are constructed to hold their estimated common effect, pooled and trial-level precision, and significance counts fixed. Their Cochran Q values use inverse-variance weights and a fitted common estimate. The chi-square reference assumes a common effect, comparable estimands, independent estimates, normality, and known sampling variances. Its upper-tail areas describe variation under those assumptions. Attribution to biology or trial methods is a separate scientific question.
-
-The film shares the companion's dark layout, question holds, frame-aligned narration, and caption-safe area. It uses local copies of compatible production routines and its own environment. The diagnostic notebook examples inform the linked number-line transformations and controlled comparisons. The build uses no notebooks or patient data. [Implementation specification](tickets/00-master.md) · [Verification report](QA.md)
+The two five-trial collections share a fitted mean, trial and pooled precision, and significance counts. Under a comparable common effect, independent normal estimates and known sampling variances, Cochran’s Q follows a chi-square distribution with four degrees of freedom. Its upper-tail area describes how often this model produces at least the observed dispersion. Explaining excess dispersion requires separate evidence about the trials, their methods or their populations.

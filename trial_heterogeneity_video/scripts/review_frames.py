@@ -2,8 +2,8 @@
 """Build timestamped motion strips from the actual local video frames."""
 
 import argparse
+from fractions import Fraction
 import json
-import math
 from pathlib import Path
 import shutil
 import subprocess
@@ -13,7 +13,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 
-from build import BUILD, CHAPTERS, FPS, NAME, OUT
+from build import BUILD, CHAPTERS, FPS, NAME, OUT, SIZES, caption_font, caption_tile
 
 
 def load(path):
@@ -34,6 +34,8 @@ def review_points(timing, marks):
     for beat in timing["beats"]:
         for offset, label in ((-0.07, "before"), (0.24, "during"), (0.70, "after")):
             record(beat["start"] + offset, f"{beat['id']} / {label}")
+        for index, cue in enumerate(beat["cues"], 1):
+            record(cue["start"] + .24, f"{beat['id']}.{index} / cue transition")
     for mark in marks:
         record(mark["time"] - 0.22, f"{mark['name']} / motion")
         record(mark["time"] + 0.07, mark["name"])
@@ -155,6 +157,10 @@ def scan_video(path, clean=None, *, cues=()):
     before, previous = None, None
     frame = -1
     cue_index = 0
+    cue_frames = [(round(start * FPS), round(end * FPS)) for start, end in cues]
+    caption_frames_seen = 0
+    caption_runs = 0
+    previously_visible = False
     largest_top_change = 0
 
     def luma(source):
@@ -193,24 +199,50 @@ def scan_video(path, clean=None, *, cues=()):
             largest_top_change = max(largest_top_change, top_change)
             if top_change > 40:
                 caption_intrusions.append(frame)
-            now = frame / FPS
-            while cue_index < len(cues) and cues[cue_index][1] + 0.07 < now:
+            while cue_index < len(cue_frames) and cue_frames[cue_index][1] <= frame:
                 cue_index += 1
-            start, end = cues[cue_index] if cue_index < len(cues) else (math.inf, math.inf)
-            subtitle_pixels = np.count_nonzero(delta[region:] > 12)
-            if start + 0.07 < now < end - 0.07 and subtitle_pixels < 8:
+            expected = cue_index < len(cue_frames) and cue_frames[cue_index][0] <= frame
+            # White glyphs survive downsampling. Ignore the seam with the plot area.
+            visible = np.count_nonzero(delta[region + 1:] > 36) >= 8
+            if visible:
+                caption_frames_seen += 1
+                caption_runs += int(not previously_visible)
+            previously_visible = visible
+            if expected and not visible:
                 missing_captions.append(frame)
-            if now < start - 0.07 and subtitle_pixels > 24:
+            if visible and not expected:
                 stray_captions.append(frame)
     if clean and next(original, None) is not None:
         raise ValueError("Clean video has more frames than captioned video.")
     return {
         "video": str(path), "frames_scanned": frame + 1, "low_luma_content_frames": blanks,
+        "expected_caption_cues": len(cues), "visible_caption_runs": caption_runs,
+        "frames_with_caption_pixels": caption_frames_seen,
         "isolated_large_luma_excursions": flashes, "possible_caption_intrusions": caption_intrusions,
         "possible_missing_captions": missing_captions, "possible_stray_captions": stray_captions,
         "max_changed_pixels_above_caption_zone": largest_top_change,
         "possible_clean_content_in_caption_zone": clean_in_caption_zone,
     }
+
+
+def compare_caption_text(video, captions):
+    """Check that the visible letters at each cue midpoint match the authored lines."""
+    width, height = SIZES["final"]
+    band = round(height * .20 / 2) * 2
+    font = ImageFont.truetype(str(caption_font()), round(height * .059))
+    points = [(round((start + end) * FPS / 2), lines) for start, end, lines in captions]
+    scores = []
+    for _, actual, lines, image in frames(video, 0, points, "final"):
+        expected = caption_tile(lines, (width, band), font).convert("L")
+        observed = image.crop((0, height - band, width, height)).convert("L")
+        reference_ink = np.asarray(expected) > 160
+        rendered_ink = np.asarray(observed) > 160
+        agreement = 2 * np.count_nonzero(reference_ink & rendered_ink) / (
+            np.count_nonzero(reference_ink) + np.count_nonzero(rendered_ink)
+        )
+        scores.append({"time": actual, "glyph_dice": round(agreement, 5)})
+    return {"cues_compared": len(scores), "min_glyph_dice": min(s["glyph_dice"] for s in scores),
+            "possible_text_mismatches": [s for s in scores if s["glyph_dice"] < .97]}
 
 
 def main():
@@ -223,7 +255,7 @@ def main():
     args = parser.parse_args()
     chapters = args.chapters or CHAPTERS
     if any(chapter not in CHAPTERS for chapter in chapters):
-        parser.error("chapters must be zero-padded integers from 01 to 10")
+        parser.error(f"chapters must be zero-padded integers from {CHAPTERS[0]} to {CHAPTERS[-1]}")
     final = OUT / f"{NAME}.captioned.mp4"
     preview = BUILD / "preview" / "TH{chapter}.mp4"
     template = args.video or str(preview if args.quality == "preview" else final)
@@ -234,8 +266,9 @@ def main():
         )).get("chapters", [])
         if chapters_from_video:
             if len(chapters_from_video) != len(CHAPTERS):
-                parser.error("assembled video must contain all ten chapter markers")
-            starts = {chapter: float(item["start_time"])
+                parser.error(f"assembled video must contain all {len(CHAPTERS)} chapter markers")
+            # ffprobe's six-decimal time string can move a half-frame tie by one frame.
+            starts = {chapter: float(int(item["start"]) * Fraction(item["time_base"]))
                       for chapter, item in zip(CHAPTERS, chapters_from_video)}
         elif len(chapters) == 1:
             starts = {chapters[0]: 0}
@@ -258,16 +291,22 @@ def main():
             shutil.copyfile(overview, OUT / overview.name)
     if args.scan:
         if not args.video and args.quality == "final":
-            cues = tuple(
-                (starts[chapter] + cue["start"], starts[chapter] + cue["end"])
+            captions = [
+                (starts[chapter] + cue["start"], starts[chapter] + cue["end"], cue["lines"])
                 for chapter in CHAPTERS
                 for beat in load(BUILD / "timing" / f"{chapter}.json")["beats"]
                 for cue in beat["cues"]
-            )
+            ]
+            cues = [(start, end) for start, end, _ in captions]
             scans = [scan_video(final, final.with_name(f"{NAME}.mp4"), cues=cues)]
+            scans[0]["rendered_text"] = compare_caption_text(final, captions)
         else:
             scans = [scan_video(path) for path in dict.fromkeys(run["video"] for run in runs)]
-        (output / "sequence-scan.json").write_text(json.dumps(scans, indent=2) + "\n", encoding="utf-8")
+        scan_path = output / "sequence-scan.json"
+        scan_path.write_text(json.dumps(scans, indent=2) + "\n", encoding="utf-8")
+        if args.quality == "final" and not args.video and tuple(chapters) == CHAPTERS:
+            if scan_path.resolve() != (OUT / scan_path.name).resolve():
+                shutil.copyfile(scan_path, OUT / scan_path.name)
         print(f"Scanned {sum(result['frames_scanned'] for result in scans)} consecutive frames", flush=True)
 
 

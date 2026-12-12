@@ -1,41 +1,35 @@
 {
-  "title": "What if we conducted the same trial repeatedly?",
+  "title": "How far should estimates vary?",
   "beats": [
     {
       "id": "1",
       "cues": [
-        "Imagine we know the true reduction is five percentage points.",
-        "Keep the population, design, sample size, and analysis the same.",
-        "Enroll new patients and randomize independently each time.",
-        "What pattern would the results make?"
+        "Imagine repeating a trial with the same design.",
+        "Each run enrolls new patients and randomizes independently.",
+        "The true effect stays at a reduction of five percentage points.",
+        "Each dot is one trial estimate.",
+        "Some overstate the benefit and others understate it.",
+        "How far might the dots spread?"
       ],
-      "hold": 2.7
+      "hold": 1.4
     },
     {
       "id": "2",
       "cues": [
-        "Each dot is one trial estimate drawn from our statistical model.",
-        "Some estimates show a larger benefit, others a smaller one.",
-        "All come from trials with the same underlying effect.",
-        "After five hundred draws, we can see where the estimates cluster."
+        "The curve models where estimates land across repeated trials.",
+        "Their standard deviation is the standard error of one estimate.",
+        "Now look at the ninety-five percent confidence interval for one trial.",
+        "It extends about two standard errors on either side of its estimate."
       ]
     },
     {
       "id": "3",
       "cues": [
-        "The curve is the sampling distribution predicted by the model.",
-        "Its width reflects the standard error.",
-        "Now look at the interval below the curve, for one trial estimate.",
-        "From its dot to either end is about two standard errors."
-      ]
-    },
-    {
-      "id": "4",
-      "cues": [
-        "Independent trials measure the same quantity with sampling error.",
-        "We can use their uncertainty to anticipate how far estimates wander."
+        "With eighty percent power in each of two independent copies,",
+        "exactly one rejects the no-effect hypothesis",
+        "in thirty-two percent of pairs."
       ],
-      "hold": 0.8
+      "hold": 1.0
     }
   ]
 }
