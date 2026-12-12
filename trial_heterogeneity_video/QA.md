@@ -56,7 +56,15 @@ Install the dependencies and local voice first if they are missing. The silent p
 | TH-09 | 09:24.267 | 60.03 s | Diamonds and circles move together. The observed estimates and intervals remain when the latent marks disappear. |
 | TH-10 | 10:24.300 | 57.37 s | The opening example returns before the three appraisal questions and the final title hold. |
 
-The clean film played in order through 11:21.67 in a local browser. Playback exposed one layout issue in TH-05. The revised frame places the equality label beside the B−A result. A packet comparison passed for all 18,234 video frames outside TH-05 and found the same AAC payload across the revision. The receipt is `playback-revision.json`.
+The initial clean and captioned exports played in order through 11:21.67 in a local browser. That review exposed a TH-05 collision between the equality label and the B−A result. The first repair separated the two labels. A packet comparison for that repair passed for all 18,234 frames outside TH-05 and found the same AAC payload. The receipt is `playback-revision.json`.
+
+## Layout follow-up
+
+The follow-up checked settled views and the middle of transitions in all ten chapters. At about 04:38 the B−A callout covered part of Trial B’s interval readout. At 05:12 the contrast’s zero guide crossed the formula. At 07:55 and again at 09:12 the paired forest guides crossed the fit readouts. The revised plots reserve space for each label. The trial-repeat card, probability tree root, final forest-row verdict and standard-error ruler also gained clearance.
+
+Several fades briefly drew both texts in the same space. The new labels enter after the departing labels fade, including the switch from observed intervals to possible causes at 10:09. The two geometry tests fail against the original source and pass with the repair. Review of the rebuilt captioned film sampled nine settled frames and three frames around each of 17 transitions. Both revised MP4s decode in full and retain the original AAC payload. The SRT, WebVTT, transcript and chapter index are byte-identical to the original exports. The deliverables include the comparison crops in `layout-before-after.jpg` and the sampled times in `layout-audit.json`.
+
+The independent code review found two open build checks. Standalone `assemble` can accept a stale measured timeline after a narration pause edit. Standalone `verify` accepted the clean MP4 at the captioned path in a scratch test. This revision used the complete build and a separate paired scan of the actual rendered captions.
 
 ## Acceptance results
 
@@ -64,8 +72,8 @@ The clean film played in order through 11:21.67 in a local browser. Playback exp
 | --- | --- | --- |
 | G1 Statistical | Pass | Ten standard-library numeric tests passed, and the rendered values, axes, confidence intervals and direct comparisons agree with the fixtures. |
 | G2 Pedagogy and scope | Pass | Independent simulated clinical-trialist review supported all five objectives above. The film keeps the interpretation conditional on the assumed model. |
-| G3 Engineering | Pass | The locked environment synced offline. All 22 numeric and production tests passed. All ten standalone previews and final picture tracks rendered, and the complete preview assembled. The final build exited 0 and matched 20 decoded picture samples to the corresponding standalone final scenes. |
-| G4 Visuals | Pass | The clean and captioned films played in order through the final title. Review strips preserve 358 timed visual samples. The full scan of 20,450 captioned frames found no isolated flashes, caption intrusion, missing captions, stray captions or body content in the caption area. Ten low-luma frames are the intended closing fade at approximately 11:14.3. |
+| G3 Engineering | Pass | The locked environment synced offline. All 24 numeric, production and layout tests passed. All ten standalone previews and final picture tracks rendered, and the complete preview assembled. The final build matched 20 decoded picture samples to the corresponding standalone final scenes. |
+| G4 Visuals | Pass | Timed strips and close-ups cover settled layouts and transitions. The full scan of 20,450 captioned frames found no isolated flashes, caption intrusion, missing captions, stray captions or body content in the caption area. Ten low-luma frames are the intended closing fade at approximately 11:14.3. |
 | G5 Audio and accessibility | Pass | The 160 verbatim cues match the transcript, with at most two 42-character lines, 1.395–5.795 seconds per cue, and 16.78 characters per second at the fastest. The largest start or end offset among 30 sampled cues was 60 ms. Final audio measured −18.00 LUFS and −3.21 dBTP. The unprompted offline reading of the delivered AAC recovered the key quantities and conclusions. Literal token agreement averaged 95.5%. A second pass recovered “eighty in a hundred”. The recognizer misparsed “A and B” once in the TH-06 recap. The trial labels appear in the caption and on screen. |
 | G6 Delivery | Pass | Both MP4s fully decoded with exit 0. Each has 20,450 frames of 1920×1080 H.264 at 30 fps, the same 48 kHz AAC narration, and matching audio and video durations of 11:21.667. Ten embedded chapter markers match the supplied chapter index. FFprobe parsed both caption formats. The local checksum inventory covers the exports and review receipts. |
 

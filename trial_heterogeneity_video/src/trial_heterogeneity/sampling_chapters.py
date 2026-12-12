@@ -1,6 +1,6 @@
 """Repeated-estimator draws, sampling uncertainty, and two-trial rejection decisions."""
 
-from manim import DOWN, Create, FadeIn, FadeOut, GrowFromEdge, LaggedStart, Rectangle, VMobject, VGroup
+from manim import DOWN, Create, FadeIn, GrowFromEdge, LaggedStart, Rectangle, VMobject, VGroup
 import numpy as np
 
 from trial_heterogeneity.model import (
@@ -134,7 +134,8 @@ class TH03(NarratedScene):
         bars = chart.histogram(draws)
         count = label(f"{len(draws)} simulated estimates  ·  Histogram area = 1",
                       0, -2.02, 40, INK, bold=True)
-        self.play(*(FadeOut(item) for item in dots), FadeOut(dot_key), FadeIn(count), run_time=.37)
+        self.hide(*dots, dot_key, duration=.18)
+        self.show(count, duration=.19)
         self.play(FadeIn(chart.density_axis),
                   LaggedStart(*(GrowFromEdge(item, DOWN) for item in bars), lag_ratio=.10),
                   run_time=1.02)
@@ -156,7 +157,8 @@ class TH03(NarratedScene):
         trial = Estimate(draws[0], SAMPLING_SE)
         ci = ForestRow(axis, trial, -2.00)
         ci_label = label("One trial’s 95% CI", LEFT+.11, -2.00, 41, INK, align="left", bold=True)
-        self.play(FadeOut(count), FadeIn(ci), FadeIn(ci_label), run_time=.48)
+        self.hide(count, duration=.24)
+        self.show(ci, ci_label, duration=.24)
         self.at(3, 3)
         half_label = label("Half-width ≈ 2 SE",
                            axis.x(trial.interval[1])+.31, -2.00, 37, INK, align="left",
@@ -202,7 +204,7 @@ class ProbabilityTree:
                                      bold=True, max_width=3.60))
         self.pair_heading = label("All pairs", 5.14, 2.12, 42, INK, bold=True)
         self.root = VGroup(dot(ROOT_X, ROOT_Y, RAW, .084),
-                           label("Pair", ROOT_X-.12, ROOT_Y+.35, 37, MUTED))
+                           label("Pair", ROOT_X-.12, ROOT_Y+.53, 37, MUTED))
         self.first_paths = tuple(
             rule(ROOT_X, ROOT_Y, FIRST_X-NODE_WIDTH/2, y, NULL, 3.2)
             for y in FIRST_YS)

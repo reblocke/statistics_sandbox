@@ -229,7 +229,8 @@ class NarratedScene(Scene):
         self.play(*(FadeOut(obj) for obj in objects), run_time=duration)
 
     def swap(self, before, after, *, duration=.46):
-        self.play(FadeOut(before), FadeIn(after), run_time=duration)
+        self.hide(before, duration=duration/2)
+        self.show(after, duration=duration/2)
 
     def morph(self, before, after, *, duration=.68):
         self.play(ReplacementTransform(before, after), run_time=duration)

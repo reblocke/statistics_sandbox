@@ -1,6 +1,6 @@
 """The two sources of dispersion and the final appraisal questions."""
 
-from manim import Create, FadeIn, FadeOut, Transform, TransformFromCopy, VGroup
+from manim import Create, FadeIn, Transform, TransformFromCopy, VGroup
 
 from trial_heterogeneity.model import AXES, TRIALS, constructed_worlds
 from trial_heterogeneity.pairs import cards, cards_to_rows, matching_guide, pair_plot
@@ -97,10 +97,9 @@ class TH09(NarratedScene):
         observed = shape_key(known=False)
         equation = label("Estimate  =  underlying effect  +  estimation error",
                          0, -2.11, 37, INK, bold=True, max_width=12.33)
-        self.play(*(FadeOut(obj) for obj in (left.truths, left.errors, copied.truths,
-                                              copied.errors, *key, same)),
-                  FadeIn(left.cis.set_z_index(-1)), FadeIn(more.cis.set_z_index(-1)),
-                  FadeIn(observed), FadeIn(equation), run_time=.61)
+        self.hide(left.truths, left.errors, copied.truths, copied.errors, *key, same, duration=.30)
+        self.show(left.cis.set_z_index(-1), more.cis.set_z_index(-1),
+                  observed, equation, duration=.31)
         self.mark("what-the-trial-reports-show")
 
         self.at(4)
@@ -110,7 +109,8 @@ class TH09(NarratedScene):
             label("Biased estimates", LEFT+.49, .18, 45, INK, align="left"),
             label("Mischaracterized uncertainty", LEFT+.49, -.66, 45, INK, align="left"),
         )
-        self.play(*(FadeOut(obj) for obj in self.body()), FadeIn(title), run_time=.46)
+        self.hide(*self.body(), duration=.23)
+        self.show(title, duration=.23)
         self.at(4, 1)
         self.show(causes[0], causes[1])
         self.at(4, 2)
@@ -149,8 +149,8 @@ class TH10(NarratedScene):
                   0, 2.03, 39, MUTED, max_width=12.24),
             rule(LEFT+.03, 1.70, RIGHT-.03, 1.70),
         )
-        self.play(FadeOut(plot.group), FadeOut(guide), FadeOut(equal_estimates),
-                  FadeIn(premise), run_time=.51)
+        self.hide(plot.group, guide, equal_estimates, duration=.25)
+        self.show(premise, duration=.26)
         questions = tuple(
             VGroup(label(str(index), LEFT+.13, y, 47, COMMON, bold=True, align="left"),
                    label(words, LEFT+.81, y, 47, INK, align="left", bold=True, max_width=11.78))

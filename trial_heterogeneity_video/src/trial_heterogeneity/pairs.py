@@ -56,12 +56,14 @@ def contrast_chart(value, expression, *, show_interval=False):
     axis = contrast_axis()
     y = .27
     result = ForestRow(axis, value, y, color=AMBER)
-    guide = axis.guide(0, .84).set_z_index(-1)
-    # An estimated contrast of zero shares the null guide. Keep its reading clear.
-    zero_x = RIGHT-.12 if value.value == 0 else axis.x(0)-.23
-    zero = label("Zero = equal effects", zero_x, .93, 37, MUTED, align="right")
     contrast = label(f"{expression} = {fmt(value.value, signed=True)} pp", axis.x(value.value),
                      y+.42, 52, AMBER, bold=True)
+    # At zero, the guide shares the result's x position and ends below its label.
+    at_zero = value.value == 0
+    guide_top = contrast.get_bottom()[1]-.09 if at_zero else .84
+    guide = axis.guide(0, guide_top).set_z_index(-1)
+    zero_x = RIGHT-.12 if at_zero else axis.x(0)-.23
+    zero = label("Zero = equal effects", zero_x, .93, 37, MUTED, align="right")
     bounds = label(f"95% CI  {interval_text(value)} pp", axis.x(value.value), y-.39, 38, INK, backdrop=True)
     group = VGroup(axis, guide, zero, contrast, result.estimate_dot)
     if show_interval:
@@ -223,12 +225,13 @@ class TH02(NarratedScene):
         self.mark("nearly-identical-intervals-opposite-decisions")
         self.at(4)
         protocol = VGroup(
-            panel(0, .59, 8.5, 2.17),
+            panel(0, .59, 10.0, 2.17),
             label("Repeat the trial", 0, 1.18, 54, bold=True),
             label("Same protocol and analysis", 0, .58, 42, MUTED),
-            label("New patients and a new randomization", 0, .08, 38, MUTED),
+            label("New patients and a new randomization", 0, .08, 38, MUTED, max_width=9.36),
         )
-        self.play(*(FadeOut(obj) for obj in self.body()), FadeIn(protocol), run_time=.54)
+        self.hide(*self.body(), duration=.27)
+        self.show(protocol, duration=.27)
         self.mark("repeated-protocol-bridge")
 
 
@@ -254,9 +257,9 @@ class TH05(NarratedScene):
         self.at(2)
         result = TRIALS["B"].minus(TRIALS["A"])
         guide = matching_guide(plot)
-        compare = label(f"B − A = {fmt(result.value)} pp", RIGHT-.12, .63, 45, AMBER, bold=True, align="right", max_width=3.3)
-        self.play(FadeOut(arrows), FadeOut(nulls), FadeOut(question),
-                  FadeIn(guide), FadeIn(compare), run_time=.48)
+        compare = label(f"B − A = {fmt(result.value)} pp", 0, -2.04, 45, AMBER, bold=True)
+        self.hide(arrows, nulls, question, duration=.23)
+        self.show(guide, compare, duration=.25)
         self.mark("compare-A-with-B")
         self.at(2, 2)
         chart, interval, bounds = contrast_chart(result, "B − A")
@@ -280,7 +283,8 @@ class TH05(NarratedScene):
         self.at(3, 3)
         se = label(f"SE of B − A  =  √{fmt(result.variance)}  =  {fmt(result.se, 2)} pp",
                    0, 1.61, 45, INK, bold=True)
-        self.play(FadeOut(inputs), FadeOut(variances), FadeIn(se), run_time=.44)
+        self.hide(inputs, variances, duration=.22)
+        self.show(se, duration=.22)
         self.at(3, 4)
         self.play(Create(interval), FadeIn(bounds), run_time=.66)
         self.mark("B-minus-A-interval")
@@ -346,8 +350,8 @@ class TH06(NarratedScene):
 
         self.at(4)
         recap = pair_recap()
-        self.play(FadeOut(chart), FadeOut(se), FadeOut(interval), FadeOut(bounds),
-                  FadeOut(reading), FadeIn(recap), run_time=.59)
+        self.hide(chart, se, interval, bounds, reading, duration=.29)
+        self.show(recap, duration=.30)
         self.mark("verdicts-versus-differences")
 
 

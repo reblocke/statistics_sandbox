@@ -1,6 +1,6 @@
 """Fitted references, standardized residuals, and the common-effect counterexample."""
 
-from manim import Create, FadeIn, FadeOut, LaggedStart, ReplacementTransform, Transform, TransformFromCopy, VMobject, VGroup
+from manim import Create, FadeIn, LaggedStart, ReplacementTransform, Transform, TransformFromCopy, VMobject, VGroup
 import numpy as np
 
 from trial_heterogeneity.model import (
@@ -14,8 +14,8 @@ from trial_heterogeneity.style import (
 )
 
 
-ROWS = (1.46, .925, .39, -.145, -.68)
-COMPACT_ROWS = (1.30, .79, .28, -.23, -.74)
+ROWS = (1.60, 1.075, .55, .025, -.50)
+COMPACT_ROWS = (1.16, .685, .21, -.265, -.74)
 FITS = {name: fit_common_effect(trials) for name, trials in COLLECTIONS.items()}
 
 
@@ -27,7 +27,7 @@ def full_collection():
 def fitted_guide(plot, name, *, direct_label=False):
     axis = plot.axis
     mean = FITS[name].estimate.value
-    items = [axis.guide(mean, 1.74, color=COMMON, dash=.105)]
+    items = [axis.guide(mean, plot.ys[0]+.22, color=COMMON, dash=.105)]
     if direct_label:
         items.append(label(f"Fitted common effect  {fmt(mean)} pp", -2.70, 2.11,
                            39, COMMON, bold=True, max_width=6.62))
@@ -36,7 +36,7 @@ def fitted_guide(plot, name, *, direct_label=False):
 
 def zero_guide(plot, *, direct_label=False):
     axis = plot.axis
-    items = [axis.guide(0, 1.74)]
+    items = [axis.guide(0, plot.ys[0]+.22)]
     if direct_label:
         items.append(label("No effect", axis.x(0), 2.11, 36, MUTED))
     return VGroup(*items)
@@ -72,8 +72,8 @@ def vote_summary():
     return VGroup(
         label(f"Both sets   ·   {suffix}  ·  SE {fmt(se, 1)} pp per trial",
               0, -2.06, 38, INK, bold=True, max_width=12.30),
-        label(f"Fit {fmt(fitted.value)} pp  ·  Fit SE {fmt(fitted.se, 2)} pp", -3.45, 1.68, 35, COMMON, max_width=5.64),
-        label(f"Fit {fmt(fitted.value)} pp  ·  Fit SE {fmt(fitted.se, 2)} pp", 3.45, 1.68, 35, COMMON, max_width=5.64),
+        label(f"Fit {fmt(fitted.value)} pp  ·  Fit SE {fmt(fitted.se, 2)} pp", -3.45, 1.67, 35, COMMON, max_width=5.64),
+        label(f"Fit {fmt(fitted.value)} pp  ·  Fit SE {fmt(fitted.se, 2)} pp", 3.45, 1.67, 35, COMMON, max_width=5.64),
     )
 
 
@@ -213,11 +213,12 @@ class TH07(NarratedScene):
         words = label(f"Largest departure  {fmt(length)} pp", 0, -2.045, 41, AMBER, bold=True)
         self.show(words)
         self.at(3, 1)
-        ruler_x = 3.66
         se = result.se
+        ruler_x = 4.53
+        half_width = (axis.x(se)-axis.x(0))/2
         ruler = VGroup(
-            bracket(ruler_x, ruler_x+(axis.x(se)-axis.x(0)), .74, COMMON),
-            label(f"1 SE = {fmt(se, 1)} pp", 4.53, .43, 36, COMMON, bold=True),
+            bracket(ruler_x-half_width, ruler_x+half_width, .74, COMMON),
+            label(f"1 SE = {fmt(se, 1)} pp", ruler_x, .33, 36, COMMON, bold=True),
         )
         self.show(ruler)
         self.mark("SE-ruler-and-largest-residual")
@@ -274,13 +275,15 @@ class TH08(NarratedScene):
         r1 = abs(FITS["B"].residuals[0])
         standardized = label(f"Largest departures   ·   {fmt(r0, 1)} SE in A   ·   {fmt(r1, 1)} SE in B",
                              0, -2.06, 40, AMBER, bold=True)
-        self.play(FadeOut(question), Create(residuals), FadeIn(standardized), run_time=.62)
+        self.hide(question, duration=.26)
+        self.play(Create(residuals), FadeIn(standardized), run_time=.36)
         self.mark("distance-in-standard-error-units")
         self.at(2, 2)
         comparison = scaled_departures()
         shown = (guides, keys, plot_a.group, plot_b.group, fixed[1], fixed[2],
                  residuals, standardized)
-        self.play(*(FadeOut(item) for item in shown), FadeIn(comparison), run_time=.52)
+        self.hide(*shown, duration=.26)
+        self.show(comparison, duration=.26)
         self.mark("same-distance-unequal-precision")
 
         self.at(3)
