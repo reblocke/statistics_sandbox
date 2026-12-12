@@ -1,0 +1,58 @@
+{
+  "title": "How much dispersion should we expect?",
+  "beats": [
+    {
+      "id": "1",
+      "cues": [
+        "Here is a second collection of five trials.",
+        "Watch the estimates spread out around the same fitted common effect.",
+        "Each confidence interval moves with its estimate and keeps its width.",
+        "Both collections have three significant results favoring treatment",
+        "and two nonsignificant results."
+      ]
+    },
+    {
+      "id": "2",
+      "cues": [
+        "Which collection would be harder to explain with a common effect?",
+        "Measure each distance from the fitted line in standard errors.",
+        "The same four-point departure can mean four standard errors",
+        "in a precise trial or one standard error in a less precise trial.",
+        "Those distances contribute sixteen and one when squared."
+      ],
+      "pauses": {
+        "1": 3.0
+      }
+    },
+    {
+      "id": "3",
+      "cues": [
+        "Square each distance so estimates on either side contribute.",
+        "Then add the squared distances within each collection.",
+        "The sum is called Cochran's Q.",
+        "The first collection has a Q of three point two.",
+        "The second has a Q of twenty-five point six."
+      ]
+    },
+    {
+      "id": "4",
+      "cues": [
+        "This curve shows how Q would vary if the effects were equal.",
+        "We assume independent trials, normal estimates, and known variances.",
+        "We used five estimates to fit one common effect,",
+        "leaving four degrees of freedom. The expected Q is four.",
+        "About half the reference values reach or exceed three point two.",
+        "Only about four in a hundred thousand reach twenty-five point six."
+      ]
+    },
+    {
+      "id": "5",
+      "cues": [
+        "The intervals in both collections are equally wide.",
+        "The first spread is ordinary under the common-effect model.",
+        "The second is rare under this model. Its cause is still open."
+      ],
+      "hold": 1.4
+    }
+  ]
+}

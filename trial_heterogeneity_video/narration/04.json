@@ -1,0 +1,43 @@
+{
+  "title": "How often should statistical significance replicate?",
+  "beats": [
+    {
+      "id": "1",
+      "cues": [
+        "Keep the true effect and the sampling curve from the last chapter.",
+        "Either shaded tail shows estimates for which we reject zero.",
+        "At this true effect, about eighty in a hundred trials reject.",
+        "That is eighty percent power for the two-sided test."
+      ]
+    },
+    {
+      "id": "2",
+      "cues": [
+        "Now run two independent copies.",
+        "The first trial can reject or fail to reject.",
+        "In what fraction of pairs will exactly one trial reject?"
+      ],
+      "hold": 3.0
+    },
+    {
+      "id": "3",
+      "cues": [
+        "From either first result, the second trial has the same two chances.",
+        "Both reject in sixty-four percent of pairs.",
+        "Neither rejects in four percent.",
+        "The first alone rejects in sixteen percent.",
+        "The second alone rejects in another sixteen percent.",
+        "Together that's thirty-two percent, nearly one pair in three."
+      ]
+    },
+    {
+      "id": "4",
+      "cues": [
+        "Now look only at pairs in which the first trial rejected.",
+        "In that branch, the second fails to reject twenty percent of the time.",
+        "Those probabilities follow from the fixed effect and independent trials."
+      ],
+      "hold": 0.8
+    }
+  ]
+}

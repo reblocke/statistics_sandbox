@@ -1,0 +1,41 @@
+{
+  "title": "What makes trial estimates differ?",
+  "beats": [
+    {
+      "id": "1",
+      "cues": [
+        "The diamonds mark the underlying effects in a constructed world.",
+        "Here every trial has the same underlying effect.",
+        "The circles are estimates. Each connecting line is an estimation error."
+      ]
+    },
+    {
+      "id": "2",
+      "cues": [
+        "In a second world, the underlying effects differ between trials.",
+        "Watch each diamond move, carrying its estimate by the same distance.",
+        "Each trial keeps the same estimation error it had before."
+      ],
+      "hold": 0.8
+    },
+    {
+      "id": "3",
+      "cues": [
+        "Now hide the diamonds and connecting lines.",
+        "When we read trial reports, we see estimates and their uncertainty.",
+        "If trials are scarce or their estimates are imprecise,",
+        "quite different underlying effects can fit the observed results."
+      ]
+    },
+    {
+      "id": "4",
+      "cues": [
+        "A spread greater than expected can have several sources.",
+        "The trials may target different quantities, or have biased estimates.",
+        "Their standard errors may be too small.",
+        "The spread alone leaves the cause open."
+      ],
+      "hold": 0.8
+    }
+  ]
+}

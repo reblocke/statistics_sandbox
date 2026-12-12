@@ -1,0 +1,41 @@
+{
+  "title": "What if we conducted the same trial repeatedly?",
+  "beats": [
+    {
+      "id": "1",
+      "cues": [
+        "Imagine we know the true reduction is five percentage points.",
+        "Keep the population, design, sample size, and analysis the same.",
+        "Enroll new patients and randomize independently each time.",
+        "What pattern would the results make?"
+      ],
+      "hold": 2.7
+    },
+    {
+      "id": "2",
+      "cues": [
+        "Each dot is one trial estimate drawn from our statistical model.",
+        "Some estimates show a larger benefit, others a smaller one.",
+        "All come from trials with the same underlying effect.",
+        "After five hundred draws, we can see where the estimates cluster."
+      ]
+    },
+    {
+      "id": "3",
+      "cues": [
+        "The curve is the sampling distribution predicted by the model.",
+        "Its width reflects the standard error.",
+        "Now look at the interval below the curve, for one trial estimate.",
+        "From its dot to either end is about two standard errors."
+      ]
+    },
+    {
+      "id": "4",
+      "cues": [
+        "Independent trials measure the same quantity with sampling error.",
+        "We can use their uncertainty to anticipate how far estimates wander."
+      ],
+      "hold": 0.8
+    }
+  ]
+}

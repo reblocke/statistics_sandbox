@@ -1,0 +1,43 @@
+{
+  "title": "Did the second trial fail to replicate?",
+  "beats": [
+    {
+      "id": "1",
+      "cues": [
+        "Two hypothetical sepsis trials examine the same intervention.",
+        "Both compare mortality at twenty-eight days.",
+        "Trial A reports a statistically significant reduction.",
+        "Trial B does not.",
+        "Did the second trial fail to replicate?"
+      ],
+      "hold": 2.8
+    },
+    {
+      "id": "2",
+      "cues": [
+        "We could ask whether one trial enrolled sicker patients,",
+        "whether patients received treatment earlier,",
+        "or whether they had a different pattern of illness.",
+        "First, let's look at the estimates."
+      ]
+    },
+    {
+      "id": "3",
+      "cues": [
+        "The dots show mortality in the group assigned to treatment",
+        "minus mortality in the group assigned to control.",
+        "Both trials estimate a reduction of five percentage points.",
+        "The lines show the ninety-five percent confidence intervals.",
+        "Trial B has the wider interval. Its estimate is less precise."
+      ]
+    },
+    {
+      "id": "4",
+      "cues": [
+        "The dots line up exactly.",
+        "What difference between the estimated effects would we explain?"
+      ],
+      "hold": 2.6
+    }
+  ]
+}

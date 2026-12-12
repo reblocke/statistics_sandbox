@@ -1,0 +1,42 @@
+{
+  "title": "What would a common effect look like?",
+  "beats": [
+    {
+      "id": "1",
+      "cues": [
+        "Consider five trials of the same treatment on one plot.",
+        "We chose these values for the example.",
+        "Three trials reject the no-effect hypothesis in favor of benefit.",
+        "Two do not reject it.",
+        "Does this tell us whether their effects differ?"
+      ],
+      "hold": 2.8
+    },
+    {
+      "id": "2",
+      "cues": [
+        "Suppose for comparison that all five trials estimate a common effect.",
+        "Their standard errors are equal, so we give them equal weight.",
+        "The fitted common effect is a reduction of five percentage points.",
+        "Use that fitted value as the reference for the spread of the dots."
+      ]
+    },
+    {
+      "id": "3",
+      "cues": [
+        "The farthest estimates are three percentage points from that line.",
+        "The standard error in each trial is two and a half points.",
+        "Each confidence interval reaches about twice that far from its dot.",
+        "The standard error gives us a scale for judging those distances."
+      ]
+    },
+    {
+      "id": "4",
+      "cues": [
+        "Even with a common effect, estimates will spread out.",
+        "How surprising is the spread in this collection?"
+      ],
+      "hold": 2.8
+    }
+  ]
+}
