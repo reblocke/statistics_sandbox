@@ -1,0 +1,261 @@
+{
+  "picture": "covariate-adjustment.mp4",
+  "movie_sha256": "5e91fa9f38238879e5bc1b0f9b8119a3eb71d6a0b6a54b7dd4757f7a6c6de68d",
+  "opening": {
+    "film_frame": 770,
+    "raw_pixels_per_g_dL": 222.75,
+    "residual_pixels_per_g_dL": 222.75,
+    "raw_ranges_g_dL": [
+      1.3154,
+      0.9158
+    ],
+    "residual_ranges_g_dL": [
+      0.2155,
+      0.4175
+    ]
+  },
+  "six_draws": {
+    "raw-randomization-se": {
+      "film_frame": 1970,
+      "g_dL": {
+        "AD": 0.99943,
+        "BC": 0.99943,
+        "AB": -0.10019,
+        "CD": 2.1,
+        "AC": 0.79924,
+        "BD": 1.19962
+      },
+      "se_from_positions": 0.6455708573404024
+    },
+    "adjusted-randomization-se": {
+      "film_frame": 2320,
+      "g_dL": {
+        "AD": 0.99943,
+        "BC": 0.99943,
+        "AB": 0.89886,
+        "CD": 1.1,
+        "AC": 1.30019,
+        "BD": 0.69962
+      },
+      "se_from_positions": 0.1828346762712758
+    }
+  },
+  "partition": {
+    "widths_pixels": {
+      "whole": 894,
+      "predicted": 447,
+      "residual": 448,
+      "remaining_estimate_variance": 448
+    },
+    "film_frames": {
+      "within-arm-outcome-variance": 2815,
+      "half-within-arm-variance": 2929,
+      "residual-to-estimate-variance": 3044
+    }
+  },
+  "enrollment": {
+    "movie_sha256": "5e91fa9f38238879e5bc1b0f9b8119a3eb71d6a0b6a54b7dd4757f7a6c6de68d",
+    "marks_sha256": "6445908d2705ba4a73a4903f102b6f61cf07afb37f6416b8085c1cefdcc7032a",
+    "calibrated_axis": {
+      "labels": [
+        0,
+        0.5,
+        1
+      ],
+      "tick_centers_px": [
+        859.5,
+        1226.5,
+        1594.0
+      ],
+      "zero_x_px": 859.4166666666667,
+      "pixels_per_unit": 734.5,
+      "max_tick_fit_error_px": 0.167
+    },
+    "settled": {
+      "starting": {
+        "film_frame": 2719,
+        "local_frame": 155,
+        "unadjusted_se": 1.00011,
+        "adjusted_se": 1.00011,
+        "printed_labels": {
+          "unadjusted_n": "1,000",
+          "adjusted_n": "1,000",
+          "unadjusted_se": "1.00",
+          "adjusted_se": "1.00"
+        }
+      },
+      "only_adjusted_changes": {
+        "film_frame": 3229,
+        "local_frame": 665,
+        "unadjusted_se": 1.00011,
+        "adjusted_se": 0.7074,
+        "printed_labels": {
+          "unadjusted_n": "1,000",
+          "adjusted_n": "1,000",
+          "unadjusted_se": "1.00",
+          "adjusted_se": "0.71"
+        }
+      },
+      "same_precision": {
+        "film_frame": 3491,
+        "local_frame": 927,
+        "unadjusted_se": 0.7074,
+        "adjusted_se": 0.7074,
+        "printed_labels": {
+          "unadjusted_n": "2,000",
+          "adjusted_n": "1,000",
+          "unadjusted_se": "0.71",
+          "adjusted_se": "0.71"
+        }
+      }
+    },
+    "enrollment_motion": {
+      "first_film_frame": 3444,
+      "last_film_frame": 3489,
+      "frames_checked": 46,
+      "distinct_unadjusted_values_to_2dp": 25,
+      "maximum_frame_change": 0.01634,
+      "max_adjusted_deviation_from_sqrt_half": 0.00029,
+      "intermediate_enrollment_labels": [
+        {
+          "film_frame": 3460,
+          "displayed_unadjusted_n": 1186,
+          "displayed_relative_se": "0.92",
+          "measured_relative_se": 0.91843
+        },
+        {
+          "film_frame": 3470,
+          "displayed_unadjusted_n": 1688,
+          "displayed_relative_se": "0.77",
+          "measured_relative_se": 0.77002
+        },
+        {
+          "film_frame": 3479,
+          "displayed_unadjusted_n": 1948,
+          "displayed_relative_se": "0.72",
+          "measured_relative_se": 0.71829
+        }
+      ]
+    },
+    "question_hold": {
+      "frames_checked": 136,
+      "max_departure_from_reference_se": 0.00011
+    }
+  },
+  "sepsis": {
+    "usual-care-forecasts-fixed": {
+      "film_frame": 3568,
+      "previous_se_row_pixels": 0
+    },
+    "observed-risk-difference": {
+      "film_frame": 3784,
+      "previous_se_row_pixels": 0,
+      "printed_percentages": {
+        "forecast_treated": "35%",
+        "forecast_control": "30%",
+        "observed_treated": "29%",
+        "observed_control": "30%"
+      }
+    },
+    "estimator-specific-interval": {
+      "film_frame": 4160,
+      "previous_se_row_pixels": 0
+    }
+  },
+  "closing": {
+    "movie_sha256": "5e91fa9f38238879e5bc1b0f9b8119a3eb71d6a0b6a54b7dd4757f7a6c6de68d",
+    "marks_sha256": "bed5f4958fad4ea40c756fc02b29afbddd803ce2c5e1dbd6ec9d93264d939505",
+    "calibrated_axis": {
+      "labels": [
+        -1.5,
+        -1,
+        -0.5,
+        0,
+        0.5,
+        1,
+        1.5
+      ],
+      "tick_centers_px": [
+        466.5,
+        682.0,
+        897.0,
+        1112.0,
+        1327.0,
+        1542.5,
+        1757.5
+      ],
+      "zero_x_px": 1112.071428571429,
+      "pixels_per_unit": 430.2857142857145,
+      "max_tick_fit_error_px": 0.214
+    },
+    "settled": {
+      "both-hemoglobin-estimates-zero": {
+        "film_frame": 4600,
+        "local_frame": 360,
+        "unadjusted_estimate": 0.001,
+        "adjusted_estimate": -0.00017,
+        "prespecified_rise": 0.99917
+      },
+      "wide-interval-includes-rise": {
+        "film_frame": 4756,
+        "local_frame": 516,
+        "unadjusted_estimate": 0.001,
+        "adjusted_estimate": -0.00017,
+        "prespecified_rise": 0.99917,
+        "unadjusted_interval": [
+          -1.20053,
+          1.2002
+        ]
+      },
+      "adjusted-interval-contracts": {
+        "film_frame": 4947,
+        "local_frame": 707,
+        "unadjusted_estimate": 0.001,
+        "adjusted_estimate": -0.00017,
+        "prespecified_rise": 0.99917,
+        "unadjusted_interval": [
+          -1.20053,
+          1.2002
+        ],
+        "adjusted_interval": [
+          -0.8496,
+          0.84927
+        ]
+      },
+      "smaller-rises-zero-and-falls": {
+        "film_frame": 5146,
+        "local_frame": 906,
+        "unadjusted_estimate": 0.001,
+        "adjusted_estimate": -0.00017,
+        "prespecified_rise": 0.99917,
+        "unadjusted_interval": [
+          -1.20053,
+          1.2002
+        ],
+        "adjusted_interval": [
+          -0.8496,
+          0.84927
+        ],
+        "printed_endpoints": {
+          "wide_left": "-1.20",
+          "wide_right": "+1.20",
+          "narrow_left": "-0.85",
+          "narrow_right": "+0.85"
+        },
+        "printed_labels": {
+          "zero": "Both at 0.00",
+          "reference": "+1.00 g/dL",
+          "contrast": "Liberal minus restrictive transfusion (g/dL)",
+          "outcome": "Mean hemoglobin at 24 hours",
+          "confidence_level": "Two-sided 95% confidence intervals"
+        }
+      }
+    },
+    "contraction_motion": {
+      "first_film_frame": 4898,
+      "last_film_frame": 4945,
+      "frames_checked": 48,
+      "max_midpoint_drift_g_per_dL": 0.001
+    }
+  }
+}

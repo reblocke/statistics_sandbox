@@ -1,0 +1,38 @@
+[
+  {
+    "edition": "signposted-4m33",
+    "clean_sha256": "14ddd95aaf7b7cab72d46bf971b37ec83519aae9383b36f35e7cff6b009658a6",
+    "captioned_sha256": "8f8b2e87782cdf50b5bb55b368eac3054bfd63ab7a7f6445801441f26c72eeca",
+    "duration": 273.96666666666664,
+    "verified_files": 10,
+    "both_movies_decoded": true,
+    "exact_arithmetic_and_reveal_replay": true
+  },
+  {
+    "edition": "4m33",
+    "clean_sha256": "aa73cc76ab35103c14c09628a8b375da89567aed34ea27bdfbaef054ed7eaada",
+    "captioned_sha256": "4cc96f1b1ef9544f0dcdf44814e2b4b220693ef3504acd57e4d823f8fc965031",
+    "duration": 273.3,
+    "verified_files": 10,
+    "both_movies_decoded": true,
+    "exact_arithmetic_and_reveal_replay": true
+  },
+  {
+    "edition": "6m35",
+    "clean_sha256": "273419de8f14fe1249608f0a63705509dd6427d9d2a330866bd1ad1755c8e9a9",
+    "captioned_sha256": "7f633252a5eb92595a747fb627d5ac96feaab17162d2ea1fc380c4a7d694a7e5",
+    "duration": 395.3666666666667,
+    "verified_files": 10,
+    "both_movies_decoded": true,
+    "exact_arithmetic_and_reveal_replay": true
+  },
+  {
+    "edition": "8m05",
+    "clean_sha256": "b6f399907a2a952ad955c5ffee417a6586a5122dcf18256044988b569a8bd2ba",
+    "captioned_sha256": "3060df386a71641b21fe45c3a816f215cd74a6ca755cf9ec10c9e0aef2935ce7",
+    "duration": 485.7,
+    "verified_files": 8,
+    "both_movies_decoded": true,
+    "exact_arithmetic_and_reveal_replay": true
+  }
+]

@@ -1,0 +1,703 @@
+{
+  "duration": 174.96666666666667,
+  "editorial_timing": {
+    "runtime_seconds": 174.96666666666667,
+    "opening_sequence": {
+      "equal-baseline-question": {
+        "speech_start_seconds": 0.12,
+        "speech_end_seconds": 5.93,
+        "reveal_seconds": 0
+      },
+      "equal-baseline-means": {
+        "speech_start_seconds": 0.12,
+        "speech_end_seconds": 5.93,
+        "reveal_seconds": 0
+      },
+      "observed-arm-means": {
+        "speech_start_seconds": 6.31,
+        "speech_end_seconds": 9.85,
+        "reveal_seconds": 6.767
+      },
+      "raw-plus-one": {
+        "speech_start_seconds": 6.31,
+        "speech_end_seconds": 9.85,
+        "reveal_seconds": 7.067
+      },
+      "prespecified-forecast": {
+        "speech_start_seconds": 10.37,
+        "speech_end_seconds": 14.45,
+        "reveal_seconds": 10.367
+      },
+      "treated-residuals": {
+        "speech_start_seconds": 14.9,
+        "speech_end_seconds": 20.0,
+        "reveal_seconds": 16.767
+      },
+      "control-residuals": {
+        "speech_start_seconds": 20.14,
+        "speech_end_seconds": 23.77,
+        "reveal_seconds": 21.633
+      },
+      "both-arms-recentered": {
+        "speech_start_seconds": 20.14,
+        "speech_end_seconds": 23.77,
+        "reveal_seconds": 21.633
+      },
+      "within-arm-spread-contracts": {
+        "speech_start_seconds": 24.46,
+        "speech_end_seconds": 27.76,
+        "reveal_seconds": 25.6
+      },
+      "unchanged-plus-one": {
+        "speech_start_seconds": 27.9,
+        "speech_end_seconds": 30.38,
+        "reveal_seconds": 28.267
+      }
+    }
+  },
+  "verification_inputs_sha256": "d792fbfb5df64051bd19f20fe9a2bd39319a522233884840cb41dfc63d5623e3",
+  "chapters": 5,
+  "cues": 45,
+  "decoded": {
+    "covariate-adjustment.mp4": "complete decode exit 0",
+    "covariate-adjustment.captioned.mp4": "complete decode exit 0"
+  },
+  "spoken_words": 579,
+  "active_speech_wpm": 221.2,
+  "max_caption_characters_per_second": 17.0,
+  "captioned_and_clean_audio_fingerprint": "SHA256=8cff7813db9f8004e91ee61d5f840322be7c778e5ceeff7e43d1b9c537784a1b",
+  "burned_caption_scan": {
+    "frames_scanned": 5249,
+    "cues_checked": 45,
+    "max_changed_pixels_above_caption_zone": 0
+  },
+  "voice_settings": [
+    "macOS say (Samantha, 200 requested wpm; tempo 1.1)"
+  ],
+  "sampled_caption_alignment": [
+    {
+      "chapter": "01",
+      "index": 1,
+      "text": "Randomize four patients to transfusion or usual care. If both arms start at the same mean, can we still gain precision?",
+      "start_offset_ms": 0.0,
+      "start_correlation": 1.0,
+      "end_offset_ms": 45.0,
+      "end_correlation": 0.9998
+    },
+    {
+      "chapter": "01",
+      "index": 4,
+      "text": "Set each forecast to zero. Keep how far above or below it the patient finished. This is covariate adjustment.",
+      "start_offset_ms": -10.0,
+      "start_correlation": 1.0,
+      "end_offset_ms": 45.0,
+      "end_correlation": 0.9994
+    },
+    {
+      "chapter": "01",
+      "index": 7,
+      "text": "The treatment difference stays at one gram per deciliter.",
+      "start_offset_ms": 0.0,
+      "start_correlation": 1.0,
+      "end_offset_ms": 45.0,
+      "end_correlation": 0.9999
+    },
+    {
+      "chapter": "02",
+      "index": 1,
+      "text": "Why subtract a gap in a fixed forecast that can be wrong?",
+      "start_offset_ms": 0.0,
+      "start_correlation": 0.9999,
+      "end_offset_ms": 45.0,
+      "end_correlation": 0.9997
+    },
+    {
+      "chapter": "02",
+      "index": 4,
+      "text": "Every draw and its reverse are equally likely, so the gaps average zero.",
+      "start_offset_ms": 0.0,
+      "start_correlation": 1.0,
+      "end_offset_ms": 45.0,
+      "end_correlation": 0.9994
+    },
+    {
+      "chapter": "02",
+      "index": 6,
+      "text": "Subtract a fixed multiple of that zero-mean gap, and it stays there.",
+      "start_offset_ms": -10.0,
+      "start_correlation": 0.9998,
+      "end_offset_ms": 45.0,
+      "end_correlation": 0.9998
+    },
+    {
+      "chapter": "03",
+      "index": 1,
+      "text": "Here we can see both outcomes for each made-up patient.",
+      "start_offset_ms": -30.0,
+      "start_correlation": 1.0,
+      "end_offset_ms": 45.0,
+      "end_correlation": 0.9996
+    },
+    {
+      "chapter": "03",
+      "index": 5,
+      "text": "The standard deviation of all six is the exact standard error. Here it's point six five grams per deciliter.",
+      "start_offset_ms": 0.0,
+      "start_correlation": 0.9999,
+      "end_offset_ms": 45.0,
+      "end_correlation": 0.9999
+    },
+    {
+      "chapter": "03",
+      "index": 9,
+      "text": "Baseline helped us predict follow-up, so the same patients give a more precise estimate.",
+      "start_offset_ms": 0.0,
+      "start_correlation": 0.9999,
+      "end_offset_ms": 106.5,
+      "end_correlation": 0.9997
+    },
+    {
+      "chapter": "04",
+      "index": 1,
+      "text": "Set the four patients aside for this planning model. How does explained variance change precision?",
+      "start_offset_ms": -10.0,
+      "start_correlation": 1.0,
+      "end_offset_ms": 45.0,
+      "end_correlation": 0.9996
+    },
+    {
+      "chapter": "04",
+      "index": 8,
+      "text": "Now two thousand give the same precision as one thousand with the forecast.",
+      "start_offset_ms": 0.0,
+      "start_correlation": 1.0,
+      "end_offset_ms": 45.0,
+      "end_correlation": 0.999
+    },
+    {
+      "chapter": "04",
+      "index": 15,
+      "text": "Use an interval that fits the estimator and trial design.",
+      "start_offset_ms": 0.0,
+      "start_correlation": 1.0,
+      "end_offset_ms": 45.0,
+      "end_correlation": 0.9997
+    },
+    {
+      "chapter": "05",
+      "index": 1,
+      "text": "In a new trial, suppose we compare liberal and restrictive transfusion.",
+      "start_offset_ms": 0.0,
+      "start_correlation": 1.0,
+      "end_offset_ms": 45.0,
+      "end_correlation": 0.9996
+    },
+    {
+      "chapter": "05",
+      "index": 5,
+      "text": "The unadjusted two-sided ninety-five percent interval runs from minus one point two to plus one point two.",
+      "start_offset_ms": 0.0,
+      "start_correlation": 1.0,
+      "end_offset_ms": 45.0,
+      "end_correlation": 0.9999
+    },
+    {
+      "chapter": "05",
+      "index": 8,
+      "text": "A smaller rise, zero or a fall can still fit these data.",
+      "start_offset_ms": 0.0,
+      "start_correlation": 1.0,
+      "end_offset_ms": 45.0,
+      "end_correlation": 0.9998
+    }
+  ],
+  "loudness": {
+    "input_i": "-18.08",
+    "input_tp": "-2.89",
+    "input_lra": "1.90",
+    "input_thresh": "-28.19",
+    "output_i": "-23.97",
+    "output_tp": "-8.76",
+    "output_lra": "1.80",
+    "output_thresh": "-34.07",
+    "normalization_type": "dynamic",
+    "target_offset": "-0.03"
+  },
+  "python": "3.11.18",
+  "manim": "Manim Community v0.19.0",
+  "ffmpeg": "ffmpeg version 9.0.2 Copyright (c) 2000-2026 the FFmpeg developers",
+  "ffprobe": "ffprobe version 9.0.2 Copyright (c) 2007-2026 the FFmpeg developers",
+  "media": {
+    "covariate-adjustment.mp4": {
+      "streams": [
+        {
+          "index": 0,
+          "codec_name": "h264",
+          "codec_long_name": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+          "profile": "High",
+          "codec_type": "video",
+          "codec_tag_string": "avc1",
+          "codec_tag": "0x31637661",
+          "mime_codec_string": "avc1.640028",
+          "width": 1920,
+          "height": 1080,
+          "coded_width": 1920,
+          "coded_height": 1080,
+          "has_b_frames": 2,
+          "pix_fmt": "yuv420p",
+          "level": 40,
+          "chroma_location": "left",
+          "field_order": "progressive",
+          "is_avc": "true",
+          "nal_length_size": "4",
+          "id": "0x1",
+          "r_frame_rate": "30/1",
+          "avg_frame_rate": "30/1",
+          "time_base": "1/90000",
+          "start_pts": 0,
+          "start_time": "0.000000",
+          "duration_ts": 15747000,
+          "duration": "174.966667",
+          "bit_rate": "356764",
+          "bits_per_raw_sample": "8",
+          "nb_frames": "5249",
+          "extradata_size": 47,
+          "disposition": {
+            "default": 1,
+            "dub": 0,
+            "original": 0,
+            "comment": 0,
+            "lyrics": 0,
+            "karaoke": 0,
+            "forced": 0,
+            "hearing_impaired": 0,
+            "visual_impaired": 0,
+            "clean_effects": 0,
+            "attached_pic": 0,
+            "timed_thumbnails": 0,
+            "non_diegetic": 0,
+            "captions": 0,
+            "descriptions": 0,
+            "metadata": 0,
+            "dependent": 0,
+            "still_image": 0,
+            "multilayer": 0
+          },
+          "tags": {
+            "language": "und",
+            "handler_name": "VideoHandler"
+          }
+        },
+        {
+          "index": 1,
+          "codec_name": "aac",
+          "codec_long_name": "AAC (Advanced Audio Coding)",
+          "profile": "LC",
+          "codec_type": "audio",
+          "codec_tag_string": "mp4a",
+          "codec_tag": "0x6134706d",
+          "mime_codec_string": "mp4a.40.2",
+          "sample_fmt": "fltp",
+          "sample_rate": "48000",
+          "channels": 1,
+          "channel_layout": "mono",
+          "bits_per_sample": 0,
+          "initial_padding": 1024,
+          "id": "0x2",
+          "r_frame_rate": "0/0",
+          "avg_frame_rate": "0/0",
+          "time_base": "1/48000",
+          "start_pts": 0,
+          "start_time": "0.000000",
+          "duration_ts": 8398400,
+          "duration": "174.966667",
+          "bit_rate": "125504",
+          "nb_frames": "8203",
+          "extradata_size": 5,
+          "disposition": {
+            "default": 1,
+            "dub": 0,
+            "original": 0,
+            "comment": 0,
+            "lyrics": 0,
+            "karaoke": 0,
+            "forced": 0,
+            "hearing_impaired": 0,
+            "visual_impaired": 0,
+            "clean_effects": 0,
+            "attached_pic": 0,
+            "timed_thumbnails": 0,
+            "non_diegetic": 0,
+            "captions": 0,
+            "descriptions": 0,
+            "metadata": 0,
+            "dependent": 0,
+            "still_image": 0,
+            "multilayer": 0
+          },
+          "tags": {
+            "language": "und",
+            "handler_name": "SoundHandler"
+          }
+        },
+        {
+          "index": 2,
+          "codec_name": "bin_data",
+          "codec_long_name": "binary data",
+          "codec_type": "data",
+          "codec_tag_string": "text",
+          "codec_tag": "0x74786574",
+          "id": "0x3",
+          "r_frame_rate": "0/0",
+          "avg_frame_rate": "0/0",
+          "time_base": "1/720000",
+          "start_pts": 0,
+          "start_time": "0.000000",
+          "duration_ts": 125976000,
+          "duration": "174.966667",
+          "bit_rate": "12",
+          "nb_frames": "5",
+          "extradata_size": 63,
+          "disposition": {
+            "default": 0,
+            "dub": 0,
+            "original": 0,
+            "comment": 0,
+            "lyrics": 0,
+            "karaoke": 0,
+            "forced": 0,
+            "hearing_impaired": 0,
+            "visual_impaired": 0,
+            "clean_effects": 0,
+            "attached_pic": 0,
+            "timed_thumbnails": 0,
+            "non_diegetic": 0,
+            "captions": 0,
+            "descriptions": 0,
+            "metadata": 0,
+            "dependent": 0,
+            "still_image": 0,
+            "multilayer": 0
+          },
+          "tags": {
+            "language": "eng",
+            "handler_name": "SubtitleHandler"
+          }
+        }
+      ],
+      "chapters": [
+        {
+          "id": 0,
+          "time_base": "1/720000",
+          "start": 0,
+          "start_time": "0.000000",
+          "end": 22536000,
+          "end_time": "31.300000",
+          "tags": {
+            "title": "Can precision improve when both groups start alike?"
+          }
+        },
+        {
+          "id": 1,
+          "time_base": "1/720000",
+          "start": 22536000,
+          "start_time": "31.300000",
+          "end": 37272000,
+          "end_time": "51.766667",
+          "tags": {
+            "title": "Why can we subtract a forecast gap?"
+          }
+        },
+        {
+          "id": 2,
+          "time_base": "1/720000",
+          "start": 37272000,
+          "start_time": "51.766667",
+          "end": 61536000,
+          "end_time": "85.466667",
+          "tags": {
+            "title": "How much do the six estimates vary?"
+          }
+        },
+        {
+          "id": 3,
+          "time_base": "1/720000",
+          "start": 61536000,
+          "start_time": "85.466667",
+          "end": 101760000,
+          "end_time": "141.333333",
+          "tags": {
+            "title": "How does explained variance change precision?"
+          }
+        },
+        {
+          "id": 4,
+          "time_base": "1/720000",
+          "start": 101760000,
+          "start_time": "141.333333",
+          "end": 125976000,
+          "end_time": "174.966667",
+          "tags": {
+            "title": "Could either analysis rule out a 1 g/dL rise?"
+          }
+        }
+      ],
+      "format": {
+        "filename": "covariate-adjustment.mp4",
+        "nb_streams": 3,
+        "nb_programs": 0,
+        "nb_stream_groups": 0,
+        "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+        "format_long_name": "QuickTime / MOV",
+        "start_time": "0.000000",
+        "duration": "174.966667",
+        "size": "10741976",
+        "bit_rate": "491155",
+        "probe_score": 100,
+        "tags": {
+          "major_brand": "isom",
+          "minor_version": "512",
+          "compatible_brands": "isomiso2avc1mp41",
+          "title": "Why adjust for covariates in a randomized trial?",
+          "encoder": "Lavf63.1.102"
+        }
+      }
+    },
+    "covariate-adjustment.captioned.mp4": {
+      "streams": [
+        {
+          "index": 0,
+          "codec_name": "h264",
+          "codec_long_name": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+          "profile": "High",
+          "codec_type": "video",
+          "codec_tag_string": "avc1",
+          "codec_tag": "0x31637661",
+          "mime_codec_string": "avc1.640028",
+          "width": 1920,
+          "height": 1080,
+          "coded_width": 1920,
+          "coded_height": 1080,
+          "has_b_frames": 2,
+          "pix_fmt": "yuv420p",
+          "level": 40,
+          "chroma_location": "left",
+          "field_order": "progressive",
+          "is_avc": "true",
+          "nal_length_size": "4",
+          "id": "0x1",
+          "r_frame_rate": "30/1",
+          "avg_frame_rate": "30/1",
+          "time_base": "1/15360",
+          "start_pts": 0,
+          "start_time": "0.000000",
+          "duration_ts": 2687488,
+          "duration": "174.966667",
+          "bit_rate": "268497",
+          "bits_per_raw_sample": "8",
+          "nb_frames": "5249",
+          "extradata_size": 46,
+          "disposition": {
+            "default": 1,
+            "dub": 0,
+            "original": 0,
+            "comment": 0,
+            "lyrics": 0,
+            "karaoke": 0,
+            "forced": 0,
+            "hearing_impaired": 0,
+            "visual_impaired": 0,
+            "clean_effects": 0,
+            "attached_pic": 0,
+            "timed_thumbnails": 0,
+            "non_diegetic": 0,
+            "captions": 0,
+            "descriptions": 0,
+            "metadata": 0,
+            "dependent": 0,
+            "still_image": 0,
+            "multilayer": 0
+          },
+          "tags": {
+            "language": "und",
+            "handler_name": "VideoHandler",
+            "encoder": "Lavc63.1.102 libx264"
+          }
+        },
+        {
+          "index": 1,
+          "codec_name": "aac",
+          "codec_long_name": "AAC (Advanced Audio Coding)",
+          "profile": "LC",
+          "codec_type": "audio",
+          "codec_tag_string": "mp4a",
+          "codec_tag": "0x6134706d",
+          "mime_codec_string": "mp4a.40.2",
+          "sample_fmt": "fltp",
+          "sample_rate": "48000",
+          "channels": 1,
+          "channel_layout": "mono",
+          "bits_per_sample": 0,
+          "initial_padding": 1024,
+          "id": "0x2",
+          "r_frame_rate": "0/0",
+          "avg_frame_rate": "0/0",
+          "time_base": "1/48000",
+          "start_pts": 0,
+          "start_time": "0.000000",
+          "duration_ts": 8398400,
+          "duration": "174.966667",
+          "bit_rate": "125504",
+          "nb_frames": "8203",
+          "extradata_size": 5,
+          "disposition": {
+            "default": 1,
+            "dub": 0,
+            "original": 0,
+            "comment": 0,
+            "lyrics": 0,
+            "karaoke": 0,
+            "forced": 0,
+            "hearing_impaired": 0,
+            "visual_impaired": 0,
+            "clean_effects": 0,
+            "attached_pic": 0,
+            "timed_thumbnails": 0,
+            "non_diegetic": 0,
+            "captions": 0,
+            "descriptions": 0,
+            "metadata": 0,
+            "dependent": 0,
+            "still_image": 0,
+            "multilayer": 0
+          },
+          "tags": {
+            "language": "und",
+            "handler_name": "SoundHandler"
+          }
+        },
+        {
+          "index": 2,
+          "codec_name": "bin_data",
+          "codec_long_name": "binary data",
+          "codec_type": "data",
+          "codec_tag_string": "text",
+          "codec_tag": "0x74786574",
+          "id": "0x3",
+          "r_frame_rate": "0/0",
+          "avg_frame_rate": "0/0",
+          "time_base": "1/48000",
+          "start_pts": 0,
+          "start_time": "0.000000",
+          "duration_ts": 8398400,
+          "duration": "174.966667",
+          "bit_rate": "12",
+          "nb_frames": "5",
+          "extradata_size": 63,
+          "disposition": {
+            "default": 0,
+            "dub": 0,
+            "original": 0,
+            "comment": 0,
+            "lyrics": 0,
+            "karaoke": 0,
+            "forced": 0,
+            "hearing_impaired": 0,
+            "visual_impaired": 0,
+            "clean_effects": 0,
+            "attached_pic": 0,
+            "timed_thumbnails": 0,
+            "non_diegetic": 0,
+            "captions": 0,
+            "descriptions": 0,
+            "metadata": 0,
+            "dependent": 0,
+            "still_image": 0,
+            "multilayer": 0
+          },
+          "tags": {
+            "language": "eng",
+            "handler_name": "SubtitleHandler"
+          }
+        }
+      ],
+      "chapters": [
+        {
+          "id": 0,
+          "time_base": "1/48000",
+          "start": 0,
+          "start_time": "0.000000",
+          "end": 1502400,
+          "end_time": "31.300000",
+          "tags": {
+            "title": "Can precision improve when both groups start alike?"
+          }
+        },
+        {
+          "id": 1,
+          "time_base": "1/48000",
+          "start": 1502400,
+          "start_time": "31.300000",
+          "end": 2484800,
+          "end_time": "51.766667",
+          "tags": {
+            "title": "Why can we subtract a forecast gap?"
+          }
+        },
+        {
+          "id": 2,
+          "time_base": "1/48000",
+          "start": 2484800,
+          "start_time": "51.766667",
+          "end": 4102400,
+          "end_time": "85.466667",
+          "tags": {
+            "title": "How much do the six estimates vary?"
+          }
+        },
+        {
+          "id": 3,
+          "time_base": "1/48000",
+          "start": 4102400,
+          "start_time": "85.466667",
+          "end": 6784000,
+          "end_time": "141.333333",
+          "tags": {
+            "title": "How does explained variance change precision?"
+          }
+        },
+        {
+          "id": 4,
+          "time_base": "1/48000",
+          "start": 6784000,
+          "start_time": "141.333333",
+          "end": 8398400,
+          "end_time": "174.966667",
+          "tags": {
+            "title": "Could either analysis rule out a 1 g/dL rise?"
+          }
+        }
+      ],
+      "format": {
+        "filename": "covariate-adjustment.captioned.mp4",
+        "nb_streams": 3,
+        "nb_programs": 0,
+        "nb_stream_groups": 0,
+        "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+        "format_long_name": "QuickTime / MOV",
+        "start_time": "0.000000",
+        "duration": "174.966667",
+        "size": "8811867",
+        "bit_rate": "402904",
+        "probe_score": 100,
+        "tags": {
+          "major_brand": "isom",
+          "minor_version": "512",
+          "compatible_brands": "isomiso2avc1mp41",
+          "title": "Why adjust for covariates in a randomized trial?",
+          "encoder": "Lavf63.1.102"
+        }
+      }
+    }
+  }
+}
