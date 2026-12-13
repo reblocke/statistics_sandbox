@@ -121,6 +121,18 @@ class RepeatedTrials(unittest.TestCase):
         with self.assertRaises(ValueError):
             density_histogram([10.1], *AXES["mortality"], 1)
 
+    def test_fourth_trial_crosses_into_the_central_region(self):
+        cutoff = Z * SAMPLING_SE
+        self.assertAlmostEqual(cutoff, 3.49795532, places=7)
+        draws = estimator_draws()
+        self.assertTrue(all(value < -cutoff for value in draws[:3]))
+        self.assertTrue(-cutoff < draws[3] < cutoff)
+        for value in (*draws[:16], cutoff + .01, -cutoff - .01):
+            self.assertEqual(Estimate(value, SAMPLING_SE).rejects, abs(value) > cutoff)
+        first = Estimate(draws[0], SAMPLING_SE)
+        self.assertEqual(tuple(round(x, 2) for x in first.interval), (-9.33, -2.33))
+        self.assertAlmostEqual((first.interval[1]-first.interval[0]) / (2*Z), SAMPLING_SE)
+
 
 class CommonEffectExamples(unittest.TestCase):
     def test_repeated_collections_refit_every_common_mean(self):
@@ -148,13 +160,18 @@ class CommonEffectExamples(unittest.TestCase):
 
     def test_forest_motion_holds_votes_fit_and_precision_constant(self):
         a, b = COLLECTIONS["A"], COLLECTIONS["B"]
-        for fraction in (0, .25, .50, .75, 1):
+        for fraction in (0, .25, .50, .60, .75, 1):
             trials = [Estimate(left.value + fraction * (right.value-left.value), left.se)
                       for left, right in zip(a, b)]
             fit = fit_common_effect(trials)
             self.assertEqual(vote_counts(trials), (3, 2, 0))
             self.assertAlmostEqual(fit.estimate.value, -5)
             self.assertAlmostEqual(fit.estimate.se, 2.5/math.sqrt(5))
+            if fraction == .60:
+                self.assertEqual(trials[0].value, -11)
+                half_width = (trials[0].interval[1] - trials[0].interval[0]) / 2
+                self.assertAlmostEqual(half_width/Z, 2.5)
+                self.assertAlmostEqual(abs(trials[0].value - fit.estimate.value) / (half_width/Z), 2.4)
 
     def test_same_votes_mean_and_precision(self):
         cases = {

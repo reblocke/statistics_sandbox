@@ -1,41 +1,17 @@
 {
-  "title": "Do these trials disagree?",
+  "title": "The journal-club claim",
   "beats": [
     {
       "id": "1",
       "cues": [
-        "Two trials tested one sepsis treatment and counted deaths by day twenty-eight.",
-        "Trial A reported a significant result. Trial B did not.",
-        "Were patients sicker in one trial? Did treatment start earlier?",
-        "How far apart would you expect their estimates to be?"
+        "Two randomized trials of the same sepsis treatment come up at journal club.",
+        "Only trial A reports a significant difference in deaths by day twenty-eight.",
+        "A colleague concludes that the treatment worked differently in the two trials.",
+        "Were patients sicker in one trial? Did treatment start later?",
+        "From those two verdicts, how far apart would you expect the estimates to be?"
       ],
-      "hold": 3.0
-    },
-    {
-      "id": "2",
-      "cues": [
-        "With treatment, both trials estimate five fewer deaths per hundred.",
-        "Give B the same precision as A.",
-        "Now widen its interval to its reported width.",
-        "Its dot stays still as the interval crosses zero and the label changes."
-      ],
-      "pauses": {"1": 1.1},
-      "hold": 1.2
-    },
-    {
-      "id": "3",
-      "cues": [
-        "Now consider trials C and D. Both report nonsignificant results.",
-        "Would you expect their estimates to be close?",
-        "C estimates four and a half fewer deaths per hundred.",
-        "D estimates four and a half more. The gap is nine percentage points.",
-        "How much could estimates differ by chance?"
-      ],
-      "pauses": {
-        "2": 2.9,
-        "4": 0.95
-      },
-      "hold": 0.85
+      "pauses": {"3": 0.4},
+      "hold": 2.7
     }
   ]
 }

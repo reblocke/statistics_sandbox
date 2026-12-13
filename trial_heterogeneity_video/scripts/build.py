@@ -35,11 +35,11 @@ CHAPTERS = ("01", "02", "03", "04", "05")
 SIZES = {"preview": (854, 480), "final": (1920, 1080)}
 SHARED_PICTURE_FILES = ("__init__.py", "scenes.py", "style.py", "model.py", "fixtures.json")
 CHAPTER_PICTURE_FILES = {
-    "01": ("pairs.py",),
-    "02": ("sampling_chapters.py",),
-    "03": ("pairs.py",),
+    "01": ("journal_club.py",),
+    "02": ("pairs.py", "journal_club.py"),
+    "03": ("sampling_chapters.py",),
     "04": ("forest_chapters.py",),
-    "05": ("closing.py",),
+    "05": ("closing.py", "journal_club.py"),
 }
 NAME = "trial-heterogeneity"
 TITLE = "Conflicting trials or conflicting interpretations?"

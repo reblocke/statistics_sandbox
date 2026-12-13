@@ -4,35 +4,22 @@
     {
       "id": "1",
       "cues": [
-        "In this example, diamonds mark underlying effects.",
-        "Dots mark trial estimates.",
-        "Move the diamonds, keeping each estimation error fixed.",
-        "Real trials reveal estimates and intervals."
-      ]
+        "Back at journal club, both trials estimated five fewer deaths per hundred.",
+        "Their different precision explains the two verdicts.",
+        "How much spread would sampling predict under one common effect?",
+        "The rarer the spread, the more reason to investigate.",
+        "Could bias, understated uncertainty, or differing effects explain the excess?",
+        "Independent evidence may link benefit to severity even if one effect fits."
+      ],
+      "pauses": {"3": 0.8},
+      "hold": 0.45
     },
     {
       "id": "2",
       "cues": [
-        "Excess spread could reflect bias or underestimated uncertainty.",
-        "Could illness severity or treatment timing change the effect?",
-        "Independent evidence can support either, even when a common effect fits."
-      ]
-    },
-    {
-      "id": "3",
-      "cues": [
-        "What spread did we observe?",
-        "What spread would sampling predict?",
-        "What, if anything, still needs explaining?"
-      ],
-      "hold": 0.65
-    },
-    {
-      "id": "4",
-      "cues": [
         "Establish the phenomenon before explaining it."
       ],
-      "hold": 1.6
+      "hold": 1.5
     }
   ]
 }

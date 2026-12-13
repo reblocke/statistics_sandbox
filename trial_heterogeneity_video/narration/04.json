@@ -1,69 +1,51 @@
 {
-  "title": "How much spread would one effect predict?",
+  "title": "How much spread would sampling predict?",
   "beats": [
     {
       "id": "1",
       "cues": [
-        "Start with two identical collections of five trials.",
-        "Spread the estimates in B. Their intervals move with them.",
-        "Both keep three significant results favoring treatment.",
-        "Their average effect and their precision also match.",
-        "How unusual is the extra spread in B?"
+        "Each collection has five trials. Three show significant benefit.",
+        "Both estimate five fewer deaths per hundred, on average.",
+        "Trial precision also matches. How much could the estimates still spread?",
+        "Watch the estimates in B move apart."
       ],
-      "hold": 1.35
+      "pauses": {"3": 0.85},
+      "hold": 0.55
     },
     {
       "id": "2",
       "cues": [
-        "Two estimates are four percentage points from a fixed reference.",
-        "One estimate is more precise. Which departure is more surprising?",
-        "The precise estimate is four standard errors away.",
-        "The other is one."
+        "Pause here. This trial is six points from the average.",
+        "Its confidence interval gives us a ruler.",
+        "One standard error is two and a half percentage points.",
+        "The gap spans two point four standard errors.",
+        "Let the estimates finish moving.",
+        "All five distances from the average contribute to the spread."
       ],
-      "pauses": {
-        "2": 2.1
-      },
-      "hold": 0.45
+      "pauses": {"4": 0.8, "5": 2.1},
+      "hold": 0.65
     },
     {
       "id": "3",
       "cues": [
-        "Back in each collection, measure departures from its fitted mean.",
-        "Divide each departure by its own standard error.",
-        "Square those distances and add them. That sum is Cochran's Q.",
-        "A gives three point two. B gives twenty-five point six."
+        "Suppose the treatment had the same effect in every trial.",
+        "How much spread would we expect across five independent trials?",
+        "Draw five estimates with the same precision as before.",
+        "Each collection gives one average and one measure of spread.",
+        "Draw five more, and both the average and the spread change."
       ],
-      "hold": 1.1
+      "hold": 1.35
     },
     {
       "id": "4",
       "cues": [
-        "What would one common effect predict?",
-        "Generate five independent normal estimates around minus five percentage points.",
-        "Each trial has a known standard error of two and a half points.",
-        "Fit this set's mean and measure its five departures.",
-        "Together they give one value of Q. Place it on the number line.",
-        "Draw five more. Their fitted mean moves while the true effect stays fixed.",
-        "Each set puts one value on this line."
+        "The bars summarize two thousand simulated collections.",
+        "The curve predicts how often sampling alone produces a spread this large.",
+        "About half of collections would vary at least as much as A.",
+        "Only about four in a hundred thousand would vary as much as B, or more."
       ],
-      "pauses": {
-        "1": 1.55,
-        "4": 1.6,
-        "5": 1.4
-      },
-      "hold": 1.9
-    },
-    {
-      "id": "5",
-      "cues": [
-        "Run two thousand sets. Watch their Q values accumulate.",
-        "The curve gives the exact prediction for the same model.",
-        "About half the model's values reach or exceed three point two.",
-        "Only about four in a hundred thousand reach twenty-five point six.",
-        "Sampling alone rarely produces the spread we saw in B."
-      ],
-      "pauses": {"1": 1.55, "3": 1.1, "4": 1.1},
-      "hold": 1.65
+      "pauses": {"2": 2.85, "3": 0.85},
+      "hold": 3.0
     }
   ]
 }

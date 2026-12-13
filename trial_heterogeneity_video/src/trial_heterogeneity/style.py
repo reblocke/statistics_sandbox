@@ -228,4 +228,4 @@ class NarratedScene(Scene):
         self.add(self.heading)
 
     def body(self):
-        return [obj for obj in self.mobjects if obj is not self.heading]
+        return [obj for obj in self.mobjects if obj is not getattr(self, "heading", None)]

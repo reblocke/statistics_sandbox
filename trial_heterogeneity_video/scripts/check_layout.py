@@ -1,16 +1,35 @@
-"""Check the chart safe area and text clearance at every marked reveal."""
+"""Check chart bounds at marked reveals and text clearance through dissolves."""
 
 import argparse
-from itertools import combinations
+from itertools import combinations, product
 import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from manim import Text, tempconfig
+from manim import FadeIn, FadeOut, Text, tempconfig
 
-from build import BUILD, CHAPTERS, FPS, SIZES
+if __package__:
+    from .build import BUILD, CHAPTERS, FPS, SIZES
+else:
+    from build import BUILD, CHAPTERS, FPS, SIZES
 from trial_heterogeneity import scenes
+
+
+def text_nodes(objects):
+    return {id(node): node for obj in objects for node in obj.get_family()
+            if isinstance(node, Text)}.values()
+
+
+def collisions(pairs):
+    for first, second in pairs:
+        left = max(first.get_left()[0], second.get_left()[0])
+        right = min(first.get_right()[0], second.get_right()[0])
+        bottom = max(first.get_bottom()[1], second.get_bottom()[1])
+        top = min(first.get_top()[1], second.get_top()[1])
+        # Two pixels of tolerance at the final 1080p scale.
+        if right - left > .016 and top - bottom > .016:
+            yield first.original_text, second.original_text
 
 
 def inspect_chapter(chapter):
@@ -18,18 +37,19 @@ def inspect_chapter(chapter):
     overlaps = []
 
     class LayoutCheck(scene):
+        def play(self, *animations, **kwargs):
+            # At a simultaneous dissolve both strings can be visible even when
+            # the authored marks before and after the transition are clear.
+            incoming = text_nodes(a.mobject for a in animations if isinstance(a, FadeIn))
+            outgoing = text_nodes(a.mobject for a in animations if isinstance(a, FadeOut))
+            for a, b in collisions(product(outgoing, incoming)):
+                overlaps.append((f"dissolve at {self.renderer.time:.2f}s", a, b))
+            return super().play(*animations, **kwargs)
+
         def mark(self, name):
             super().mark(name)
-            texts = {id(node): node for obj in self.mobjects for node in obj.get_family()
-                     if isinstance(node, Text)}
-            for first, second in combinations(texts.values(), 2):
-                left = max(first.get_left()[0], second.get_left()[0])
-                right = min(first.get_right()[0], second.get_right()[0])
-                bottom = max(first.get_bottom()[1], second.get_bottom()[1])
-                top = min(first.get_top()[1], second.get_top()[1])
-                # Flag simultaneous horizontal and vertical intersections larger than two HD pixels.
-                if right - left > .016 and top - bottom > .016:
-                    overlaps.append((name, first.original_text, second.original_text))
+            for a, b in collisions(combinations(text_nodes(self.mobjects), 2)):
+                overlaps.append((name, a, b))
 
     review = LayoutCheck()
     review.render()

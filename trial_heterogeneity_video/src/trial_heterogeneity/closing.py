@@ -1,130 +1,79 @@
-"""A controlled shift in underlying effects and a clinical appraisal framework."""
+"""Resolve the opening journal-club claim using the original pair of trials."""
 
-from manim import Create, FadeIn, Transform, VGroup
+from manim import Create, FadeIn, FadeOut, ReplacementTransform, VGroup
 
-from trial_heterogeneity.model import constructed_worlds
-from trial_heterogeneity.style import (
-    AMBER, COMMON, EFFECT_CAPTION, INK, LEFT, MUTED, RAW, RIGHT,
-    NarratedScene, ci_path, diamond, dot, header, label, mortality_axis, point, rule,
-)
-
-
-WORLD_ROWS = (1.40, .93, .46, -.01, -.48)
-
-
-def shape_key():
-    return VGroup(
-        VGroup(diamond(-6.07, 2.12, COMMON, .119),
-               label("Underlying effect", -5.82, 2.12, 36, COMMON, align="left",
-                     bold=True, max_width=3.75)),
-        VGroup(dot(-1.48, 2.12, RAW, .072),
-               label("Trial estimate", -1.24, 2.12, 36, INK, align="left", max_width=3.12)),
-        VGroup(rule(2.52, 2.12, 2.87, 2.12, AMBER, 4.0),
-               label("Estimation error", 3.06, 2.12, 36, INK, align="left", max_width=3.27)),
-    )
+from trial_heterogeneity.journal_club import CARD_CENTERS, JournalClaim
+from trial_heterogeneity.model import TRIALS
+from trial_heterogeneity.style import AMBER, COMMON, INK, MUTED, NarratedScene, arrow, fmt, label
 
 
 class TH05(NarratedScene):
     number = "05"
 
     def chapter(self):
-        self.title("A separate hypothetical example")
-        common, varied = constructed_worlds()
-        axis = mortality_axis(y=-.88, left=-4.72, right=5.98, caption=EFFECT_CAPTION)
-        trial_names = VGroup(*(label(f"Trial {i}", LEFT+.13, y, 36, MUTED, align="left")
-                              for i, y in enumerate(WORLD_ROWS, 1)))
-        key = shape_key()
-        truths = VGroup()
-        estimates = VGroup()
-        errors = VGroup()
-        rows = []
-        for (truth, estimate), y in zip(common, WORLD_ROWS):
-            start = axis.x(truth)
-            observed = axis.x(estimate.value)
-            diamond_mark = diamond(start, y, COMMON, .119)
-            estimate_mark = dot(observed, y, RAW, .070)
-            truths.add(diamond_mark)
-            estimates.add(estimate_mark)
-            if truth != estimate.value:
-                error = rule(start, y, observed, y, AMBER, 4.0)
-                errors.add(error)
-                rows.append(VGroup(error, diamond_mark, estimate_mark))
-            else:
-                rows.append(VGroup(diamond_mark, estimate_mark))
+        diagram = JournalClaim()
+        diagram.inference.set_color(AMBER)
+        self.add(*diagram)
+        self.mark("return-to-journal-club-claim")
 
-        self.add(axis, trial_names)
-        self.show(key[0], truths, duration=.42)
-        self.mark("common-underlying-effects")
+        self.at(1, 0, offset=1.02)
+        both = VGroup(
+            label("Estimated 28-day mortality difference in both trials", 0, .23, 38, MUTED),
+            label(f"{fmt(TRIALS['A'].value)} percentage points", 0, -.48, 56, COMMON, bold=True),
+        )
+        self.hide(diagram.clinical_links, diagram.hypotheses, diagram.assumption, diagram.claim,
+                  duration=.24)
+        self.play(FadeIn(both), diagram.inference.animate.set_color(COMMON), run_time=.39)
+        self.mark("opening-estimates-coincide")
+
         self.at(1, 1)
-        self.play(Create(errors), FadeIn(estimates), FadeIn(key[1]), FadeIn(key[2]),
-                  run_time=.61)
-        self.mark("underlying-effect-and-estimation-error")
+        precision = VGroup(label("A had the narrower interval", CARD_CENTERS[0], -1.56,
+                                 36, MUTED, max_width=5.5),
+                           label("B had the wider interval", CARD_CENTERS[1], -1.56,
+                                 36, MUTED, max_width=5.5))
+        self.show(precision, duration=.44)
+        self.mark("different-precision-explains-verdicts")
+
         self.at(1, 2)
-        shifts = [axis.x(new[0])-axis.x(old[0]) for old, new in zip(common, varied)]
-        # Moving a whole row preserves its signed error exactly throughout the animation.
-        self.remove(errors, truths, estimates)
-        self.add(*rows)
-        self.play(*(row.animate.shift(point(dx, 0)) for row, dx in zip(rows, shifts)),
-                  run_time=1.17)
-        shift_label = label("Underlying effects move  ·  Estimation errors stay fixed",
-                            0, -2.03, 42, INK, bold=True, max_width=12.2)
-        self.show(shift_label)
-        self.mark("shift-effects-without-changing-errors")
+        observed = label("Observed spread between estimates", 0, 2.17, 54, INK,
+                         bold=True, max_width=12.16)
+        question = label("How unusual under one common effect?", 0, .54, 48, INK,
+                         bold=True, max_width=12.16)
+        connector = arrow(0, 1.70, 0, 1.02, COMMON)
+        self.hide(diagram.verdicts, both, precision, duration=.26)
+        self.play(FadeIn(observed), FadeIn(question),
+                  ReplacementTransform(diagram.inference, connector), run_time=.42)
+        self.mark("insert-sampling-expectation")
 
         self.at(1, 3)
-        for row in rows:
-            self.remove(row)
-            self.add(*row)
-        visible = label("Trial estimates and 95% confidence intervals",
-                        0, 2.12, 41, INK, bold=True, max_width=11.9)
-        intervals = VGroup(*(ci_path(axis, estimate, y)
-                             for (_, estimate), y in zip(varied, WORLD_ROWS)))
-        self.hide(*truths, *errors, *key, shift_label, duration=.29)
-        self.show(intervals.set_z_index(-1), visible, duration=.37)
-        self.mark("observed-estimates-and-intervals")
+        continuum = arrow(-4.92, -.38, 4.92, -.38, COMMON)
+        anchors = VGroup(
+            label("Common in repeats", -4.92, -.86, 37, MUTED, align="left", max_width=4.2),
+            label("Rare in repeats", 4.92, -.86, 37, MUTED, align="right", max_width=4.2),
+        )
+        self.play(Create(continuum), FadeIn(anchors), run_time=1.21)
+        self.mark("graded-common-effect-expectation")
+
+        self.at(1, 4)
+        comparability = label("Did the trials measure comparable effects?", 0, -1.92,
+                              40, MUTED, max_width=12.12)
+        self.show(comparability, duration=.43)
+        self.mark("investigate-alternative-explanations")
+
+        self.at(1, 5)
+        independent = VGroup(
+            label("Independent evidence", -6.04, -1.92, 39, AMBER, align="left",
+                  bold=True, max_width=4.52),
+            arrow(-1.39, -1.92, -.85, -1.92, AMBER),
+            label("Does severity change the benefit?", -.58, -1.92, 39, INK,
+                  align="left", max_width=6.56),
+        )
+        self.swap(comparability, independent, duration=.49)
+        self.mark("independent-evidence-about-severity")
 
         self.at(2)
-        self.hide(*self.body(), duration=.27)
-        self.play(Transform(self.heading, header(self.timeline["title"], "Reading the clinical evidence")),
-                  run_time=.30)
-        other = VGroup(
-            label("Possible sources of excess spread", LEFT+.18, 1.85, 40, MUTED, align="left"),
-            label("Bias or underestimated uncertainty", LEFT+.18, 1.16, 49, INK, align="left",
-                  max_width=12.00),
-        )
-        clinical = VGroup(
-            rule(LEFT+.14, .52, RIGHT-.14, .52),
-            label("Clinical hypotheses", LEFT+.18, .13, 40, MUTED, align="left"),
-            label("Illness severity or treatment timing", LEFT+.18, -.59, 49, INK,
-                  align="left", max_width=12.00),
-        )
-        self.show(other)
-        self.at(2, 1)
-        self.show(clinical)
-        self.at(2, 2)
-        self.show(label("What independent evidence supports either explanation?", LEFT+.18, -1.75,
-                        40, AMBER, align="left", bold=True, max_width=12.00))
-        self.mark("return-to-the-opening-hypotheses")
-
-        self.at(3)
-        self.hide(*self.body(), duration=.24)
-        premise = label("Comparable treatment questions and credible standard errors",
-                        LEFT+.18, 1.91, 38, MUTED, align="left", max_width=12.12)
-        self.show(premise, duration=.24)
-        for cue, text, y in (
-            (0, "What spread did we observe?", .99),
-            (1, "What spread would sampling predict?", .02),
-            (2, "What, if anything, still needs explaining?", -.95),
-        ):
-            if cue:
-                self.at(3, cue)
-            self.show(label(text, LEFT+.17, y, 49, INK, align="left",
-                            bold=True, max_width=12.0), duration=.41)
-        self.mark("three-clinical-appraisal-questions")
-
-        self.at(4)
-        final = label("Establish the phenomenon\nbefore explaining it", 0, .32, 84, INK,
-                      bold=True, max_width=12.22)
-        self.hide(*self.mobjects, duration=.26)
-        self.show(final, duration=.47)
+        final = label("Establish the phenomenon\nbefore explaining it.", 0, .59, 81, INK,
+                      bold=True, max_width=12.00)
+        self.hide(*(obj for obj in self.mobjects if obj is not continuum), duration=.25)
+        self.play(FadeOut(continuum), FadeIn(final), run_time=.45)
         self.mark("closing-title")

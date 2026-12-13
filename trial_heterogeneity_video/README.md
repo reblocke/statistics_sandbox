@@ -1,6 +1,6 @@
 # Conflicting trials or conflicting interpretations?
 
-A five-chapter narrated Manim film for clinical trialists, running about five and a half minutes. Two hypothetical sepsis trials report different verdicts. How far apart are their estimates of the effect on 28-day mortality? The opening puts that question alongside its converse. The film then shows how much variation repeated trials would produce with one underlying effect, and asks what evidence would justify a clinical explanation.
+A five-chapter narrated Manim film for clinical trialists, running **4:20**. In journal club, one sepsis trial is called positive and another negative. Does that establish that the treatment worked differently? Two pairs of trials show what comparing the estimates adds. Repeated experiments then show how much the estimates can move when the true effect stays fixed. The closing returns to the proposed clinical explanations and asks what the trials actually support.
 
 ## Build and inspect
 
@@ -15,7 +15,7 @@ Run these commands from this directory. The pinned Python environment uses Pytho
 | Assemble the preview | `uv run --locked --offline python scripts/build.py assemble --quality preview` |
 | Render, assemble, verify and fully decode both 1080p exports | `uv run --locked --offline python scripts/build.py build --jobs 2 --decode` |
 | Check the existing exports | `uv run --locked --offline python scripts/build.py verify --decode` |
-| Check text clearance at every marked reveal | `uv run --locked --offline python scripts/check_layout.py` |
+| Check text clearance at marked reveals and simultaneous fades | `uv run --locked --offline python scripts/check_layout.py` |
 | Make timecoded strips and scan every final frame | `uv run --locked --offline python scripts/review_frames.py --quality final --scan` |
 | Refresh file hashes after review | `uv run --locked --offline python scripts/build.py checksums` |
 
@@ -31,12 +31,12 @@ The render cache checks each chapter’s inputs and MP4 checksum. Assembly recor
 - [Numerical fixtures](src/trial_heterogeneity/fixtures.json) and [statistical functions](src/trial_heterogeneity/model.py) define the examples independently of Manim.
 - `build/deliverables/` contains the clean and burned-caption MP4s, SRT, WebVTT, transcript, chapter index and verification files. Videos are local, ignored Git artifacts. `TH_BUILD_DIR` selects another output directory.
 - `build/preview/` contains the narrated chapter previews. `build/video/final/` contains the standalone final picture tracks. `build/review/final/` contains the transition strips and frame index.
-- The five chapters cover the ten original scene tickets. Both pairs of trial verdicts appear in the opening. Nearly two minutes go to the five-trial dispersion example and its simulated reference distribution. [Original specification](tickets/00-master.md) · [Verification report](QA.md)
+- The five chapters adapt the ten original tickets. Each two-trial example ends with its direct comparison. In the five-trial example the ruler comes from the highlighted trial’s own interval on the forest plot. The verification report maps these scenes to the original tickets. [Original specification](tickets/00-master.md) · [Verification report](QA.md)
 
 ## Statistical interpretation
 
 Negative values mean lower mortality with assignment to treatment. All effects are treatment-minus-control risk differences in percentage points. The direct contrasts use independent trial estimates, so their variances add. The individual two-sided tests use unrounded values and a strict 0.05 threshold.
 
-The repeated-trial example shows the first 16 estimator draws from a fixed normal model using seed `20261211`. The standard error measures the spread of repeated estimates. One study’s normal-theory 95% confidence interval extends 1.96 standard errors on either side of its estimate. With 80% power in each of two independent trials, the probability that exactly one rejects is 32%.
+The repeated-trial example shows the first 16 estimator draws from a fixed normal model using seed `20261211`. The population, protocol, sample size and true effect stay fixed. Both rejection boundaries are visible. The first three estimates cross the benefit boundary and the fourth lands between the boundaries. At 80% power per independent trial, the model predicts one significant result in 32% of pairs. The first trial’s 95% interval extends 1.96 standard errors on either side of its estimate. This experiment has an SE of 1.78 percentage points.
 
-The two five-trial collections share a fitted mean, trial and pooled precision, and significance counts. To show how much dispersion this model predicts, the film generates 2,000 collections of five independent normal estimates at a true risk difference of −5 percentage points and a known trial SE of 2.5 points (seed `20261212`). Each collection gets its own fitted mean and contributes one Q value to a density histogram. The overlaid chi-square curve has four degrees of freedom. Its exact upper-tail areas at the two observed Q values are 52.49% and 0.00381%. A rare spread under this model warrants investigating the trials’ methods, precision and populations. Attributing it to a particular cause requires additional evidence.
+The five-trial collections share a fitted mean of −5 percentage points, the same individual interval widths and identical significance counts. An interval supplies the new ruler of 2.5 points per standard error. When the first estimate reaches −11, its distance from the mean is 6 points, or 2.4 SE. The estimates then finish moving. The film generates 2,000 collections of five independent normal estimates with the same known sampling errors and one underlying effect (seed `20261212`). Each collection gets its own fitted mean and contributes one Q value to the histogram. The overlaid chi-square curve has four degrees of freedom. The exact fractions of the model distribution at or above the illustrated Q values are 52.49% and 0.00381%. Unusual spread gives reason to examine the studies’ methods, precision and populations. Attributing it to a particular cause requires additional evidence.

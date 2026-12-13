@@ -1,33 +1,40 @@
 {
-  "title": "How different are the effects?",
+  "title": "Repeating a trial with one fixed effect",
   "beats": [
     {
       "id": "1",
       "cues": [
-        "Return to trials C and D. Each trial compared its estimate with zero.",
-        "To compare the two effects, where should the arrow start?",
-        "Start at C and measure across to D. The gap is nine percentage points."
-      ],
-      "pauses": {
-        "2": 2.9
-      }
+        "Imagine the true effect stays fixed at five fewer deaths per hundred.",
+        "Keep the population, protocol, and sample size the same.",
+        "Each dot comes from a new trial that independently randomizes patients."
+      ]
     },
     {
       "id": "2",
       "cues": [
-        "On the difference scale, zero means equal effects.",
-        "For independent trials, the interval uses both standard errors.",
-        "It runs from about two to sixteen points. Equality fits these data poorly."
+        "Estimates outside these two marks would be statistically significant.",
+        "Could the next trial miss with the same true effect?",
+        "The fourth falls inside. Nothing about the treatment changed."
       ],
-      "hold": 1.5
+      "pauses": {"2": 1.35}
     },
     {
       "id": "3",
       "cues": [
-        "For the opening pair, B minus A is zero.",
-        "Differences from about minus seven to plus seven points fit those data."
+        "With eighty percent power per trial, what happens in independent pairs?",
+        "Thirty-two percent of pairs give exactly one significant result."
       ],
-      "hold": 2.05
+      "pauses": {"1": 0.8}
+    },
+    {
+      "id": "4",
+      "cues": [
+        "How much should the estimates scatter around the true effect?",
+        "Their standard error measures that spread.",
+        "Look at the first trial. Its interval reaches about two standard errors",
+        "on either side of its estimate. The width gives us a ruler."
+      ],
+      "hold": 0.8
     }
   ]
 }
