@@ -100,7 +100,8 @@ REVEALS = {
     ],
     "05": [
         ("risk-rule-fixed-before-randomization", "trial", 2), ("forecast-risk-difference", "forecast", 2),
-        ("observed-risk-difference", "observe", 2), ("adjusted-risk-difference", "correct", 1),
+        ("observed-risk-difference", "observe", 2), ("forecast-to-observed-arrow", "correct", 0),
+        ("adjusted-risk-difference", "correct", 1),
         ("observed-trial-risks-retained", "interpret", 1),
     ],
     "06": [

@@ -104,9 +104,10 @@ class MortalityRisk(NarratedScene):
             label(f"Observed {fmt(case.u * 100, 0)}", xo - 0.14, y, 31, RAW, align="right"),
         )
         self.show(ax, marks)
-        self.at("correct", 1)
+        at_number(self, "correct", 0, 0.16)
         signed_change = arrow(xf, y, xo, y, ADJUSTED, 5)
         self.grow(signed_change, duration=0.80)
+        self.mark("forecast-to-observed-arrow")
         result = label(f"{fmt(case.v * 100, 0)} pp", (xf + xo) / 2, -0.57, 40,
                        ADJUSTED, bold=True)
         at_number(self, "correct", 1, 0.60)
