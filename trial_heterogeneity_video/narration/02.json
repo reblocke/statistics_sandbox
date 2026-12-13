@@ -1,0 +1,36 @@
+{
+  "title": "Which pair needs an explanation?",
+  "beats": [
+    {
+      "id": "1",
+      "cues": [
+        "B minus A is zero. Precision explains the different verdicts.",
+        "The interval still allows differences of about seven points either way."
+      ],
+      "hold": 0.7
+    },
+    {
+      "id": "2",
+      "cues": [
+        "Now imagine two other trials. Both report nonsignificant results.",
+        "How close are their estimates?",
+        "Trial C estimates four and a half fewer deaths per hundred treated.",
+        "Trial D estimates four and a half more.",
+        "Measure from C to D. Nine percentage points separate them.",
+        "The interval for that difference runs from about two to sixteen points.",
+        "A common effect fits this pair poorly. This gap deserves an explanation."
+      ],
+      "pauses": {
+        "2": 1.15
+      },
+      "hold": 0.55
+    },
+    {
+      "id": "3",
+      "cues": [
+        "How far apart could estimates land if the treatment effect stayed the same?"
+      ],
+      "hold": 0.85
+    }
+  ]
+}

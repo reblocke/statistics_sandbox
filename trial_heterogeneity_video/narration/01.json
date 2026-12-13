@@ -1,0 +1,17 @@
+{
+  "title": "Two sepsis trials at journal club",
+  "beats": [
+    {
+      "id": "1",
+      "cues": [
+        "At journal club, compare two pairs of randomized trials of a sepsis treatment.",
+        "At day twenty-eight, trials A and B each estimated five fewer deaths per hundred.",
+        "A's confidence interval excluded zero, so its result was significant.",
+        "B's wider interval crossed zero.",
+        "A colleague asks whether A enrolled sicker patients who benefited more.",
+        "What difference between the estimates would that explain?"
+      ],
+      "hold": 1.15
+    }
+  ]
+}

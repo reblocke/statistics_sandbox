@@ -1,0 +1,40 @@
+{
+  "title": "Repeating a trial with one fixed effect",
+  "beats": [
+    {
+      "id": "1",
+      "cues": [
+        "Imagine the true effect stays fixed at five fewer deaths per hundred.",
+        "Keep the population, protocol, and sample size the same.",
+        "Each dot comes from a new trial that independently randomizes patients."
+      ]
+    },
+    {
+      "id": "2",
+      "cues": [
+        "Estimates outside these two marks would be statistically significant.",
+        "Could the next trial miss with the same true effect?",
+        "The fourth falls inside. Nothing about the treatment changed."
+      ],
+      "pauses": {"2": 1.35}
+    },
+    {
+      "id": "3",
+      "cues": [
+        "With eighty percent power per trial, what happens in independent pairs?",
+        "Thirty-two percent of pairs give exactly one significant result."
+      ],
+      "pauses": {"1": 0.8}
+    },
+    {
+      "id": "4",
+      "cues": [
+        "How much should the estimates scatter around the true effect?",
+        "Their standard error measures that spread.",
+        "Look at the first trial. Its interval reaches about two standard errors",
+        "on either side of its estimate. The width gives us a ruler."
+      ],
+      "hold": 0.8
+    }
+  ]
+}

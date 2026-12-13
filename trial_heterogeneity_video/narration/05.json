@@ -1,0 +1,26 @@
+{
+  "title": "What needs explaining?",
+  "beats": [
+    {
+      "id": "1",
+      "cues": [
+        "Back at journal club, precision explains the different verdicts for A and B.",
+        "Could treatment timing explain the nine-point gap between C and D?",
+        "Bias can shift the estimates.",
+        "Understating uncertainty makes the same gap look rarer.",
+        "Separate evidence can show that timing changes benefit even when estimates agree.",
+        "If statistical chance alone is a sufficient explanation",
+        "for a group of results,",
+        "then we don't need to invoke differences between the trials to explain it."
+      ],
+      "hold": 0.8
+    },
+    {
+      "id": "2",
+      "cues": [
+        "Establish the phenomenon before explaining it."
+      ],
+      "hold": 1.5
+    }
+  ]
+}

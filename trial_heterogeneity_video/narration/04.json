@@ -1,0 +1,51 @@
+{
+  "title": "How much spread would sampling predict?",
+  "beats": [
+    {
+      "id": "1",
+      "cues": [
+        "Now compare two groups of five trials. Three in each find significant benefit.",
+        "Both average five fewer deaths per hundred. Trial precision matches too.",
+        "How much spread would sampling alone predict under one common effect?",
+        "First, watch the estimates in collection B move apart."
+      ],
+      "pauses": {"3": 0.85},
+      "hold": 0.55
+    },
+    {
+      "id": "2",
+      "cues": [
+        "Pause here. This trial is six points from the average.",
+        "Its confidence interval gives us a ruler.",
+        "One standard error is two and a half percentage points.",
+        "The gap spans two point four standard errors.",
+        "Let the estimates finish moving.",
+        "All five distances from the average contribute to the spread."
+      ],
+      "pauses": {"4": 0.8, "5": 2.1},
+      "hold": 0.65
+    },
+    {
+      "id": "3",
+      "cues": [
+        "Suppose the treatment had the same effect in every trial.",
+        "How much spread would we expect across five independent trials?",
+        "Draw five estimates with the same precision as before.",
+        "Each collection gives one average and one measure of spread.",
+        "Draw five more, and both the average and the spread change."
+      ],
+      "hold": 1.35
+    },
+    {
+      "id": "4",
+      "cues": [
+        "The bars summarize two thousand simulated collections.",
+        "The curve predicts how often sampling alone produces a spread this large.",
+        "About half of collections would vary at least as much as A.",
+        "Only about four in a hundred thousand would vary as much as B, or more."
+      ],
+      "pauses": {"2": 2.85, "3": 0.85},
+      "hold": 3.0
+    }
+  ]
+}
