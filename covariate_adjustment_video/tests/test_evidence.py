@@ -12,6 +12,7 @@ PROJECT = Path(__file__).resolve().parents[1]
 EVIDENCE = PROJECT / "evidence" / "6acde80"
 SIX = PROJECT / "evidence" / "six-chapter"
 FIVE = PROJECT / "evidence" / "intuition-first"
+SIGNPOSTED = PROJECT / "evidence" / "signposted"
 
 
 def read_json(name):
@@ -100,8 +101,8 @@ class ReviewedFilmEvidence(unittest.TestCase):
             self.assertLessEqual(row["reveal_seconds"], 5)
             self.assertLessEqual(row["speech_end_seconds"], 20)
 
-    def test_five_sequence_review_covers_the_same_film_and_opening(self):
-        report = self.check_installed_release(FIVE)
+    def check_five_sequence_opening(self, directory):
+        report = self.check_installed_release(directory)
         self.assertEqual(report["chapters"], 5)
         self.assertLessEqual(report["duration"], 300)
         opening = report["editorial_timing"]["opening_sequence"]
@@ -114,8 +115,26 @@ class ReviewedFilmEvidence(unittest.TestCase):
         self.assertLessEqual(times["adjusted-contrast"], 55)
         self.assertLessEqual(opening["adjusted-contrast"]["speech_end_seconds"], 55)
 
+    def test_archived_five_sequence_opening(self):
+        self.check_five_sequence_opening(FIVE)
+
+    def test_revised_release_contains_the_reviewed_questions_and_teaching_materials(self):
+        self.check_five_sequence_opening(SIGNPOSTED)
+        release = json.loads((SIGNPOSTED / "release.json").read_text())
+        archived = json.loads((FIVE / "release.json").read_text())
+        self.assertEqual(release["preceding_duration_seconds"], archived["duration_seconds"])
+        self.assertNotEqual(release["clean_mp4_sha256"], archived["clean_mp4_sha256"])
+        for name in ("COMPANION.md", "LEARNER-PILOT.md"):
+            self.assertEqual((PROJECT / name).read_bytes(), (SIGNPOSTED / name).read_bytes())
+        learner_pilot = (SIGNPOSTED / "LEARNER-PILOT.md").read_text()
+        for prompt in ("Why did the film start with hemoglobin?",
+                       "Which effect can the final trial rule out, and which effects remain possible?"):
+            self.assertIn(prompt, learner_pilot)
+        titles = [row["title"] for row in json.loads((SIGNPOSTED / "chapters.json").read_text())]
+        self.assertEqual(titles, [row["title"] for row in json.loads((PROJECT / "chapters.json").read_text())])
+
     def test_report_links_resolve_without_the_build_directory(self):
-        for doc in (PROJECT / "VERIFICATION.md", PROJECT / "VERIFICATION-6m35.md",
+        for doc in (PROJECT / "VERIFICATION.md", PROJECT / "VERIFICATION-4m33.md", PROJECT / "VERIFICATION-6m35.md",
                     PROJECT / "VERIFICATION-8m05.md", EVIDENCE / "README.md"):
             for link in re.findall(r"\[[^\]]*\]\(([^)]+)\)", doc.read_text(encoding="utf-8")):
                 url = urlsplit(link)

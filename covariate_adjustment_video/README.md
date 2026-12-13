@@ -1,12 +1,12 @@
 # Why adjust for covariates in a randomized trial?
 
-Four randomized patients finish a transfusion trial with nearly identical mean hemoglobin. Where did they start? This narrated film follows the same patients from their baseline forecasts to their observed outcomes, then shows how chance imbalances can widen the estimates from repeated randomizations. It closes with what a more precise mortality interval lets a trialist conclude. All examples are synthetic. [Production specification](tickets/00-master.md) · [Verification report](VERIFICATION.md)
+Can measurements already in the chart give us a more precise treatment estimate from the same randomized patients? Four patients in a worked transfusion trial have nearly identical group means at follow-up. Their starting hemoglobin gives each patient a forecast. The film follows those forecasts through all six random assignments and returns to hemoglobin to ask whether a separate trial can rule out a mean rise of 1 g/dL. All examples are synthetic. [Production specification](tickets/00-master.md) · [Verification report](VERIFICATION.md)
 
 ## Watch the film
 
-The five sequences run **4:33.300**. [Clean movie](build/deliverables/covariate-adjustment.mp4) · [Movie with burned captions](build/deliverables/covariate-adjustment.captioned.mp4) · [Transcript](evidence/intuition-first/transcript.md) · [Chapter times](evidence/intuition-first/chapters.md) · [SRT](evidence/intuition-first/covariate-adjustment.srt) · [WebVTT](evidence/intuition-first/covariate-adjustment.vtt)
+The five chapters run **4:33.967**. [Clean movie](build/deliverables/covariate-adjustment.mp4) · [Movie with burned captions](build/deliverables/covariate-adjustment.captioned.mp4) · [Transcript](evidence/signposted/transcript.md) · [Chapter times](evidence/signposted/chapters.md) · [SRT](evidence/signposted/covariate-adjustment.srt) · [WebVTT](evidence/signposted/covariate-adjustment.vtt)
 
-The companion explains the fixed-score result, its boundary for trial-fitted models and the illustrative 1,000-versus-2,000 sample-size comparison. The physician pilot includes three open-ended teach-back questions and a facilitator’s key. [Statistical companion](COMPANION.md) · [Physician pilot](LEARNER-PILOT.md)
+The companion explains the fixed-score result, its boundary for trial-fitted models and the illustrative 1,000-versus-2,000 sample-size comparison. The physician pilot includes teach-back questions on why hemoglobin was used and what the closing confidence interval can rule out, with a facilitator’s scoring key. [Statistical companion](COMPANION.md) · [Physician pilot](LEARNER-PILOT.md)
 
 ## Reproduce the build
 
@@ -43,7 +43,7 @@ To audit one chapter in the delivered film, append its number to the speech-audi
 
 ## Replay the review
 
-The two previous releases retain their separate verification inputs. [Current verification](VERIFICATION.md) · [6:35 film](build/editions/6m35/deliverables/covariate-adjustment.captioned.mp4) · [6:35 verification](VERIFICATION-6m35.md) · [8:05 film](build/editions/8m05/deliverables/covariate-adjustment.captioned.mp4) · [8:05 verification](VERIFICATION-8m05.md)
+The previous releases retain their own verification records. [Current verification](VERIFICATION.md) · [Prior 4:33 film](build/editions/4m33/deliverables/covariate-adjustment.captioned.mp4) · [4:33 verification](VERIFICATION-4m33.md) · [6:35 film](build/editions/6m35/deliverables/covariate-adjustment.captioned.mp4) · [6:35 verification](VERIFICATION-6m35.md) · [8:05 film](build/editions/8m05/deliverables/covariate-adjustment.captioned.mp4) · [8:05 verification](VERIFICATION-8m05.md)
 
 Run these commands from this directory to generate new measurements in `build/review/replay/`. Set `CA_BUILD_DIR` consistently when using a separate build directory. Reveal and speech comparisons read the installed release’s own timings. The original `6acde80` captioned film predates retained inputs and can also be checked using its matching build caches. The joined preview uses the first three narrated chapter previews.
 
@@ -51,6 +51,7 @@ Run these commands from this directory to generate new measurements in `build/re
 |---|---|---|
 | Enumerate all six assignments independently | `uv run --locked python scripts/replay_review.py arithmetic` | Exact means, variances and the draws moved farther from the truth |
 | Check the selected reveals | `uv run --locked python scripts/replay_review.py reveals` | Settled animation times, authored cues, decoded picture times and a contact sheet per chapter |
+| Measure the enrollment bars and closing intervals from the final picture (requires local Tesseract) | `uv run --locked python evidence/signposted/check_clinical_geometry.py build --output build/review/clinical-geometry.json` | Ruler-calibrated bar lengths, interval bounds, the zero centers and displayed values |
 | Compare all delivered speech cues with their source WAVs | `uv run --locked python scripts/replay_review.py audio` | Cue-level RMS-envelope correlations and measured lags on a 5 ms grid |
 | Play the clean film through at native speed | `uv run --locked python scripts/replay_review.py playback` | Elapsed decoding time, the movie hash and one picture every three seconds |
 | Join chapters 01–03 after rendering their previews | `uv run --locked python scripts/replay_review.py prototype` | Narrated `first-three.mp4` and `first-three.captioned.mp4` |
@@ -61,4 +62,4 @@ The full-picture scan and optional offline speech-recognition commands are liste
 
 For the fixed four-person cohort, the six balanced allocations have equal probability. Under complete ascertainment, consistency and no interference, random assignment makes the observed difference in means unbiased for the cohort average assignment effect. A fixed baseline forecast contrast has expectation zero over assignments. Subtracting a fixed multiple preserves the expected estimate even with heterogeneous treatment effects. Reversing the arm labels demonstrates the cancellation for equal arm sizes.
 
-The variance of the adjusted estimate is Var(U) + b² Var(D) − 2b Cov(U,D), where U is the observed difference, D is the baseline forecast difference and b is a fixed multiplier. The six allocations show why the association and scale matter. The clinical examples use risk differences. A model fitted to outcomes in the trial needs inference appropriate to its estimator and the randomization design. [Lin on regression adjustment](https://doi.org/10.1214/12-AOAS583) · [FDA guidance on covariates in randomized trials](https://www.fda.gov/regulatory-information/search-fda-guidance-documents/adjusting-covariates-randomized-clinical-trials-drugs-and-biological-products)
+The variance of the adjusted estimate is Var(U) + b² Var(D) − 2b Cov(U,D), where U is the observed difference, D is the baseline forecast difference and b is a fixed multiplier. The six allocations show why the association and scale matter. The sepsis example estimates a marginal mortality risk difference. The closing transfusion trial estimates a difference in mean hemoglobin at 24 hours. A model fitted to outcomes in the trial needs inference appropriate to its estimator and the randomization design. [Lin on regression adjustment](https://doi.org/10.1214/12-AOAS583) · [FDA guidance on covariates in randomized trials](https://www.fda.gov/regulatory-information/search-fda-guidance-documents/adjusting-covariates-randomized-clinical-trials-drugs-and-biological-products)

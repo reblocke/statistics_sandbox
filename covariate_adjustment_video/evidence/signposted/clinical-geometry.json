@@ -1,0 +1,192 @@
+{
+  "picture": "installed clean master",
+  "resolution_height": 1080,
+  "fps": 30,
+  "method": "Fit each ruler to its decoded tick centers. Measure solid marker centers, CI caps and the prespecified vertical line from their RGB pixels. OCR reads the displayed N, SE and CI endpoint labels.",
+  "tolerances": {
+    "relative_se": 0.009,
+    "hemoglobin_g_per_dL": 0.012
+  },
+  "CA04": {
+    "movie_sha256": "14ddd95aaf7b7cab72d46bf971b37ec83519aae9383b36f35e7cff6b009658a6",
+    "marks_sha256": "8fec20a251eca1fa00bd1fdbcfc423d9cca04a6497cc8bd6a15d08f56863f10a",
+    "calibrated_axis": {
+      "labels": [
+        0,
+        0.5,
+        1
+      ],
+      "tick_centers_px": [
+        859.5,
+        1226.5,
+        1594.0
+      ],
+      "zero_x_px": 859.4166666666667,
+      "pixels_per_unit": 734.5,
+      "max_tick_fit_error_px": 0.167
+    },
+    "settled": {
+      "starting": {
+        "film_frame": 5073,
+        "local_frame": 131,
+        "unadjusted_se": 1.00011,
+        "adjusted_se": 1.00011,
+        "printed_labels": {
+          "unadjusted_n": "1,000",
+          "adjusted_n": "1,000",
+          "unadjusted_se": "1.00",
+          "adjusted_se": "1.00"
+        }
+      },
+      "only_adjusted_changes": {
+        "film_frame": 5472,
+        "local_frame": 530,
+        "unadjusted_se": 1.00011,
+        "adjusted_se": 0.7074,
+        "printed_labels": {
+          "unadjusted_n": "1,000",
+          "adjusted_n": "1,000",
+          "unadjusted_se": "1.00",
+          "adjusted_se": "0.71"
+        }
+      },
+      "same_precision": {
+        "film_frame": 5661,
+        "local_frame": 719,
+        "unadjusted_se": 0.7074,
+        "adjusted_se": 0.7074,
+        "printed_labels": {
+          "unadjusted_n": "2,000",
+          "adjusted_n": "1,000",
+          "unadjusted_se": "0.71",
+          "adjusted_se": "0.71"
+        }
+      }
+    },
+    "enrollment_motion": {
+      "first_film_frame": 5562,
+      "last_film_frame": 5612,
+      "frames_checked": 51,
+      "distinct_unadjusted_values_to_2dp": 25,
+      "maximum_frame_change": 0.01634,
+      "max_adjusted_deviation_from_sqrt_half": 0.00029,
+      "intermediate_enrollment_labels": [
+        {
+          "film_frame": 5580,
+          "displayed_unadjusted_n": 1102,
+          "displayed_relative_se": "0.95",
+          "measured_relative_se": 0.95246
+        },
+        {
+          "film_frame": 5591,
+          "displayed_unadjusted_n": 1584,
+          "displayed_relative_se": "0.79",
+          "measured_relative_se": 0.79453
+        },
+        {
+          "film_frame": 5601,
+          "displayed_unadjusted_n": 1934,
+          "displayed_relative_se": "0.72",
+          "measured_relative_se": 0.72101
+        }
+      ]
+    }
+  },
+  "CA05": {
+    "movie_sha256": "14ddd95aaf7b7cab72d46bf971b37ec83519aae9383b36f35e7cff6b009658a6",
+    "marks_sha256": "b876305799bd6d69bed9b9901be808ebaa34d0f697efffe259f4ce1deed83388",
+    "calibrated_axis": {
+      "labels": [
+        -1.5,
+        -1,
+        -0.5,
+        0,
+        0.5,
+        1,
+        1.5
+      ],
+      "tick_centers_px": [
+        466.5,
+        682.0,
+        897.0,
+        1112.0,
+        1327.0,
+        1542.5,
+        1757.5
+      ],
+      "zero_x_px": 1112.071428571429,
+      "pixels_per_unit": 430.2857142857145,
+      "max_tick_fit_error_px": 0.214
+    },
+    "settled": {
+      "both-hemoglobin-estimates-zero": {
+        "film_frame": 7528,
+        "local_frame": 432,
+        "unadjusted_estimate": 0.001,
+        "adjusted_estimate": -0.00017,
+        "prespecified_rise": 0.99917
+      },
+      "wide-interval-includes-rise": {
+        "film_frame": 7609,
+        "local_frame": 513,
+        "unadjusted_estimate": 0.001,
+        "adjusted_estimate": -0.00017,
+        "prespecified_rise": 0.99917,
+        "unadjusted_interval": [
+          -1.20053,
+          1.2002
+        ]
+      },
+      "adjusted-interval-contracts": {
+        "film_frame": 7824,
+        "local_frame": 728,
+        "unadjusted_estimate": 0.001,
+        "adjusted_estimate": -0.00017,
+        "prespecified_rise": 0.99917,
+        "unadjusted_interval": [
+          -1.20053,
+          1.2002
+        ],
+        "adjusted_interval": [
+          -0.8496,
+          0.84927
+        ]
+      },
+      "smaller-rises-zero-and-falls": {
+        "film_frame": 8046,
+        "local_frame": 950,
+        "unadjusted_estimate": 0.001,
+        "adjusted_estimate": -0.00017,
+        "prespecified_rise": 0.99917,
+        "unadjusted_interval": [
+          -1.20053,
+          1.2002
+        ],
+        "adjusted_interval": [
+          -0.8496,
+          0.84927
+        ],
+        "printed_endpoints": {
+          "wide_left": "-1.20",
+          "wide_right": "+1.20",
+          "narrow_left": "-0.85",
+          "narrow_right": "+0.85"
+        },
+        "printed_labels": {
+          "zero": "Both at 0.00",
+          "reference": "+1.00 g/dL",
+          "contrast": "Liberal minus restrictive transfusion (g/dL)",
+          "outcome": "Mean hemoglobin at 24 hours",
+          "confidence_level": "Two-sided 95% confidence intervals"
+        }
+      }
+    },
+    "contraction_motion": {
+      "first_film_frame": 7776,
+      "last_film_frame": 7822,
+      "frames_checked": 47,
+      "max_midpoint_drift_g_per_dL": 0.001
+    }
+  },
+  "sealed_inputs_sha256": "f3d3cb92c7652976db9aa5bfa60f2ed1274f38332624dbde236ec55be2a650ea"
+}

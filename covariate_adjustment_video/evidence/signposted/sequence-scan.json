@@ -1,0 +1,11 @@
+{
+  "video": "covariate-adjustment.captioned.mp4",
+  "frames_scanned": 8219,
+  "low_luma_content_frames": [],
+  "isolated_large_luma_excursions": [],
+  "possible_caption_intrusions": [],
+  "possible_captions_outside_cues": [],
+  "possible_missing_captions": [],
+  "max_changed_pixels_above_caption_zone": 0,
+  "possible_clean_content_in_caption_zone": []
+}

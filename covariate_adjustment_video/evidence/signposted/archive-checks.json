@@ -1,0 +1,57 @@
+{
+  "protocol": [
+    "Ran scripts/build.py verify --decode on a temporary delivery referencing each archived edition's own media and sealed inputs.",
+    "Compared the regenerated verification.json and SHA256SUMS byte for byte to the installed archive, verified each listed file digest, and checked both movie hashes against the published release.",
+    "Ran scripts/replay_review.py arithmetic and reveals and compared the regenerated statistical-oracle.json and reveal-timing.json byte for byte with the edition's retained evidence."
+  ],
+  "editions": [
+    {
+      "edition": "4m33",
+      "source_commit": "af73c4047040db8c5e0d47a1c224edef7c8e6b1b",
+      "duration_seconds": 273.3,
+      "chapters": 5,
+      "clean_mp4_sha256": "aa73cc76ab35103c14c09628a8b375da89567aed34ea27bdfbaef054ed7eaada",
+      "captioned_mp4_sha256": "4cc96f1b1ef9544f0dcdf44814e2b4b220693ef3504acd57e4d823f8fc965031",
+      "common_aac_payload_sha256": "d15d8e0be14886e4fc1982b761889672da0f8ac23616118048d1c670dc67ef47",
+      "sha256sums_entries_checked": 10,
+      "sha256sums_sha256": "4061b7be0f57115d533464a79e2ac7bcb221f7b273b9ec8edef4746cd1e9c3d3",
+      "verification_json_sha256": "5a7970cd793151bea42b046e5aa93c916fe25d8572e26544f9a01a4fc0070cdd",
+      "decoded_pictures": 2,
+      "burned_caption_frames_scanned": 8199,
+      "spoken_cues_checked": 57,
+      "decoded_reveal_measurements": 46
+    },
+    {
+      "edition": "6m35",
+      "source_commit": "886f2979c867ee991264ab4b6a49a011126a96d1",
+      "duration_seconds": 395.3666666666667,
+      "chapters": 6,
+      "clean_mp4_sha256": "273419de8f14fe1249608f0a63705509dd6427d9d2a330866bd1ad1755c8e9a9",
+      "captioned_mp4_sha256": "7f633252a5eb92595a747fb627d5ac96feaab17162d2ea1fc380c4a7d694a7e5",
+      "common_aac_payload_sha256": "a073a7c8b2b72f76da09c24fbb5fbfac58f7486f1ad949655ae27f17d0af2bad",
+      "sha256sums_entries_checked": 10,
+      "sha256sums_sha256": "16e854bdf12236e735a9e7a7553d68a23060e63c788fb6d784421f17c1074142",
+      "verification_json_sha256": "38ef4e4a4f87e1d07e5c57e957801f6812b13044d23fa24e71a362316ffdbe84",
+      "decoded_pictures": 2,
+      "burned_caption_frames_scanned": 11861,
+      "spoken_cues_checked": 87,
+      "decoded_reveal_measurements": 55
+    },
+    {
+      "edition": "8m05",
+      "source_commit": "6acde80ddbdaa8684331957ebda7a0406d3e073a",
+      "duration_seconds": 485.7,
+      "chapters": 7,
+      "clean_mp4_sha256": "b6f399907a2a952ad955c5ffee417a6586a5122dcf18256044988b569a8bd2ba",
+      "captioned_mp4_sha256": "3060df386a71641b21fe45c3a816f215cd74a6ca755cf9ec10c9e0aef2935ce7",
+      "common_aac_payload_sha256": "b6b5b1d4067ae1fb40e9c1caaeff2e09ca5bc933cc639aedb567959eae0fe662",
+      "sha256sums_entries_checked": 8,
+      "sha256sums_sha256": "14a94a1d2faa99aa60bdc2557891aaa39fc17fa54e34c2db111e41e4d37096d1",
+      "verification_json_sha256": "265a0da7d1becba7ffbd33229d322f905c44a410e56f206900fd966cea38f0bc",
+      "decoded_pictures": 2,
+      "burned_caption_frames_scanned": 14571,
+      "spoken_cues_checked": 107,
+      "decoded_reveal_measurements": 39
+    }
+  ]
+}
