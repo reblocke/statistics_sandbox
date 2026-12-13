@@ -1,0 +1,431 @@
+[
+  {
+    "chapter": "01",
+    "reveal": "observed-arm-means",
+    "cue": "Mean follow-up hemoglobin in the transfusion arm",
+    "cue_seconds": [
+      4.67,
+      8.435
+    ],
+    "settled_seconds": 5.133,
+    "decoded_frame_seconds": 5.233
+  },
+  {
+    "chapter": "01",
+    "reveal": "observed-difference",
+    "cue": "is a tenth of a gram per deciliter lower.",
+    "cue_seconds": [
+      8.475,
+      11.37
+    ],
+    "settled_seconds": 8.933,
+    "decoded_frame_seconds": 9.033
+  },
+  {
+    "chapter": "01",
+    "reveal": "baseline-gap",
+    "cue": "That arm started a full gram lower.",
+    "cue_seconds": [
+      11.765,
+      14.19
+    ],
+    "settled_seconds": 12.367,
+    "decoded_frame_seconds": 12.467
+  },
+  {
+    "chapter": "01",
+    "reveal": "prespecified-forecast",
+    "cue": "Before randomization, we chose baseline hemoglobin",
+    "cue_seconds": [
+      14.585,
+      18.96
+    ],
+    "settled_seconds": 15.067,
+    "decoded_frame_seconds": 15.167
+  },
+  {
+    "chapter": "01",
+    "reveal": "adjusted-estimate",
+    "cue": "The adjusted estimate is plus zero point nine grams per deciliter.",
+    "cue_seconds": [
+      24.76,
+      29.625
+    ],
+    "settled_seconds": 25.033,
+    "decoded_frame_seconds": 25.133
+  },
+  {
+    "chapter": "02",
+    "reveal": "negative-forecast-gap",
+    "cue": "With A and B treated, the forecast difference was minus one.",
+    "cue_seconds": [
+      54.19,
+      58.605
+    ],
+    "settled_seconds": 54.667,
+    "decoded_frame_seconds": 54.767
+  },
+  {
+    "chapter": "02",
+    "reveal": "positive-forecast-gap",
+    "cue": "The difference becomes plus one. These two draws cancel on average.",
+    "cue_seconds": [
+      68.28,
+      73.355
+    ],
+    "settled_seconds": 68.733,
+    "decoded_frame_seconds": 68.833
+  },
+  {
+    "chapter": "02",
+    "reveal": "all-pairs-cancel",
+    "cue": "The next pair cancels too. The last pair has no forecast gap.",
+    "cue_seconds": [
+      77.08,
+      81.925
+    ],
+    "settled_seconds": 78.0,
+    "decoded_frame_seconds": 78.1
+  },
+  {
+    "chapter": "02",
+    "reveal": "fixed-multiplier",
+    "cue": "Multiplying that gap by a fixed number still gives an average of zero.",
+    "cue_seconds": [
+      88.01,
+      93.075
+    ],
+    "settled_seconds": 88.467,
+    "decoded_frame_seconds": 88.567
+  },
+  {
+    "chapter": "02",
+    "reveal": "observed-difference-target",
+    "cue": "Across assignments, the observed difference averages to the mean effect",
+    "cue_seconds": [
+      97.08,
+      102.055
+    ],
+    "settled_seconds": 97.533,
+    "decoded_frame_seconds": 97.633
+  },
+  {
+    "chapter": "02",
+    "reveal": "same-mean-effect",
+    "cue": "Subtracting a correction that averages to zero preserves that same mean.",
+    "cue_seconds": [
+      115.18,
+      120.175
+    ],
+    "settled_seconds": 115.667,
+    "decoded_frame_seconds": 115.767
+  },
+  {
+    "chapter": "03",
+    "reveal": "potential-outcomes-true-effect",
+    "cue": "In our example, transfusion adds one gram per deciliter for every patient.",
+    "cue_seconds": [
+      133.403,
+      139.108
+    ],
+    "settled_seconds": 134.566,
+    "decoded_frame_seconds": 134.667
+  },
+  {
+    "chapter": "03",
+    "reveal": "known-effect-reference-line",
+    "cue": "The vertical line marks the true average effect, plus one.",
+    "cue_seconds": [
+      147.873,
+      152.288
+    ],
+    "settled_seconds": 148.333,
+    "decoded_frame_seconds": 148.433
+  },
+  {
+    "chapter": "03",
+    "reveal": "ab-unadjusted",
+    "cue": "The circle shows the observed difference, minus zero point one.",
+    "cue_seconds": [
+      156.283,
+      161.168
+    ],
+    "settled_seconds": 156.733,
+    "decoded_frame_seconds": 156.833
+  },
+  {
+    "chapter": "03",
+    "reveal": "ab-adjusted-closer",
+    "cue": "Subtract the forecast gap and follow that draw to plus zero point nine.",
+    "cue_seconds": [
+      161.263,
+      166.648
+    ],
+    "settled_seconds": 162.366,
+    "decoded_frame_seconds": 162.467
+  },
+  {
+    "chapter": "03",
+    "reveal": "ac-unadjusted",
+    "cue": "Now give A and C the transfusion. The raw estimate is zero point eight.",
+    "cue_seconds": [
+      170.653,
+      175.928
+    ],
+    "settled_seconds": 171.4,
+    "decoded_frame_seconds": 171.5
+  },
+  {
+    "chapter": "03",
+    "reveal": "ac-adjusted-farther",
+    "cue": "The estimate crosses the true effect and lands at one point three.",
+    "cue_seconds": [
+      183.133,
+      187.608
+    ],
+    "settled_seconds": 184.233,
+    "decoded_frame_seconds": 184.333
+  },
+  {
+    "chapter": "03",
+    "reveal": "six-equally-weighted-assignments",
+    "cue": "Add the remaining draws. Each dot in a row is equally likely.",
+    "cue_seconds": [
+      192.423,
+      196.798
+    ],
+    "settled_seconds": 193.966,
+    "decoded_frame_seconds": 194.067
+  },
+  {
+    "chapter": "03",
+    "reveal": "forecast-imbalance-explains-extremes",
+    "cue": "Subtracting the forecast gaps pulls both extreme estimates toward the center.",
+    "cue_seconds": [
+      211.093,
+      216.528
+    ],
+    "settled_seconds": 211.9,
+    "decoded_frame_seconds": 212.0
+  },
+  {
+    "chapter": "03",
+    "reveal": "both-means-at-truth",
+    "cue": "Average all six estimates in either row. Both averages are exactly one.",
+    "cue_seconds": [
+      216.923,
+      222.558
+    ],
+    "settled_seconds": 217.433,
+    "decoded_frame_seconds": 217.533
+  },
+  {
+    "chapter": "03",
+    "reveal": "standard-deviations-on-common-scale",
+    "cue": "With adjustment, it falls to zero point one eight grams per deciliter.",
+    "cue_seconds": [
+      227.143,
+      232.428
+    ],
+    "settled_seconds": 227.6,
+    "decoded_frame_seconds": 227.7
+  },
+  {
+    "chapter": "04",
+    "reveal": "triple-correction",
+    "cue": "Watch the six adjusted estimates as we increase the correction.",
+    "cue_seconds": [
+      249.48,
+      253.715
+    ],
+    "settled_seconds": 251.433,
+    "decoded_frame_seconds": 251.533
+  },
+  {
+    "chapter": "04",
+    "reveal": "triple-standard-deviation",
+    "cue": "The standard deviation is now one point three three grams per deciliter.",
+    "cue_seconds": [
+      259.45,
+      264.475
+    ],
+    "settled_seconds": 259.767,
+    "decoded_frame_seconds": 259.867
+  },
+  {
+    "chapter": "04",
+    "reveal": "triple-mean-at-truth",
+    "cue": "The average stays at plus one.",
+    "cue_seconds": [
+      267.91,
+      270.255
+    ],
+    "settled_seconds": 268.367,
+    "decoded_frame_seconds": 268.467
+  },
+  {
+    "chapter": "05",
+    "reveal": "forecast-risk-difference",
+    "cue": "By chance, the treatment arm starts five percentage points higher.",
+    "cue_seconds": [
+      303.827,
+      308.922
+    ],
+    "settled_seconds": 307.267,
+    "decoded_frame_seconds": 307.367
+  },
+  {
+    "chapter": "05",
+    "reveal": "observed-risk-difference",
+    "cue": "The observed difference is minus one percentage point.",
+    "cue_seconds": [
+      318.467,
+      322.102
+    ],
+    "settled_seconds": 320.367,
+    "decoded_frame_seconds": 320.467
+  },
+  {
+    "chapter": "05",
+    "reveal": "adjusted-risk-difference",
+    "cue": "Minus one minus five gives an adjusted difference of minus six percentage points.",
+    "cue_seconds": [
+      325.947,
+      331.842
+    ],
+    "settled_seconds": 329.734,
+    "decoded_frame_seconds": 329.833
+  },
+  {
+    "chapter": "05",
+    "reveal": "observed-trial-risks-retained",
+    "cue": "Both randomized arms supplied the observed deaths.",
+    "cue_seconds": [
+      334.447,
+      337.992
+    ],
+    "settled_seconds": 335.234,
+    "decoded_frame_seconds": 335.333
+  },
+  {
+    "chapter": "06",
+    "reveal": "same-correction-rule-across-assignments",
+    "cue": "We also fixed how much of the score difference to subtract.",
+    "cue_seconds": [
+      358.84,
+      362.775
+    ],
+    "settled_seconds": 359.3,
+    "decoded_frame_seconds": 359.4
+  },
+  {
+    "chapter": "06",
+    "reveal": "refitting-can-change-coefficients",
+    "cue": "The fitted coefficients can change with them.",
+    "cue_seconds": [
+      375.925,
+      378.85
+    ],
+    "settled_seconds": 376.4,
+    "decoded_frame_seconds": 376.5
+  },
+  {
+    "chapter": "06",
+    "reveal": "finite-sample-proof-boundary",
+    "cue": "For a fitted regression, the justification depends on the estimator and design.",
+    "cue_seconds": [
+      385.185,
+      391.13
+    ],
+    "settled_seconds": 385.667,
+    "decoded_frame_seconds": 385.767
+  },
+  {
+    "chapter": "06",
+    "reveal": "prespecified-trial-analysis",
+    "cue": "Use a confidence interval that accounts for the estimator and the trial design.",
+    "cue_seconds": [
+      409.9,
+      415.275
+    ],
+    "settled_seconds": 410.367,
+    "decoded_frame_seconds": 410.467
+  },
+  {
+    "chapter": "07",
+    "reveal": "same-mortality-point-estimate",
+    "cue": "Consider a separate mortality trial. Both analyses estimate zero difference",
+    "cue_seconds": [
+      415.82,
+      420.305
+    ],
+    "settled_seconds": 419.5,
+    "decoded_frame_seconds": 419.6
+  },
+  {
+    "chapter": "07",
+    "reveal": "benefit-threshold",
+    "cue": "Suppose five fewer deaths per hundred patients would be an important benefit,",
+    "cue_seconds": [
+      424.725,
+      429.97
+    ],
+    "settled_seconds": 425.2,
+    "decoded_frame_seconds": 425.3
+  },
+  {
+    "chapter": "07",
+    "reveal": "harm-threshold",
+    "cue": "and five additional deaths per hundred would meet our threshold for harm.",
+    "cue_seconds": [
+      430.01,
+      434.675
+    ],
+    "settled_seconds": 430.467,
+    "decoded_frame_seconds": 430.567
+  },
+  {
+    "chapter": "07",
+    "reveal": "wide-confidence-limits",
+    "cue": "runs from minus six to plus six percentage points.",
+    "cue_seconds": [
+      442.895,
+      446.78
+    ],
+    "settled_seconds": 444.633,
+    "decoded_frame_seconds": 444.733
+  },
+  {
+    "chapter": "07",
+    "reveal": "narrow-confidence-limits",
+    "cue": "to plus four point two percentage points.",
+    "cue_seconds": [
+      455.13,
+      458.245
+    ],
+    "settled_seconds": 455.8,
+    "decoded_frame_seconds": 455.9
+  },
+  {
+    "chapter": "07",
+    "reveal": "wide-interval-reaches-both-important-effects",
+    "cue": "It also includes a benefit of the same size.",
+    "cue_seconds": [
+      469.12,
+      472.505
+    ],
+    "settled_seconds": 469.633,
+    "decoded_frame_seconds": 469.733
+  },
+  {
+    "chapter": "07",
+    "reveal": "narrow-interval-ends-inside-both-thresholds",
+    "cue": "The adjusted interval excludes effects that large in either direction.",
+    "cue_seconds": [
+      472.6,
+      477.225
+    ],
+    "settled_seconds": 473.333,
+    "decoded_frame_seconds": 473.433
+  }
+]

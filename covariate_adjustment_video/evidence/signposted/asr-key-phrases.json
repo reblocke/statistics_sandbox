@@ -1,0 +1,49 @@
+{
+  "method": "Unprompted local ASR on single beats trimmed from the continuous AAC decode, with 0.5 s silence padding at each end.",
+  "movie_sha256": "8f8b2e87782cdf50b5bb55b368eac3054bfd63ab7a7f6445801441f26c72eeca",
+  "audio_fingerprint": "SHA256=31992c7a20918fd147627dc564ad84e9faf92121c3440fbf3a27036f6f9c3435",
+  "model": "ggml-base.en-q5_1.bin",
+  "model_sha256": "4baf70dd0d7c4247ba2b81fafd9c01005ac77c2f9ef064e00dcf195d0e2fdd2f",
+  "phrases": [
+    {
+      "chapter": "04",
+      "beat": "precision",
+      "start": 176.703,
+      "end": 185.063,
+      "authored": "That halves the variance of the estimated effect. The square root leaves about 71 percent of the starting standard error.",
+      "recognized": "that halves the variance of the estimated effect the square root leaves about 71% of the starting standard error."
+    },
+    {
+      "chapter": "04",
+      "beat": "correct",
+      "start": 215.473,
+      "end": 223.623,
+      "authored": "The forecast gap is five points. Subtract five from minus one. That gives six fewer deaths per hundred.",
+      "recognized": "The forecast gap is 5 points. Subtract 5 from -1 that gives 6 fewer deaths per hundred."
+    },
+    {
+      "chapter": "05",
+      "beat": "question",
+      "start": 242.263,
+      "end": 250.088,
+      "authored": "Could the more liberal strategy raise mean hemoglobin at twenty-four hours by at least one gram per deciliter?",
+      "recognized": "Could the more liberal strategy raise mean hemoglobin at 24 hours (by at least 1 gram per deciliter?)"
+    },
+    {
+      "chapter": "05",
+      "beat": "narrow",
+      "start": 258.488,
+      "end": 263.288,
+      "authored": "With adjustment, the upper limit falls to zero point eight five.",
+      "recognized": "With adjustment, the upper limit falls to 0.85."
+    },
+    {
+      "chapter": "05",
+      "beat": "read",
+      "start": 263.518,
+      "end": 272.718,
+      "authored": "That excludes a rise of one gram per deciliter or more. Smaller rises, zero and falls remain compatible with the data.",
+      "recognized": "That excludes a rise of 1 gram per deciliter or more. Smaller rises. Zero and falls remain compatible with the data."
+    }
+  ]
+}

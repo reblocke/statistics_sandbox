@@ -1,0 +1,27 @@
+{
+  "source": "data/illustrations.json",
+  "arbitrary_AB_score_points": "-3",
+  "arbitrary_CD_score_points": "3",
+  "sepsis_percentage_points": {
+    "forecast": "5",
+    "observed": "-1",
+    "adjusted": "-6"
+  },
+  "separate_intervals_contain_minus_5_zero_plus_5": {
+    "unadjusted": [
+      true,
+      true,
+      true
+    ],
+    "adjusted": [
+      false,
+      true,
+      false
+    ]
+  },
+  "simple_additive_continuous_outcome": {
+    "within_arm_R_squared": "1/2",
+    "adjusted_N": 1000,
+    "equal_precision_unadjusted_N": 2000
+  }
+}

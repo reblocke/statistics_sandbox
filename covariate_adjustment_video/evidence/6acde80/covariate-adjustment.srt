@@ -1,0 +1,521 @@
+1
+00:00:00,120 --> 00:00:04,575
+We randomize four patients
+to transfusion or usual care.
+
+2
+00:00:04,670 --> 00:00:08,435
+Mean follow-up hemoglobin
+in the transfusion arm
+
+3
+00:00:08,475 --> 00:00:11,370
+is a tenth of a gram per deciliter lower.
+
+4
+00:00:11,765 --> 00:00:14,190
+That arm started a full gram lower.
+
+5
+00:00:14,585 --> 00:00:18,960
+Before randomization,
+we chose baseline hemoglobin
+
+6
+00:00:19,000 --> 00:00:22,135
+to forecast follow-up under usual care.
+
+7
+00:00:22,530 --> 00:00:24,665
+Subtract that forecast gap.
+
+8
+00:00:24,760 --> 00:00:29,625
+The adjusted estimate is
+plus zero point nine grams per deciliter.
+
+9
+00:00:30,020 --> 00:00:34,725
+The groups finished much closer
+together than their forecasts suggested.
+
+10
+00:00:34,820 --> 00:00:38,885
+Both groups supplied the outcomes
+we used for the comparison.
+
+11
+00:00:38,980 --> 00:00:43,795
+Why trust an adjustment that changes
+the sign of a randomized result?
+
+12
+00:00:44,320 --> 00:00:49,975
+Set the measured outcomes aside.
+Keep just the four baseline forecasts.
+
+13
+00:00:50,070 --> 00:00:53,795
+Each pair had the same chance
+of receiving transfusion.
+
+14
+00:00:54,190 --> 00:00:58,605
+With A and B treated, the
+forecast difference was minus one.
+
+15
+00:00:58,700 --> 00:01:01,605
+What if the other
+two patients drew treatment?
+
+16
+00:01:03,300 --> 00:01:08,185
+The forecasts stay with the patients.
+The group means trade places.
+
+17
+00:01:08,280 --> 00:01:13,355
+The difference becomes plus one.
+These two draws cancel on average.
+
+18
+00:01:13,750 --> 00:01:16,985
+Every draw here has an
+equally likely reverse.
+
+19
+00:01:17,080 --> 00:01:21,925
+The next pair cancels too. The
+last pair has no forecast gap.
+
+20
+00:01:22,320 --> 00:01:27,915
+Even a poor forecast cancels as long
+as it stays fixed across assignments.
+
+21
+00:01:28,010 --> 00:01:33,075
+Multiplying that gap by a fixed
+number still gives an average of zero.
+
+22
+00:01:33,470 --> 00:01:36,985
+Randomization gives us
+the treatment comparison.
+
+23
+00:01:37,080 --> 00:01:42,055
+Across assignments, the observed
+difference averages to the mean effect
+
+24
+00:01:42,095 --> 00:01:44,670
+of assignment for these four patients.
+
+25
+00:01:45,065 --> 00:01:50,230
+We follow all four. Each outcome
+corresponds to the patient's assignment,
+
+26
+00:01:50,270 --> 00:01:54,785
+and one patient's assignment has
+no effect on another's outcome.
+
+27
+00:01:55,180 --> 00:02:00,175
+Subtracting a correction that averages
+to zero preserves that same mean.
+
+28
+00:02:00,270 --> 00:02:03,015
+What happens to the
+spread of the estimates?
+
+29
+00:02:03,553 --> 00:02:07,749
+We can answer that exactly for
+these four invented patients.
+
+30
+00:02:07,843 --> 00:02:13,309
+Each has two follow-up values,
+one with and one without transfusion.
+
+31
+00:02:13,403 --> 00:02:19,109
+In our example, transfusion adds
+one gram per deciliter for every patient.
+
+32
+00:02:19,503 --> 00:02:24,029
+In a real trial we see only the
+outcome under the treatment assigned.
+
+33
+00:02:24,123 --> 00:02:27,779
+Here we can work out the
+outcomes for all six draws.
+
+34
+00:02:27,873 --> 00:02:32,289
+The vertical line marks the
+true average effect, plus one.
+
+35
+00:02:32,683 --> 00:02:36,189
+Start with our opening
+draw, A and B treated.
+
+36
+00:02:36,283 --> 00:02:41,169
+The circle shows the observed
+difference, minus zero point one.
+
+37
+00:02:41,263 --> 00:02:46,649
+Subtract the forecast gap and follow
+that draw to plus zero point nine.
+
+38
+00:02:46,743 --> 00:02:50,259
+Here adjustment brings the
+estimate close to the truth.
+
+39
+00:02:50,653 --> 00:02:55,929
+Now give A and C the transfusion.
+The raw estimate is zero point eight.
+
+40
+00:02:56,023 --> 00:03:01,039
+Their forecast gap is minus a half.
+Where will the correction put them?
+
+41
+00:03:03,133 --> 00:03:07,609
+The estimate crosses the true
+effect and lands at one point three.
+
+42
+00:03:07,703 --> 00:03:12,029
+Its distance from the truth grew
+from two tenths to three tenths.
+
+43
+00:03:12,423 --> 00:03:16,799
+Add the remaining draws. Each
+dot in a row is equally likely.
+
+44
+00:03:16,893 --> 00:03:19,749
+Equal estimates appear
+one above the other.
+
+45
+00:03:19,843 --> 00:03:24,999
+Two estimates got closer, two
+went farther, and two stayed put.
+
+46
+00:03:25,393 --> 00:03:30,999
+At the two extremes, one transfusion
+group started lower and the other higher.
+
+47
+00:03:31,093 --> 00:03:36,529
+Subtracting the forecast gaps pulls both
+extreme estimates toward the center.
+
+48
+00:03:36,923 --> 00:03:42,559
+Average all six estimates in either
+row. Both averages are exactly one.
+
+49
+00:03:42,653 --> 00:03:47,049
+The unadjusted standard deviation
+is zero point six five.
+
+50
+00:03:47,143 --> 00:03:52,429
+With adjustment, it falls to
+zero point one eight grams per deciliter.
+
+51
+00:03:52,523 --> 00:03:57,099
+That spread tells us how sensitive
+our result is to who drew treatment.
+
+52
+00:03:57,620 --> 00:04:00,785
+How much of the forecast
+gap should we subtract?
+
+53
+00:04:00,880 --> 00:04:05,055
+Suppose the protocol had
+specified three times the gap.
+
+54
+00:04:05,150 --> 00:04:09,085
+Keep the same patients,
+forecasts and assignments.
+
+55
+00:04:09,480 --> 00:04:13,715
+Watch the six adjusted estimates
+as we increase the correction.
+
+56
+00:04:13,810 --> 00:04:19,055
+Four move farther out. The two
+draws with no forecast gap stay put.
+
+57
+00:04:19,450 --> 00:04:24,475
+The standard deviation is now
+one point three three grams per deciliter.
+
+58
+00:04:24,570 --> 00:04:27,815
+That's wider than the
+original unadjusted spread.
+
+59
+00:04:27,910 --> 00:04:30,255
+The average stays at plus one.
+
+60
+00:04:30,650 --> 00:04:35,445
+We gain precision when the forecast
+gap tracks the estimation error
+
+61
+00:04:35,485 --> 00:04:38,350
+and we subtract it at a sensible scale.
+
+62
+00:04:38,445 --> 00:04:41,470
+An irrelevant forecast can add noise too.
+
+63
+00:04:41,986 --> 00:04:47,712
+Consider a randomized sepsis trial.
+The outcome is death by day twenty-eight.
+
+64
+00:04:47,806 --> 00:04:52,522
+Before randomization, we choose a rule
+that uses age and baseline organ failure
+
+65
+00:04:52,561 --> 00:04:56,677
+to forecast each patient's
+risk of death under usual care.
+
+66
+00:04:57,071 --> 00:05:01,527
+The average forecast is
+thirty-five percent in the treatment arm
+
+67
+00:05:01,566 --> 00:05:03,732
+and thirty percent in control.
+
+68
+00:05:03,826 --> 00:05:08,922
+By chance, the treatment arm starts
+five percentage points higher.
+
+69
+00:05:09,316 --> 00:05:12,882
+Now look at the deaths we
+observe in those same patients.
+
+70
+00:05:12,976 --> 00:05:18,372
+Mortality is twenty-nine percent in
+treatment and thirty percent in control.
+
+71
+00:05:18,466 --> 00:05:22,102
+The observed difference is
+minus one percentage point.
+
+72
+00:05:22,496 --> 00:05:25,852
+Subtract the forecast gap
+from the observed gap.
+
+73
+00:05:25,946 --> 00:05:31,842
+Minus one minus five gives an adjusted
+difference of minus six percentage points.
+
+74
+00:05:32,236 --> 00:05:34,352
+The estimate favors treatment.
+
+75
+00:05:34,446 --> 00:05:37,992
+Both randomized arms
+supplied the observed deaths.
+
+76
+00:05:38,086 --> 00:05:43,502
+Their baseline risks tell us how much
+of a gap to expect under usual care.
+
+77
+00:05:44,020 --> 00:05:48,345
+Suppose your trial protocol
+calls for regression adjustment.
+
+78
+00:05:48,440 --> 00:05:53,365
+Which parts of that analysis would
+stay the same if you randomized again?
+
+79
+00:05:53,460 --> 00:05:58,745
+In our example, each patient's
+prognostic score was fixed in advance.
+
+80
+00:05:58,840 --> 00:06:02,775
+We also fixed how much of the
+score difference to subtract.
+
+81
+00:06:03,170 --> 00:06:07,205
+A trial can name the predictors
+and the regression in advance,
+
+82
+00:06:07,245 --> 00:06:11,010
+then estimate the coefficients
+from the trial outcomes.
+
+83
+00:06:11,105 --> 00:06:15,830
+A different assignment can reveal
+different outcomes for the same patients.
+
+84
+00:06:15,925 --> 00:06:18,850
+The fitted coefficients
+can change with them.
+
+85
+00:06:19,245 --> 00:06:25,090
+The exact unbiasedness proof depended on
+keeping the scores and multiplier fixed.
+
+86
+00:06:25,185 --> 00:06:31,130
+For a fitted regression, the justification
+depends on the estimator and design.
+
+87
+00:06:31,225 --> 00:06:36,110
+Some methods rely on an approximation
+that improves with sample size.
+
+88
+00:06:36,505 --> 00:06:41,890
+For the sepsis trial, choose predictors
+measured before randomization.
+
+89
+00:06:41,985 --> 00:06:47,230
+Specify how the analysis will estimate
+the difference in mortality risk
+
+90
+00:06:47,270 --> 00:06:49,805
+across all randomized patients.
+
+91
+00:06:49,900 --> 00:06:55,275
+Use a confidence interval that accounts
+for the estimator and the trial design.
+
+92
+00:06:55,820 --> 00:07:00,305
+Consider a separate mortality trial.
+Both analyses estimate zero difference
+
+93
+00:07:00,345 --> 00:07:04,330
+in the risk of death between
+the treatment and control arms.
+
+94
+00:07:04,725 --> 00:07:09,970
+Suppose five fewer deaths per hundred
+patients would be an important benefit,
+
+95
+00:07:10,010 --> 00:07:14,675
+and five additional deaths per hundred
+would meet our threshold for harm.
+
+96
+00:07:14,770 --> 00:07:18,345
+Mark those thresholds before
+looking at the results.
+
+97
+00:07:18,740 --> 00:07:22,855
+The unadjusted ninety-five percent
+confidence interval
+
+98
+00:07:22,895 --> 00:07:26,780
+runs from minus six to
+plus six percentage points.
+
+99
+00:07:27,175 --> 00:07:30,470
+With adjustment, the
+estimate is still zero.
+
+100
+00:07:30,565 --> 00:07:35,090
+The adjusted confidence interval
+runs from minus four point two
+
+101
+00:07:35,130 --> 00:07:38,245
+to plus four point two percentage points.
+
+102
+00:07:38,640 --> 00:07:43,075
+Which interval still allows five
+additional deaths per hundred treated?
+
+103
+00:07:45,670 --> 00:07:49,025
+The unadjusted interval
+includes that much harm.
+
+104
+00:07:49,120 --> 00:07:52,505
+It also includes a
+benefit of the same size.
+
+105
+00:07:52,600 --> 00:07:57,225
+The adjusted interval excludes effects
+that large in either direction.
+
+106
+00:07:57,320 --> 00:08:01,605
+A smaller benefit, a smaller harm,
+and zero effect all remain compatible
+
+107
+00:08:01,645 --> 00:08:03,380
+with the adjusted result.

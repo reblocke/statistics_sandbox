@@ -1,0 +1,71 @@
+{
+  "title": "How much do the six estimates vary?",
+  "beats": [
+    {
+      "id": "world",
+      "hold": 0.22,
+      "cues": [
+        {
+          "spoken": "Here we can see both outcomes for each made-up patient.",
+          "caption": "Both outcomes are known for each made-up patient."
+        },
+        {
+          "spoken": "Transfusion adds one gram per deciliter for all four.",
+          "caption": "Transfusion adds 1 g/dL for all 4."
+        },
+        {
+          "spoken": "In a real trial we see only the one for the treatment assigned.",
+          "caption": "Real trials show only the assigned treatment's outcome."
+        }
+      ]
+    },
+    {
+      "id": "pairs",
+      "hold": 0.32,
+      "cues": [
+        {
+          "spoken": "One dot is one raw estimate. Each of the six draws is equally likely.",
+          "caption": "Each dot is a raw estimate from 1 of 6 equally likely draws."
+        }
+      ]
+    },
+    {
+      "id": "raw",
+      "hold": 0.28,
+      "cues": [
+        {
+          "spoken": "The standard deviation of all six is the exact standard error. Here it's point six five grams per deciliter.",
+          "caption": "The SD of all 6 estimates is the exact standard error, 0.65 g/dL."
+        }
+      ]
+    },
+    {
+      "id": "adjust",
+      "hold": 0.47,
+      "cues": [
+        {
+          "spoken": "Subtract each draw's forecast gap. A and D stay put.",
+          "caption": "Subtract each draw's forecast gap. AD stays put."
+        },
+        {
+          "spoken": "A and C actually move farther from the true effect.",
+          "caption": "AC moves farther from the true effect."
+        }
+      ]
+    },
+    {
+      "id": "se",
+      "hold": 0.74,
+      "cues": [
+        {
+          "spoken": "Yet across all six, the standard error falls to point one eight grams per deciliter.",
+          "caption": "Across all 6, the standard error falls to 0.18 g/dL."
+        },
+        {
+          "spoken": "Baseline helped us predict follow-up, so the same patients give a more precise estimate.",
+          "caption": "Baseline predicted follow-up, improving precision in the same patients."
+        }
+      ]
+    }
+  ]
+}

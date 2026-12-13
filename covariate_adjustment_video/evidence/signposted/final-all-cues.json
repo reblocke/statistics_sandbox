@@ -1,0 +1,596 @@
+{
+  "scope": "final",
+  "method": "5 ms RMS envelopes over each speech window, lag search ±40 ms.",
+  "captioned_mp4_sha256": "8f8b2e87782cdf50b5bb55b368eac3054bfd63ab7a7f6445801441f26c72eeca",
+  "cues": 65,
+  "duration": 273.96666666666664,
+  "min_corr": 0.99413,
+  "max_abs_lag_ms": 0,
+  "rows": [
+    {
+      "chapter": "01",
+      "beat": "followup",
+      "text": "Can we estimate a treatment effect more precisely",
+      "start": 0.12,
+      "end": 3.62,
+      "rms_envelope_correlation": 0.99986,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "01",
+      "beat": "followup",
+      "text": "with the patients we’ve already randomized?",
+      "start": 3.705,
+      "end": 6.415,
+      "rms_envelope_correlation": 0.99945,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "01",
+      "beat": "followup",
+      "text": "Take a four-patient transfusion trial.",
+      "start": 6.555,
+      "end": 9.555,
+      "rms_envelope_correlation": 0.99992,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "01",
+      "beat": "followup",
+      "text": "The groups finish with nearly identical hemoglobin.",
+      "start": 9.705,
+      "end": 13.295,
+      "rms_envelope_correlation": 0.99984,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "01",
+      "beat": "baseline",
+      "text": "Where did they start?",
+      "start": 13.495,
+      "end": 14.755,
+      "rms_envelope_correlation": 0.99996,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "01",
+      "beat": "baseline",
+      "text": "By chance, the transfusion group started lower.",
+      "start": 14.905,
+      "end": 18.605,
+      "rms_envelope_correlation": 0.99997,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "01",
+      "beat": "forecast",
+      "text": "Before randomization, we chose baseline hemoglobin",
+      "start": 19.305,
+      "end": 23.625,
+      "rms_envelope_correlation": 0.99996,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "01",
+      "beat": "forecast",
+      "text": "to forecast follow-up under usual care.",
+      "start": 23.71,
+      "end": 26.8,
+      "rms_envelope_correlation": 0.99991,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "01",
+      "beat": "distance",
+      "text": "Set each patient's forecast to zero.",
+      "start": 27.25,
+      "end": 29.94,
+      "rms_envelope_correlation": 0.99995,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "01",
+      "beat": "distance",
+      "text": "This is covariate adjustment.",
+      "start": 30.09,
+      "end": 32.16,
+      "rms_envelope_correlation": 0.99993,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "01",
+      "beat": "distance",
+      "text": "Read how far above or below forecast each patient finished.",
+      "start": 32.3,
+      "end": 36.28,
+      "rms_envelope_correlation": 0.99991,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "01",
+      "beat": "treated",
+      "text": "The transfusion patients finished well above forecast, on average.",
+      "start": 36.73,
+      "end": 41.75,
+      "rms_envelope_correlation": 0.99995,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "01",
+      "beat": "control",
+      "text": "With usual care, one finished above forecast and one below.",
+      "start": 42.19,
+      "end": 46.81,
+      "rms_envelope_correlation": 0.99995,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "01",
+      "beat": "control",
+      "text": "Their mean was near zero.",
+      "start": 46.96,
+      "end": 48.62,
+      "rms_envelope_correlation": 0.99991,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "01",
+      "beat": "adjusted",
+      "text": "The adjusted difference is plus nine tenths of a gram per deciliter.",
+      "start": 49.07,
+      "end": 53.58,
+      "rms_envelope_correlation": 0.99997,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "02",
+      "beat": "fixed",
+      "text": "Could a bad forecast bias the comparison?",
+      "start": 55.053,
+      "end": 58.103,
+      "rms_envelope_correlation": 0.9999,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "02",
+      "beat": "fixed",
+      "text": "Hide the outcomes.",
+      "start": 58.263,
+      "end": 59.713,
+      "rms_envelope_correlation": 0.99996,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "02",
+      "beat": "first",
+      "text": "With A and B treated, the gap is minus one.",
+      "start": 60.153,
+      "end": 63.563,
+      "rms_envelope_correlation": 0.99997,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "02",
+      "beat": "reverse",
+      "text": "Reverse their assignments. The forecast gap becomes plus one.",
+      "start": 64.003,
+      "end": 68.743,
+      "rms_envelope_correlation": 0.99993,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "02",
+      "beat": "pairs",
+      "text": "Both draws are equally likely. The other pairs cancel too.",
+      "start": 69.193,
+      "end": 73.553,
+      "rms_envelope_correlation": 0.99997,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "02",
+      "beat": "arbitrary",
+      "text": "Even arbitrary fixed scores give a group difference averaging zero.",
+      "start": 73.993,
+      "end": 78.683,
+      "rms_envelope_correlation": 0.99992,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "02",
+      "beat": "mean",
+      "text": "Across randomizations, the observed difference averages to the true effect",
+      "start": 79.123,
+      "end": 84.503,
+      "rms_envelope_correlation": 0.99996,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "02",
+      "beat": "mean",
+      "text": "in these four patients.",
+      "start": 84.588,
+      "end": 86.208,
+      "rms_envelope_correlation": 0.99998,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "02",
+      "beat": "subtract",
+      "text": "Subtracting a fixed multiple of a zero-average gap preserves that mean.",
+      "start": 86.658,
+      "end": 91.768,
+      "rms_envelope_correlation": 0.99991,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "03",
+      "beat": "precision",
+      "text": "If the average stays right, what gets more precise?",
+      "start": 92.353,
+      "end": 96.323,
+      "rms_envelope_correlation": 0.99996,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "03",
+      "beat": "world",
+      "text": "We know both outcomes for each invented patient.",
+      "start": 96.763,
+      "end": 99.933,
+      "rms_envelope_correlation": 0.99995,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "03",
+      "beat": "world",
+      "text": "Transfusion adds one gram per deciliter in all four.",
+      "start": 100.073,
+      "end": 103.963,
+      "rms_envelope_correlation": 0.99993,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "03",
+      "beat": "world",
+      "text": "In a real trial, we see only the outcome under the assigned treatment.",
+      "start": 104.103,
+      "end": 109.013,
+      "rms_envelope_correlation": 0.99989,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "03",
+      "beat": "pairs",
+      "text": "Each dot shows the estimate for one equally likely treated pair.",
+      "start": 109.933,
+      "end": 114.403,
+      "rms_envelope_correlation": 0.99995,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "03",
+      "beat": "pairs",
+      "text": "Read its error from the true effect, here at plus one.",
+      "start": 114.543,
+      "end": 118.423,
+      "rms_envelope_correlation": 0.99998,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "03",
+      "beat": "parts",
+      "text": "Gray shows the error left after subtracting the forecast gap once.",
+      "start": 119.463,
+      "end": 124.283,
+      "rms_envelope_correlation": 0.99992,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "03",
+      "beat": "parts",
+      "text": "The amber arrow adds that gap to reach the unadjusted estimate.",
+      "start": 124.433,
+      "end": 128.543,
+      "rms_envelope_correlation": 0.99991,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "03",
+      "beat": "once",
+      "text": "Watch A and C as we subtract the gap once.",
+      "start": 130.393,
+      "end": 133.573,
+      "rms_envelope_correlation": 0.99993,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "03",
+      "beat": "once",
+      "text": "Their dot crosses the truth and ends farther away.",
+      "start": 133.723,
+      "end": 137.063,
+      "rms_envelope_correlation": 0.99996,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "03",
+      "beat": "once",
+      "text": "Across all six, the standard deviation shrinks. The mean stays put.",
+      "start": 137.203,
+      "end": 142.933,
+      "rms_envelope_correlation": 0.99997,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "03",
+      "beat": "triple",
+      "text": "A different fixed rule subtracts the gap three times. The arrows reverse.",
+      "start": 144.973,
+      "end": 150.353,
+      "rms_envelope_correlation": 0.99413,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "03",
+      "beat": "triple",
+      "text": "The estimates spread farther apart than before adjustment.",
+      "start": 150.503,
+      "end": 154.223,
+      "rms_envelope_correlation": 0.99991,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "03",
+      "beat": "again",
+      "text": "Subtract once, and the dots draw together.",
+      "start": 156.023,
+      "end": 159.453,
+      "rms_envelope_correlation": 0.99439,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "03",
+      "beat": "again",
+      "text": "Precision depends on how well the correction tracks the error.",
+      "start": 159.603,
+      "end": 163.713,
+      "rms_envelope_correlation": 0.99993,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "04",
+      "beat": "size",
+      "text": "How many more patients would we need for that precision?",
+      "start": 164.873,
+      "end": 168.403,
+      "rms_envelope_correlation": 0.99997,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "04",
+      "beat": "size",
+      "text": "Both trials start with a thousand patients.",
+      "start": 168.553,
+      "end": 171.483,
+      "rms_envelope_correlation": 0.99997,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "04",
+      "beat": "variance",
+      "text": "The forecast explains half the outcome variance within each arm.",
+      "start": 171.933,
+      "end": 176.353,
+      "rms_envelope_correlation": 0.99995,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "04",
+      "beat": "precision",
+      "text": "That halves the variance of the estimated effect.",
+      "start": 176.803,
+      "end": 179.813,
+      "rms_envelope_correlation": 0.99997,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "04",
+      "beat": "precision",
+      "text": "The square root leaves about 71 percent of the starting standard error.",
+      "start": 179.963,
+      "end": 184.943,
+      "rms_envelope_correlation": 0.99994,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "04",
+      "beat": "enroll",
+      "text": "Now enlarge only the unadjusted trial.",
+      "start": 185.383,
+      "end": 188.453,
+      "rms_envelope_correlation": 0.9999,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "04",
+      "beat": "enroll",
+      "text": "Two thousand without adjustment match one thousand with it.",
+      "start": 188.593,
+      "end": 192.243,
+      "rms_envelope_correlation": 0.99996,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "04",
+      "beat": "prognosis",
+      "text": "What could we use as a baseline forecast when the outcome is death?",
+      "start": 192.683,
+      "end": 196.953,
+      "rms_envelope_correlation": 0.99992,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "04",
+      "beat": "prognosis",
+      "text": "An enrolling clinician or a model can forecast usual-care mortality in sepsis.",
+      "start": 197.093,
+      "end": 201.713,
+      "rms_envelope_correlation": 0.99988,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "04",
+      "beat": "prognosis",
+      "text": "One patient has single-organ failure.",
+      "start": 201.863,
+      "end": 204.623,
+      "rms_envelope_correlation": 0.99997,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "04",
+      "beat": "prognosis",
+      "text": "Another has frailty and multiorgan failure.",
+      "start": 204.763,
+      "end": 207.933,
+      "rms_envelope_correlation": 0.99993,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "04",
+      "beat": "arms",
+      "text": "By chance, the treatment arm has higher predicted risk.",
+      "start": 208.383,
+      "end": 212.543,
+      "rms_envelope_correlation": 0.99994,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "04",
+      "beat": "arms",
+      "text": "Yet fewer treated patients die.",
+      "start": 212.683,
+      "end": 215.133,
+      "rms_envelope_correlation": 0.99996,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "04",
+      "beat": "correct",
+      "text": "The forecast gap is five points. Subtract five from minus one.",
+      "start": 215.573,
+      "end": 220.823,
+      "rms_envelope_correlation": 0.99995,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "04",
+      "beat": "correct",
+      "text": "That gives six fewer deaths per hundred.",
+      "start": 220.973,
+      "end": 223.503,
+      "rms_envelope_correlation": 0.99998,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "04",
+      "beat": "plan",
+      "text": "Prespecify the forecasts and analysis.",
+      "start": 223.953,
+      "end": 227.103,
+      "rms_envelope_correlation": 0.99998,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "04",
+      "beat": "plan",
+      "text": "Target the risk difference in all randomized patients.",
+      "start": 227.243,
+      "end": 230.773,
+      "rms_envelope_correlation": 0.99996,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "04",
+      "beat": "plan",
+      "text": "Match the confidence interval to the estimator and randomization design.",
+      "start": 230.913,
+      "end": 236.073,
+      "rms_envelope_correlation": 0.99986,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "05",
+      "beat": "trial",
+      "text": "A separate hypothetical trial compares liberal and restrictive transfusion.",
+      "start": 236.653,
+      "end": 241.923,
+      "rms_envelope_correlation": 0.99994,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "05",
+      "beat": "question",
+      "text": "Could the more liberal strategy raise mean hemoglobin at twenty-four hours",
+      "start": 242.363,
+      "end": 247.263,
+      "rms_envelope_correlation": 0.99993,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "05",
+      "beat": "question",
+      "text": "by at least one gram per deciliter?",
+      "start": 247.358,
+      "end": 249.968,
+      "rms_envelope_correlation": 0.9999,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "05",
+      "beat": "zero",
+      "text": "Both estimates are zero.",
+      "start": 250.418,
+      "end": 252.128,
+      "rms_envelope_correlation": 0.99986,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "05",
+      "beat": "wide",
+      "text": "The unadjusted ninety-five percent interval includes the prespecified rise.",
+      "start": 252.578,
+      "end": 258.148,
+      "rms_envelope_correlation": 0.99993,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "05",
+      "beat": "narrow",
+      "text": "With adjustment, the upper limit falls to zero point eight five.",
+      "start": 258.588,
+      "end": 263.168,
+      "rms_envelope_correlation": 0.99995,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "05",
+      "beat": "read",
+      "text": "That excludes a rise of one gram per deciliter or more.",
+      "start": 263.618,
+      "end": 267.508,
+      "rms_envelope_correlation": 0.99988,
+      "best_lag_ms": 0
+    },
+    {
+      "chapter": "05",
+      "beat": "read",
+      "text": "Smaller rises, zero and falls remain compatible with the data.",
+      "start": 267.668,
+      "end": 272.598,
+      "rms_envelope_correlation": 0.99996,
+      "best_lag_ms": 0
+    }
+  ]
+}

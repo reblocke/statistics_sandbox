@@ -1,0 +1,352 @@
+{
+  "model": "ggml-base.en-q5_1.bin",
+  "model_sha256": "4baf70dd0d7c4247ba2b81fafd9c01005ac77c2f9ef064e00dcf195d0e2fdd2f",
+  "audio_fingerprint": "SHA256=31992c7a20918fd147627dc564ad84e9faf92121c3440fbf3a27036f6f9c3435",
+  "chapters": [
+    {
+      "chapter": "01",
+      "input": "deliverables/covariate-adjustment.mp4",
+      "input_start_seconds": 0.0,
+      "input_end_seconds": 54.933333,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 3.68,
+          "text": "\"Can we estimate a treatment effect more precisely?\""
+        },
+        {
+          "start": 3.68,
+          "end": 9.6,
+          "text": "With the patients we've already randomized take a four-patient transfusion trial,"
+        },
+        {
+          "start": 9.6,
+          "end": 13.36,
+          "text": "the groups finish with nearly identical hemoglobin."
+        },
+        {
+          "start": 13.36,
+          "end": 19.2,
+          "text": "Where did they start? By chance, the transfusion group started lower."
+        },
+        {
+          "start": 19.2,
+          "end": 27.2,
+          "text": "Before randomization, we chose baseline hemoglobin to forecast follow-up under usual care."
+        },
+        {
+          "start": 27.2,
+          "end": 32.24,
+          "text": "Said each patient's forecast to zero, this is covariate adjustment."
+        },
+        {
+          "start": 32.24,
+          "end": 36.56,
+          "text": "Read how far above or below forecast each patient finished."
+        },
+        {
+          "start": 36.56,
+          "end": 40.72,
+          "text": "The transfusion patients finished well above forecast."
+        },
+        {
+          "start": 40.72,
+          "end": 46.8,
+          "text": "On average. With usual care, one finished above forecast and one below."
+        },
+        {
+          "start": 46.8,
+          "end": 53.44,
+          "text": "Their mean was near zero. The adjusted difference is plus 9/10 of a gram per deciliter."
+        }
+      ],
+      "recognized": "\"Can we estimate a treatment effect more precisely?\" With the patients we've already randomized take a four-patient transfusion trial, the groups finish with nearly identical hemoglobin. Where did they start? By chance, the transfusion group started lower. Before randomization, we chose baseline hemoglobin to forecast follow-up under usual care. Said each patient's forecast to zero, this is covariate adjustment. Read how far above or below forecast each patient finished. The transfusion patients finished well above forecast. On average. With usual care, one finished above forecast and one below. Their mean was near zero. The adjusted difference is plus 9/10 of a gram per deciliter.",
+      "authored": "Can we estimate a treatment effect more precisely with the patients we’ve already randomized? Take a four-patient transfusion trial. The groups finish with nearly identical hemoglobin. Where did they start? By chance, the transfusion group started lower. Before randomization, we chose baseline hemoglobin to forecast follow-up under usual care. Set each patient's forecast to zero. This is covariate adjustment. Read how far above or below forecast each patient finished. The transfusion patients finished well above forecast, on average. With usual care, one finished above forecast and one below. Their mean was near zero. The adjusted difference is plus nine tenths of a gram per deciliter.",
+      "token_match_ratio": 0.9725
+    },
+    {
+      "chapter": "02",
+      "input": "deliverables/covariate-adjustment.mp4",
+      "input_start_seconds": 54.933333,
+      "input_end_seconds": 92.233333,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 5.28,
+          "text": "Could a bad forecast bias the comparison hide the outcomes?"
+        },
+        {
+          "start": 5.28,
+          "end": 9.08,
+          "text": "With A and B treated, the gap is minus 1."
+        },
+        {
+          "start": 9.08,
+          "end": 14.32,
+          "text": "Reverse their assignments, the forecast gap becomes plus 1."
+        },
+        {
+          "start": 14.32,
+          "end": 16.6,
+          "text": "Both draws are equally likely."
+        },
+        {
+          "start": 16.6,
+          "end": 19.04,
+          "text": "The other pairs cancel too."
+        },
+        {
+          "start": 19.04,
+          "end": 24.2,
+          "text": "Even arbitrary fixed scores give a group difference averaging 0."
+        },
+        {
+          "start": 24.2,
+          "end": 29.84,
+          "text": "Across randomizations, the observed difference averages to the true effect in"
+        },
+        {
+          "start": 29.84,
+          "end": 31.72,
+          "text": "these four patients."
+        },
+        {
+          "start": 31.72,
+          "end": 36.84,
+          "text": "Subtracting a fixed multiple of a zero average gap preserves that mean."
+        }
+      ],
+      "recognized": "Could a bad forecast bias the comparison hide the outcomes? With A and B treated, the gap is minus 1. Reverse their assignments, the forecast gap becomes plus 1. Both draws are equally likely. The other pairs cancel too. Even arbitrary fixed scores give a group difference averaging 0. Across randomizations, the observed difference averages to the true effect in these four patients. Subtracting a fixed multiple of a zero average gap preserves that mean.",
+      "authored": "Could a bad forecast bias the comparison? Hide the outcomes. With A and B treated, the gap is minus one. Reverse their assignments. The forecast gap becomes plus one. Both draws are equally likely. The other pairs cancel too. Even arbitrary fixed scores give a group difference averaging zero. Across randomizations, the observed difference averages to the true effect in these four patients. Subtracting a fixed multiple of a zero-average gap preserves that mean.",
+      "token_match_ratio": 0.96
+    },
+    {
+      "chapter": "03",
+      "input": "deliverables/covariate-adjustment.mp4",
+      "input_start_seconds": 92.233333,
+      "input_end_seconds": 164.733333,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 7.76,
+          "text": "If the average stays right, what gets more precise? We know both outcomes for each invented patient."
+        },
+        {
+          "start": 7.76,
+          "end": 15.28,
+          "text": "Transfusion adds 1 gram per deciliter in all four. In a real trial, we see only the outcome under"
+        },
+        {
+          "start": 15.28,
+          "end": 22.24,
+          "text": "the assigned treatment. Each dot shows the estimate for one equally likely treated pair."
+        },
+        {
+          "start": 22.24,
+          "end": 26.0,
+          "text": "Read its error from the true effect. Here at +1."
+        },
+        {
+          "start": 27.12,
+          "end": 32.08,
+          "text": "Gray shows the error left after subtracting the forecast gap once."
+        },
+        {
+          "start": 32.08,
+          "end": 36.24,
+          "text": "The amber arrow adds that gap to reach the unadjusted estimate."
+        },
+        {
+          "start": 38.08,
+          "end": 41.36,
+          "text": "Watch A and C as we subtract the gap once."
+        },
+        {
+          "start": 41.36,
+          "end": 44.88,
+          "text": "Their dot crosses the truth and ends farther away."
+        },
+        {
+          "start": 44.88,
+          "end": 50.64,
+          "text": "Across all six, the standard deviation shrinks. The means stays put."
+        },
+        {
+          "start": 52.64,
+          "end": 58.16,
+          "text": "A different fixed rule subtracts the gap three times. The arrows reverse."
+        },
+        {
+          "start": 58.16,
+          "end": 61.92,
+          "text": "The estimates spread farther apart than before adjustment."
+        },
+        {
+          "start": 63.76,
+          "end": 67.28,
+          "text": "Subtract once. And the dots draw together."
+        },
+        {
+          "start": 67.28,
+          "end": 71.84,
+          "text": "Precision depends on how well the correction tracks the error."
+        }
+      ],
+      "recognized": "If the average stays right, what gets more precise? We know both outcomes for each invented patient. Transfusion adds 1 gram per deciliter in all four. In a real trial, we see only the outcome under the assigned treatment. Each dot shows the estimate for one equally likely treated pair. Read its error from the true effect. Here at +1. Gray shows the error left after subtracting the forecast gap once. The amber arrow adds that gap to reach the unadjusted estimate. Watch A and C as we subtract the gap once. Their dot crosses the truth and ends farther away. Across all six, the standard deviation shrinks. The means stays put. A different fixed rule subtracts the gap three times. The arrows reverse. The estimates spread farther apart than before adjustment. Subtract once. And the dots draw together. Precision depends on how well the correction tracks the error.",
+      "authored": "If the average stays right, what gets more precise? We know both outcomes for each invented patient. Transfusion adds one gram per deciliter in all four. In a real trial, we see only the outcome under the assigned treatment. Each dot shows the estimate for one equally likely treated pair. Read its error from the true effect, here at plus one. Gray shows the error left after subtracting the forecast gap once. The amber arrow adds that gap to reach the unadjusted estimate. Watch A and C as we subtract the gap once. Their dot crosses the truth and ends farther away. Across all six, the standard deviation shrinks. The mean stays put. A different fixed rule subtracts the gap three times. The arrows reverse. The estimates spread farther apart than before adjustment. Subtract once, and the dots draw together. Precision depends on how well the correction tracks the error.",
+      "token_match_ratio": 0.9766
+    },
+    {
+      "chapter": "04",
+      "input": "deliverables/covariate-adjustment.mp4",
+      "input_start_seconds": 164.733333,
+      "input_end_seconds": 236.533333,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 3.68,
+          "text": "How many more patients would we need for that precision?"
+        },
+        {
+          "start": 3.68,
+          "end": 7.04,
+          "text": "Both trials start with a thousand patients."
+        },
+        {
+          "start": 7.04,
+          "end": 11.92,
+          "text": "The forecast explains half the outcome variants within each arm."
+        },
+        {
+          "start": 11.92,
+          "end": 15.04,
+          "text": "That halves the variance of the estimated effect."
+        },
+        {
+          "start": 15.04,
+          "end": 20.56,
+          "text": "The square root leaves about 71% of the starting standard error."
+        },
+        {
+          "start": 20.56,
+          "end": 23.76,
+          "text": "Now and large only the unadjusted trial."
+        },
+        {
+          "start": 23.76,
+          "end": 27.84,
+          "text": "2000 without adjustment match 1000 with it."
+        },
+        {
+          "start": 27.84,
+          "end": 32.24,
+          "text": "What could we use as a baseline forecast when the outcome is death?"
+        },
+        {
+          "start": 32.24,
+          "end": 37.04,
+          "text": "An enrolling clinician or a model can forecast usual care mortality in sepsis."
+        },
+        {
+          "start": 37.04,
+          "end": 39.92,
+          "text": "One patient has single organ failure."
+        },
+        {
+          "start": 39.92,
+          "end": 43.52,
+          "text": "Another has frailty and multi-organ failure."
+        },
+        {
+          "start": 43.52,
+          "end": 47.84,
+          "text": "By chance the treatment arm has higher predicted risk."
+        },
+        {
+          "start": 47.84,
+          "end": 50.72,
+          "text": "Yet fewer treated patients die."
+        },
+        {
+          "start": 50.72,
+          "end": 53.68,
+          "text": "The forecast gap is 5 points."
+        },
+        {
+          "start": 53.68,
+          "end": 59.12,
+          "text": "Subtract 5 from -1 that gives 6 fewer deaths per 100."
+        },
+        {
+          "start": 59.12,
+          "end": 62.48,
+          "text": "Prespecify the forecasts and analysis."
+        },
+        {
+          "start": 62.48,
+          "end": 66.16,
+          "text": "Target the risk difference in all randomized patients."
+        },
+        {
+          "start": 66.16,
+          "end": 71.28,
+          "text": "Match the confidence interval to the estimator and randomization design."
+        }
+      ],
+      "recognized": "How many more patients would we need for that precision? Both trials start with a thousand patients. The forecast explains half the outcome variants within each arm. That halves the variance of the estimated effect. The square root leaves about 71% of the starting standard error. Now and large only the unadjusted trial. 2000 without adjustment match 1000 with it. What could we use as a baseline forecast when the outcome is death? An enrolling clinician or a model can forecast usual care mortality in sepsis. One patient has single organ failure. Another has frailty and multi-organ failure. By chance the treatment arm has higher predicted risk. Yet fewer treated patients die. The forecast gap is 5 points. Subtract 5 from -1 that gives 6 fewer deaths per 100. Prespecify the forecasts and analysis. Target the risk difference in all randomized patients. Match the confidence interval to the estimator and randomization design.",
+      "authored": "How many more patients would we need for that precision? Both trials start with a thousand patients. The forecast explains half the outcome variance within each arm. That halves the variance of the estimated effect. The square root leaves about 71 percent of the starting standard error. Now enlarge only the unadjusted trial. Two thousand without adjustment match one thousand with it. What could we use as a baseline forecast when the outcome is death? An enrolling clinician or a model can forecast usual-care mortality in sepsis. One patient has single-organ failure. Another has frailty and multiorgan failure. By chance, the treatment arm has higher predicted risk. Yet fewer treated patients die. The forecast gap is five points. Subtract five from minus one. That gives six fewer deaths per hundred. Prespecify the forecasts and analysis. Target the risk difference in all randomized patients. Match the confidence interval to the estimator and randomization design.",
+      "token_match_ratio": 0.9156
+    },
+    {
+      "chapter": "05",
+      "input": "deliverables/covariate-adjustment.mp4",
+      "input_start_seconds": 236.533333,
+      "input_end_seconds": 273.966667,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 5.92,
+          "text": "A separate hypothetical trial compares liberal and restrictive transfusion."
+        },
+        {
+          "start": 5.92,
+          "end": 10.82,
+          "text": "Could the more liberal strategy raise mean he maglobe in the 24 hours?"
+        },
+        {
+          "start": 10.82,
+          "end": 14.04,
+          "text": "By at least 1 gram per deciliter?"
+        },
+        {
+          "start": 14.04,
+          "end": 16.08,
+          "text": "Both estimates are zero."
+        },
+        {
+          "start": 16.08,
+          "end": 22.18,
+          "text": "The unadjusted 95% interval includes the pre-specified rise."
+        },
+        {
+          "start": 22.18,
+          "end": 32.64,
+          "text": "With adjustment, the upper limit falls to 0.85."
+        },
+        {
+          "start": 32.64,
+          "end": 36.68,
+          "text": "That excludes a rise of 1 gram per deciliter or more."
+        },
+        {
+          "start": 36.68,
+          "end": 38.68,
+          "text": "Smaller rises."
+        }
+      ],
+      "recognized": "A separate hypothetical trial compares liberal and restrictive transfusion. Could the more liberal strategy raise mean he maglobe in the 24 hours? By at least 1 gram per deciliter? Both estimates are zero. The unadjusted 95% interval includes the pre-specified rise. With adjustment, the upper limit falls to 0.85. That excludes a rise of 1 gram per deciliter or more. Smaller rises.",
+      "authored": "A separate hypothetical trial compares liberal and restrictive transfusion. Could the more liberal strategy raise mean hemoglobin at twenty-four hours by at least one gram per deciliter? Both estimates are zero. The unadjusted ninety-five percent interval includes the prespecified rise. With adjustment, the upper limit falls to zero point eight five. That excludes a rise of one gram per deciliter or more. Smaller rises, zero and falls remain compatible with the data.",
+      "token_match_ratio": 0.7536
+    }
+  ]
+}

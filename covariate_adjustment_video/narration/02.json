@@ -1,0 +1,53 @@
+{
+  "title": "Why can we subtract a forecast gap?",
+  "beats": [
+    {
+      "id": "draw",
+      "hold": 0.08,
+      "cues": [
+        {
+          "spoken": "Why subtract a gap in a fixed forecast that can be wrong?",
+          "caption": "Why subtract the gap in a fixed, imperfect forecast?"
+        },
+        {
+          "spoken": "In a new draw, treating A and B puts the forecast gap at minus one.",
+          "caption": "In a new draw with AB treated, the forecast gap is −1."
+        }
+      ]
+    },
+    {
+      "id": "reverse",
+      "hold": 0.12,
+      "cues": [
+        {
+          "spoken": "Flip the groups and the gap is plus one.",
+          "caption": "Reverse the groups and the gap is +1."
+        }
+      ]
+    },
+    {
+      "id": "cancel",
+      "hold": 0.3,
+      "cues": [
+        {
+          "spoken": "Every draw and its reverse are equally likely, so the gaps average zero.",
+          "caption": "Equally likely reverse draws give a mean gap of 0."
+        }
+      ]
+    },
+    {
+      "id": "preserve",
+      "hold": 0.46,
+      "cues": [
+        {
+          "spoken": "Randomization centers the raw estimate on the true cohort effect.",
+          "caption": "The raw estimate averages to the true cohort effect."
+        },
+        {
+          "spoken": "Subtract a fixed multiple of that zero-mean gap, and it stays there.",
+          "caption": "Subtracting a fixed multiple of that gap keeps the same mean."
+        }
+      ]
+    }
+  ]
+}

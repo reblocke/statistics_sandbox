@@ -1,0 +1,22 @@
+{
+  "prior": {
+    "source_clean_sha256": "14ddd95aaf7b7cab72d46bf971b37ec83519aae9383b36f35e7cff6b009658a6",
+    "playback_input_sha256": "cf19ce8365334f263be19f06f1f8b39ced5f5f7bc19bfbe30bcac735188a042e",
+    "media_rate": 1.6,
+    "decoded_wall_seconds": 32.53,
+    "comparison_clip_seconds": 33,
+    "whole_chapter_at_playback_rate_seconds": 34.333,
+    "whole_chapter_active_wpm_at_playback_rate": 202.7,
+    "whole_chapter_spoken_words": 105
+  },
+  "revised": {
+    "source_clean_sha256": "5e91fa9f38238879e5bc1b0f9b8119a3eb71d6a0b6a54b7dd4757f7a6c6de68d",
+    "playback_input_sha256": "5e91fa9f38238879e5bc1b0f9b8119a3eb71d6a0b6a54b7dd4757f7a6c6de68d",
+    "media_rate": 1,
+    "decoded_wall_seconds": 31.15,
+    "comparison_clip_seconds": 31.3,
+    "whole_chapter_at_playback_rate_seconds": 31.3,
+    "whole_chapter_active_wpm_at_playback_rate": 214.7,
+    "whole_chapter_spoken_words": 100
+  }
+}

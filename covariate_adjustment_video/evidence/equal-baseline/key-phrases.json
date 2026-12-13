@@ -1,0 +1,97 @@
+{
+  "method": "Unprompted local ASR on single beats trimmed from the continuous AAC decode, with 0.5 s silence padding at each end.",
+  "movie_sha256": "a0b14b12c0fb5d715a498607fcf1b587b7ad97050160428270488ab8384517c9",
+  "audio_fingerprint": "SHA256=8cff7813db9f8004e91ee61d5f840322be7c778e5ceeff7e43d1b9c537784a1b",
+  "model": "ggml-base.en-q5_1.bin",
+  "model_sha256": "4baf70dd0d7c4247ba2b81fafd9c01005ac77c2f9ef064e00dcf195d0e2fdd2f",
+  "phrases": [
+    {
+      "chapter": "01",
+      "beat": "balanced",
+      "start": 0.02,
+      "end": 6.05,
+      "authored": "Randomize four patients to transfusion or usual care. If both arms start at the same mean, can we still gain precision?",
+      "recognized": "Randomize for patients to transfusion or usual care. If both arms start at the same mean, can we still gain precision?"
+    },
+    {
+      "chapter": "01",
+      "beat": "spread",
+      "start": 24.36,
+      "end": 30.5,
+      "authored": "Now the two adjusted values in each arm lie closer together. The treatment difference stays at one gram per deciliter.",
+      "recognized": "Now the two adjusted values in each arm lie closer together, the treatment difference stays at 1 gram per deciliter."
+    },
+    {
+      "chapter": "02",
+      "beat": "cancel",
+      "start": 40.45,
+      "end": 44.02,
+      "authored": "Every draw and its reverse are equally likely, so the gaps average zero.",
+      "recognized": "Every draw and its reverse are equally likely, so the gaps average zero."
+    },
+    {
+      "chapter": "03",
+      "beat": "raw",
+      "start": 65.057,
+      "end": 70.217,
+      "authored": "The standard deviation of all six is the exact standard error. Here it's point six five grams per deciliter.",
+      "recognized": "The standard deviation of all 6 is the exact standard error, here it's 0.65 grams per deciliter."
+    },
+    {
+      "chapter": "03",
+      "beat": "se",
+      "start": 76.257,
+      "end": 84.707,
+      "authored": "Yet across all six, the standard error falls to point one eight grams per deciliter. Baseline helped us predict follow-up, so the same patients give a more precise estimate.",
+      "recognized": "Yet across all six, the standard error falls to 0.18 grams per deciliter. Baseline helped us predict follow-up, so the same patients give a more precise estimate."
+    },
+    {
+      "chapter": "04",
+      "beat": "variance",
+      "start": 93.187,
+      "end": 99.507,
+      "authored": "The whole bar shows how much patients in the same arm vary in their outcomes. The baseline forecast explains half. Half remains.",
+      "recognized": "The whole bar shows how much patience in the same arm vary in their outcomes. The baseline forecast explains half. Half remains."
+    },
+    {
+      "chapter": "04",
+      "beat": "precision",
+      "start": 100.047,
+      "end": 109.557,
+      "authored": "At the same trial size, compare the arm means of those residuals. The variance of the treatment estimate falls by half. Take the square root. Its standard error is about point seven one times what it was.",
+      "recognized": "At the same trial size, compare the arm means of those residuals. The variance of the treatment estimate falls by half. Take the square root. Its standard error is about .71 times what it was."
+    },
+    {
+      "chapter": "04",
+      "beat": "correct",
+      "start": 128.447,
+      "end": 133.817,
+      "authored": "The forecast gap is plus five. Subtract it from minus one. That leaves six fewer deaths per hundred.",
+      "recognized": "The forecast gap is +5, subtract it from -1, that leaves 6 fewer deaths per hundred."
+    },
+    {
+      "chapter": "05",
+      "beat": "question",
+      "start": 145.103,
+      "end": 152.473,
+      "authored": "The outcome is mean hemoglobin at twenty-four hours, liberal minus restrictive. Could either analysis rule out the prespecified rise of one gram per deciliter?",
+      "recognized": "The outcome is mean hemoglobin at 24 hours, liberal minus restrictive. Could either analysis rule out the pre-specified rise of 1 gram per deciliter?"
+    },
+    {
+      "chapter": "05",
+      "beat": "narrow",
+      "start": 162.553,
+      "end": 166.263,
+      "authored": "With adjustment, the endpoints are minus point eight five and plus point eight five.",
+      "recognized": "With adjustment, the endpoints are -0.85 and +0.85."
+    },
+    {
+      "chapter": "05",
+      "beat": "read",
+      "start": 166.493,
+      "end": 173.943,
+      "authored": "The wide interval still crosses one. Only the adjusted analysis rules out a rise that large. A smaller rise, zero or a fall can still fit these data.",
+      "recognized": "The wide interval still crosses 1, only the adjusted analysis rules out a rise that large, a smaller rise, zero or a fall can still fit these data."
+    }
+  ]
+}

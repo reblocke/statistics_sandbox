@@ -1,0 +1,277 @@
+{
+  "model": "ggml-base.en-q5_1.bin",
+  "model_sha256": "4baf70dd0d7c4247ba2b81fafd9c01005ac77c2f9ef064e00dcf195d0e2fdd2f",
+  "audio_fingerprint": "SHA256=d15d8e0be14886e4fc1982b761889672da0f8ac23616118048d1c670dc67ef47",
+  "chapters": [
+    {
+      "chapter": "01",
+      "input": "deliverables/covariate-adjustment.mp4",
+      "input_start_seconds": 0.0,
+      "input_end_seconds": 55.133333,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 6.8,
+          "text": "mean follow-up hemoglobin was slightly lower in the transfusion groove. At the bedside,"
+        },
+        {
+          "start": 6.8,
+          "end": 14.48,
+          "text": "you'd ask where each patient started. By chance, patients assigned to transfusion had started"
+        },
+        {
+          "start": 14.48,
+          "end": 21.76,
+          "text": "much lower. Before randomization, we chose baseline hemoglobin to forecast follow-up"
+        },
+        {
+          "start": 21.76,
+          "end": 28.8,
+          "text": "under usual care. Keep the measurements in view. Call each patient's own forecast zero,"
+        },
+        {
+          "start": 28.8,
+          "end": 38.32,
+          "text": "above forecast is positive, and below is negative. Transfusion patients averaged 0.95 above forecast."
+        },
+        {
+          "start": 38.32,
+          "end": 46.8,
+          "text": "Of the other two, one finished above forecast and one below. Their mean was just 0.05 above."
+        },
+        {
+          "start": 46.8,
+          "end": 54.48,
+          "text": "The difference is plus 9/10 of a gram per deciliter. Both randomized groups supplied the measured outcomes."
+        }
+      ],
+      "recognized": "mean follow-up hemoglobin was slightly lower in the transfusion groove. At the bedside, you'd ask where each patient started. By chance, patients assigned to transfusion had started much lower. Before randomization, we chose baseline hemoglobin to forecast follow-up under usual care. Keep the measurements in view. Call each patient's own forecast zero, above forecast is positive, and below is negative. Transfusion patients averaged 0.95 above forecast. Of the other two, one finished above forecast and one below. Their mean was just 0.05 above. The difference is plus 9/10 of a gram per deciliter. Both randomized groups supplied the measured outcomes.",
+      "authored": "Mean follow-up hemoglobin was slightly lower in the transfusion group. At the bedside, you'd ask where each patient started. By chance, patients assigned to transfusion had started much lower. Before randomization, we chose baseline hemoglobin to forecast follow-up under usual care. Keep the measurements in view. Call each patient's own forecast zero. Above forecast is positive, and below is negative. Transfusion patients averaged zero point nine five above forecast. Of the other two, one finished above forecast and one below. Their mean was just zero point zero five above. The difference is plus nine tenths of a gram per deciliter. Both randomized groups supplied the measured outcomes.",
+      "token_match_ratio": 0.9174
+    },
+    {
+      "chapter": "02",
+      "input": "deliverables/covariate-adjustment.mp4",
+      "input_start_seconds": 55.133333,
+      "input_end_seconds": 92.2,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 8.24,
+          "text": "Could a bad forecast bias the answer? Hide the outcomes. With A and B treated, the gap is minus 1."
+        },
+        {
+          "start": 8.8,
+          "end": 16.24,
+          "text": "Reverse their assignments. The forecast gap becomes plus 1. Both draws are equally likely."
+        },
+        {
+          "start": 16.24,
+          "end": 23.36,
+          "text": "The other pairs cancel too. Even arbitrary fixed scores give a group difference averaging 0."
+        },
+        {
+          "start": 23.92,
+          "end": 30.96,
+          "text": "Across randomizations, the observed difference averages to the true effect in these four patients."
+        },
+        {
+          "start": 31.52,
+          "end": 37.28,
+          "text": "Subtracting a fixed multiple of a zero average gap preserves that mean."
+        }
+      ],
+      "recognized": "Could a bad forecast bias the answer? Hide the outcomes. With A and B treated, the gap is minus 1. Reverse their assignments. The forecast gap becomes plus 1. Both draws are equally likely. The other pairs cancel too. Even arbitrary fixed scores give a group difference averaging 0. Across randomizations, the observed difference averages to the true effect in these four patients. Subtracting a fixed multiple of a zero average gap preserves that mean.",
+      "authored": "Could a bad forecast bias the answer? Hide the outcomes. With A and B treated, the gap is minus one. Reverse their assignments. The forecast gap becomes plus one. Both draws are equally likely. The other pairs cancel too. Even arbitrary fixed scores give a group difference averaging zero. Across randomizations, the observed difference averages to the true effect in these four patients. Subtracting a fixed multiple of a zero-average gap preserves that mean.",
+      "token_match_ratio": 0.96
+    },
+    {
+      "chapter": "03",
+      "input": "deliverables/covariate-adjustment.mp4",
+      "input_start_seconds": 92.2,
+      "input_end_seconds": 166.5,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 5.28,
+          "text": "For each invented patient, we can fill in both possible outcomes."
+        },
+        {
+          "start": 5.28,
+          "end": 11.12,
+          "text": "For all four, transfusion raises hemoglobin by 1 gram per deciliter."
+        },
+        {
+          "start": 11.12,
+          "end": 17.36,
+          "text": "In a real trial, we observe only the outcome under each patient's assignment."
+        },
+        {
+          "start": 17.36,
+          "end": 22.08,
+          "text": "Each dot shows the estimate for one equally likely treated pair."
+        },
+        {
+          "start": 22.08,
+          "end": 26.96,
+          "text": "Read its error from the true effect. Here at +1."
+        },
+        {
+          "start": 26.96,
+          "end": 31.92,
+          "text": "Gray shows the error left after subtracting the forecast gap once."
+        },
+        {
+          "start": 31.92,
+          "end": 37.92,
+          "text": "The amber arrow adds that gap to reach the unadjusted estimate."
+        },
+        {
+          "start": 37.92,
+          "end": 41.2,
+          "text": "Watch A and C as we subtract the gap once."
+        },
+        {
+          "start": 41.2,
+          "end": 44.72,
+          "text": "Their dot crosses the truth and ends farther away."
+        },
+        {
+          "start": 44.72,
+          "end": 49.12,
+          "text": "Across all six, the standard deviation shrinks."
+        },
+        {
+          "start": 49.12,
+          "end": 52.4,
+          "text": "The mean stays put."
+        },
+        {
+          "start": 52.4,
+          "end": 56.48,
+          "text": "A different fixed rule subtracts the gap three times."
+        },
+        {
+          "start": 56.48,
+          "end": 63.52,
+          "text": "The arrows reverse. The estimates spread farther apart than before adjustment."
+        },
+        {
+          "start": 63.52,
+          "end": 68.08,
+          "text": "Return to one subtraction, and the dots draw back together."
+        },
+        {
+          "start": 68.08,
+          "end": 73.76,
+          "text": "Precision depends on how closely the correction tracks the original error."
+        }
+      ],
+      "recognized": "For each invented patient, we can fill in both possible outcomes. For all four, transfusion raises hemoglobin by 1 gram per deciliter. In a real trial, we observe only the outcome under each patient's assignment. Each dot shows the estimate for one equally likely treated pair. Read its error from the true effect. Here at +1. Gray shows the error left after subtracting the forecast gap once. The amber arrow adds that gap to reach the unadjusted estimate. Watch A and C as we subtract the gap once. Their dot crosses the truth and ends farther away. Across all six, the standard deviation shrinks. The mean stays put. A different fixed rule subtracts the gap three times. The arrows reverse. The estimates spread farther apart than before adjustment. Return to one subtraction, and the dots draw back together. Precision depends on how closely the correction tracks the original error.",
+      "authored": "For each invented patient, we can fill in both possible outcomes. For all four, transfusion raises hemoglobin by one gram per deciliter. In a real trial, we observe only the outcome under each patient's assignment. Each dot shows the estimate for one equally likely treated pair. Read its error from the true effect, here at plus one. Gray shows the error left after subtracting the forecast gap once. The amber arrow adds that gap to reach the unadjusted estimate. Watch A and C as we subtract the gap once. Their dot crosses the truth and ends farther away. Across all six, the standard deviation shrinks. The mean stays put. A different fixed rule subtracts the gap three times. The arrows reverse. The estimates spread farther apart than before adjustment. Return to one subtraction, and the dots draw back together. Precision depends on how closely the correction tracks the original error.",
+      "token_match_ratio": 0.9834
+    },
+    {
+      "chapter": "04",
+      "input": "deliverables/covariate-adjustment.mp4",
+      "input_start_seconds": 166.5,
+      "input_end_seconds": 225.266667,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 5.12,
+          "text": "Consider a balanced trial with a continuous outcome like hemoglobin."
+        },
+        {
+          "start": 5.12,
+          "end": 12.0,
+          "text": "Suppose baseline information explains half the variation within each arm, with a common additive"
+        },
+        {
+          "start": 12.0,
+          "end": 19.28,
+          "text": "effect. An adjusted trial of a thousand patients can be about as precise as an unadjusted trial"
+        },
+        {
+          "start": 19.28,
+          "end": 27.04,
+          "text": "of 2,000. In sepsis, we may care about death within 28 days. Before assignment, ask the"
+        },
+        {
+          "start": 27.04,
+          "end": 33.04,
+          "text": "enrolling clinician for a forecast under usual care. One patient has a single failing organ,"
+        },
+        {
+          "start": 33.04,
+          "end": 39.6,
+          "text": "another has frailty and several failing organs. A prediction model could supply the same kind of"
+        },
+        {
+          "start": 39.6,
+          "end": 46.48,
+          "text": "forecast. By chance, patients assigned to treatment had higher predicted mortality,"
+        },
+        {
+          "start": 46.48,
+          "end": 53.84,
+          "text": "yet slightly fewer of them died. The gap between those contrasts now points toward lower mortality."
+        },
+        {
+          "start": 53.84,
+          "end": 58.24,
+          "text": "The adjusted estimate is 6 fewer deaths per hundred patients."
+        }
+      ],
+      "recognized": "Consider a balanced trial with a continuous outcome like hemoglobin. Suppose baseline information explains half the variation within each arm, with a common additive effect. An adjusted trial of a thousand patients can be about as precise as an unadjusted trial of 2,000. In sepsis, we may care about death within 28 days. Before assignment, ask the enrolling clinician for a forecast under usual care. One patient has a single failing organ, another has frailty and several failing organs. A prediction model could supply the same kind of forecast. By chance, patients assigned to treatment had higher predicted mortality, yet slightly fewer of them died. The gap between those contrasts now points toward lower mortality. The adjusted estimate is 6 fewer deaths per hundred patients.",
+      "authored": "Consider a balanced trial with a continuous outcome like hemoglobin. Suppose baseline information explains half the variation within each arm. With a common additive effect, an adjusted trial of a thousand patients can be about as precise as an unadjusted trial of two thousand. In sepsis, we may care about death within twenty-eight days. Before assignment, ask the enrolling clinician for a forecast under usual care. One patient has a single failing organ. Another has frailty and several failing organs. A prediction model could supply the same kind of forecast. By chance, patients assigned to treatment had higher predicted mortality. Yet slightly fewer of them died. The gap between those contrasts now points toward lower mortality. The adjusted estimate is six fewer deaths per hundred patients.",
+      "token_match_ratio": 0.9644
+    },
+    {
+      "chapter": "05",
+      "input": "deliverables/covariate-adjustment.mp4",
+      "input_start_seconds": 225.266667,
+      "input_end_seconds": 273.3,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 7.36,
+          "text": "pre-specify baseline forecasts and target the mortality risk difference across all randomized"
+        },
+        {
+          "start": 7.36,
+          "end": 15.36,
+          "text": "patients using an interval suited to the estimator and the trial design. Here is a separate mortality"
+        },
+        {
+          "start": 15.36,
+          "end": 22.88,
+          "text": "trial. Both estimates sit at zero. Before the trial, clinicians chose five more or fewer"
+        },
+        {
+          "start": 22.88,
+          "end": 29.28,
+          "text": "deaths per hundred as a difference that would matter. The ordinary randomized comparison"
+        },
+        {
+          "start": 29.28,
+          "end": 36.48,
+          "text": "leaves both possibilities open. Use the baseline forecasts and watch the interval contract."
+        },
+        {
+          "start": 36.48,
+          "end": 43.2,
+          "text": "The data now exclude an important benefit or harm by that definition. Smaller effects in either"
+        },
+        {
+          "start": 43.2,
+          "end": 46.64,
+          "text": "direction and zero are still compatible."
+        }
+      ],
+      "recognized": "pre-specify baseline forecasts and target the mortality risk difference across all randomized patients using an interval suited to the estimator and the trial design. Here is a separate mortality trial. Both estimates sit at zero. Before the trial, clinicians chose five more or fewer deaths per hundred as a difference that would matter. The ordinary randomized comparison leaves both possibilities open. Use the baseline forecasts and watch the interval contract. The data now exclude an important benefit or harm by that definition. Smaller effects in either direction and zero are still compatible.",
+      "authored": "Prespecify baseline forecasts and target the mortality risk difference across all randomized patients, using an interval suited to the estimator and the trial design. Here is a separate mortality trial. Both estimates sit at zero. Before the trial, clinicians chose five more or fewer deaths per hundred as a difference that would matter. The ordinary randomized comparison leaves both possibilities open. Use the baseline forecasts and watch the interval contract. The data now exclude an important benefit or harm by that definition. Smaller effects in either direction and zero are still compatible.",
+      "token_match_ratio": 0.9838
+    }
+  ]
+}

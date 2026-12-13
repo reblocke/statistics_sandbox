@@ -1,0 +1,37 @@
+[
+  {
+    "chapter": "01",
+    "title": "Can the same patients give a more precise estimate?",
+    "start": 0.0,
+    "end": 54.93333333333333,
+    "duration": 54.93333333333333
+  },
+  {
+    "chapter": "02",
+    "title": "Could a bad forecast bias the comparison?",
+    "start": 54.93333333333333,
+    "end": 92.23333333333333,
+    "duration": 37.3
+  },
+  {
+    "chapter": "03",
+    "title": "If the average stays right, what gets more precise?",
+    "start": 92.23333333333333,
+    "end": 164.73333333333332,
+    "duration": 72.5
+  },
+  {
+    "chapter": "04",
+    "title": "How many more patients would we need for that precision?",
+    "start": 164.73333333333332,
+    "end": 236.53333333333333,
+    "duration": 71.8
+  },
+  {
+    "chapter": "05",
+    "title": "Could mean hemoglobin rise by 1 g/dL?",
+    "start": 236.53333333333333,
+    "end": 273.96666666666664,
+    "duration": 37.43333333333333
+  }
+]

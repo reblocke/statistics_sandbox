@@ -1,0 +1,36 @@
+Equal-baseline edition, 2026-12-12
+Source d6a806906151af283763a0a999fa90542b5bf6dd
+macOS 27.0.1 on arm64, Python 3.11.18, Manim Community v0.19.0.
+ffmpeg version 9.0.2 Copyright (c) 2000-2026 the FFmpeg developers
+Local Samantha, requested rate 200, tempo 1.10, actual measured voice 221.2 active words/minute.
+
+Run the following commands from covariate_adjustment_video. An independent build may select another empty CA_BUILD_DIR.
+export CA_BUILD_DIR="$PWD/build/equal-baseline"
+uv sync --locked --python 3.11
+uv run --locked --offline python scripts/build.py render --quality preview --jobs 1 01 02 03 04 05
+uv run --locked --offline python scripts/replay_review.py prototype
+uv run --locked --offline python scripts/build.py build --jobs 1 --decode
+uv run --locked --offline python scripts/build.py verify --decode
+uv run --locked --offline python scripts/replay_review.py arithmetic
+uv run --locked --offline python scripts/replay_review.py reveals
+uv run --locked --offline python scripts/replay_review.py audio
+uv run --locked --offline python scripts/review_frames.py --quality final --scan
+uv run --locked --offline python evidence/equal-baseline/check_geometry.py "$CA_BUILD_DIR" --output /tmp/ca-decoded-geometry.json
+uv run --locked --offline python scripts/replay_review.py playback
+build/asr/venv/bin/python scripts/check_intelligibility.py build/asr/ggml-base.en-q5_1.bin
+build/asr/venv/bin/python evidence/equal-baseline/check_key_phrases.py "$CA_BUILD_DIR/deliverables" build/asr/ggml-base.en-q5_1.bin /tmp/ca-speech-excerpts.json
+(cd "$CA_BUILD_DIR/deliverables" && shasum -a 256 -c SHA256SUMS)
+
+The full real-time replay used a separately hash-checked APFS copy of the sealed release.
+The 1.6x reference used FFmpeg setpts=PTS/1.6 and atempo=1.6 on the archived signposted clean master. The new excerpt played at 1x.
+The first rendered candidate and corrected narrated first-three prototype each ran at native rate with uninterrupted audio and pictures.
+
+unset CA_BUILD_DIR
+uv run --locked --offline python scripts/build.py build --jobs 1 --decode
+uv run --locked --offline python scripts/build.py verify --decode
+(cd build/deliverables && shasum -a 256 -c SHA256SUMS)
+cmp build/deliverables/SHA256SUMS build/equal-baseline/deliverables/SHA256SUMS
+uv run --locked --offline python -m unittest discover -s tests -v
+65 tests passed in 25.377 s
+
+Both releases produced matching hashes on all 10 files. The two 4:33 versions, 6:35 and 8:05 releases passed standalone decode, checksum, arithmetic and decoded reveal replay checks in isolated copies of their own deliveries. The numeric assumptions and audience-evaluation limits are stated in VERIFICATION.md.

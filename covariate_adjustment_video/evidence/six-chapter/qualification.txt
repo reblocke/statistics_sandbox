@@ -1,0 +1,38 @@
+Six-chapter production and verification on 2026-12-12
+Source 886f2979c867ee991264ab4b6a49a011126a96d1
+Host arm64 macOS 27.0.1, Python 3.11.18, uv 0.13.6, Manim v0.19.0, FFmpeg 9.0.2.
+Narration used the installed Samantha voice at the existing 137 requested wpm and 0.84 tempo setting.
+
+In the project directory, the separate stage used CA_BUILD_DIR="$PWD/build/six-chapter".
+  uv run --locked --offline python scripts/build.py render --quality preview 01 02 03 04
+  uv run --locked --offline python scripts/replay_review.py prototype
+  uv run --locked --offline python scripts/build.py build --jobs 1 --decode
+The first continuous four-chapter cut was reviewed at 1x, revised, rerendered and reviewed again.
+An initial synthesis attempt returned silent audio. A serial retry produced complete narration.
+The first full-resolution render of chapter 04 exhausted local temporary disk space. It failed before installation.
+Retrying the ordinary build re-rendered chapter 04 from the same inputs and completed staging.
+Review of the first 1080p assembly caught the sepsis arrow arriving after its spoken instruction.
+The correction moved the arrow into the instruction, retained the result in its own cue and added a timing check for the arrow.
+The replacement was rendered in both build directories, assembled and reviewed using its own movie digests.
+
+With CA_BUILD_DIR unset, a second synthesis and render ran against the prior edition's working caches.
+  uv run --locked --offline python scripts/build.py audio --jobs 1
+  uv run --locked --offline python scripts/build.py render --quality final --jobs 1
+All six narration WAV digests, measured timings, 1080p picture digests and reveal records matched the separate stage.
+  uv run --locked --offline python scripts/build.py build --jobs 1 --decode
+  uv run --locked --offline python scripts/build.py verify --decode
+Verified 6 chapters, 87 cues, 18 sampled AAC-to-caption alignments, runtime 00:06:35.367.
+  cmp build/six-chapter/deliverables/SHA256SUMS build/deliverables/SHA256SUMS
+The manifests were byte-identical. All ten entries verified at the installed path.
+The retained 8:05.700 delivery verified with its previous eight checksums. Its 39 earlier reveal checks and 107 speech windows remained reproducible from its own inputs.
+
+Review commands against the verified six-chapter delivery
+  uv run --locked --offline python scripts/replay_review.py arithmetic
+  uv run --locked --offline python scripts/replay_review.py reveals
+  uv run --locked --offline python scripts/replay_review.py audio
+  uv run --locked --offline python scripts/replay_review.py playback
+  uv run --locked --offline python scripts/review_frames.py --quality final --scan
+  build/asr/venv/bin/python scripts/check_intelligibility.py build/asr/ggml-base.en-q5_1.bin
+The 1x playback ran on a same-filesystem clone with the matching delivery manifest. Both full movie decodes and the caption scan ran against the installed delivery.
+  uv run --locked --offline python -m unittest discover -s tests -v
+53 tests passed. Failure cases cover wrong media, missing or altered records, missed timing deadlines and altered or missing companion documents.

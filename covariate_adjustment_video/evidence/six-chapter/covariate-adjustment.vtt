@@ -1,0 +1,337 @@
+WEBVTT
+
+00:00:00.120 --> 00:00:04.555
+In this randomized transfusion trial,
+the unadjusted hemoglobin difference
+
+00:00:04.595 --> 00:00:07.610
+is minus a tenth of a gram per deciliter.
+
+00:00:08.005 --> 00:00:12.610
+With adjustment, it's plus nine
+tenths of a gram per deciliter.
+
+00:00:13.005 --> 00:00:18.200
+Both analyses use the same outcomes.
+Why did the sign change?
+
+00:00:18.720 --> 00:00:21.295
+Both arms supplied these outcomes.
+
+00:00:21.690 --> 00:00:26.975
+By chance, the treated patients
+started one gram per deciliter lower.
+
+00:00:27.370 --> 00:00:31.385
+Under usual care, who would
+you expect to finish lower?
+
+00:00:32.780 --> 00:00:38.325
+We chose baseline hemoglobin as our
+usual-care forecast before the draw.
+
+00:00:38.720 --> 00:00:40.755
+Subtract the forecast gap.
+
+00:00:40.850 --> 00:00:45.545
+That leaves a positive difference of
+nine tenths of a gram per deciliter.
+
+00:00:45.940 --> 00:00:48.035
+What if our forecasts were wrong?
+
+00:00:48.553 --> 00:00:53.479
+Hold the forecasts fixed. Each pair
+had the same chance of treatment.
+
+00:00:53.573 --> 00:00:57.909
+What happens to the forecast gap
+if we reverse the assignments?
+
+00:00:59.603 --> 00:01:04.459
+The forecasts stay with the patients.
+The arm means trade places.
+
+00:01:04.553 --> 00:01:06.879
+Minus one becomes plus one.
+
+00:01:06.973 --> 00:01:08.619
+Their average is zero.
+
+00:01:09.013 --> 00:01:13.399
+Every draw in this balanced trial
+has an equally likely reverse.
+
+00:01:13.493 --> 00:01:18.139
+The next pair cancels, too.
+The last pair has no gap.
+
+00:01:18.533 --> 00:01:22.859
+Try arbitrary scores,
+fixed before randomization.
+
+00:01:22.953 --> 00:01:26.969
+With A and B treated, their
+group scores three points lower.
+
+00:01:27.363 --> 00:01:31.559
+With C and D treated, the treated
+mean is three points higher.
+
+00:01:31.653 --> 00:01:37.579
+An unrelated score gap averages to
+zero, too. It can still add noise.
+
+00:01:37.973 --> 00:01:43.029
+For hemoglobin, randomization makes
+the observed difference unbiased
+
+00:01:43.068 --> 00:01:46.994
+for the average effect of
+assignment in these four patients.
+
+00:01:47.388 --> 00:01:52.484
+We follow all four. Each outcome
+corresponds to the treatment assigned,
+
+00:01:52.523 --> 00:01:56.929
+and one patient's assignment does
+not affect another's outcome.
+
+00:01:57.323 --> 00:02:02.349
+We fixed the forecasting rule and
+its multiplier before randomization.
+
+00:02:02.443 --> 00:02:07.589
+Now subtract that multiple of the
+forecast gap from the observed difference.
+
+00:02:07.683 --> 00:02:10.849
+What happens to the mean
+of the treatment estimates?
+
+00:02:12.543 --> 00:02:15.679
+The observed difference
+averages to the true effect.
+
+00:02:15.773 --> 00:02:21.429
+The correction averages to zero, so the
+adjusted estimate has the same mean.
+
+00:02:21.523 --> 00:02:26.309
+We can see what happens to its
+spread by trying all six assignments.
+
+00:02:26.853 --> 00:02:32.099
+For these four invented patients,
+we can specify both outcomes.
+
+00:02:32.193 --> 00:02:37.509
+Transfusion raises hemoglobin by
+one gram per deciliter in all four.
+
+00:02:37.903 --> 00:02:39.979
+Give A and B the transfusion.
+
+00:02:40.073 --> 00:02:45.339
+In a real trial, we see just the
+outcome under each patient's assignment.
+
+00:02:45.433 --> 00:02:50.659
+Here we know the true average effect.
+The vertical line marks plus one.
+
+00:02:51.053 --> 00:02:54.829
+Their unadjusted estimate
+is minus zero point one.
+
+00:02:54.923 --> 00:02:59.389
+Their lower starting hemoglobin
+predicted a gap in that direction.
+
+00:02:59.483 --> 00:03:04.929
+Follow the same draw to its adjusted
+estimate, plus zero point nine.
+
+00:03:05.323 --> 00:03:10.759
+Now give A and C the transfusion.
+Their estimate is plus zero point eight.
+
+00:03:10.853 --> 00:03:14.079
+Subtract their forecast
+gap of minus a half.
+
+00:03:14.173 --> 00:03:19.059
+Adjustment carries the estimate past
+the truth to plus one point three.
+
+00:03:19.153 --> 00:03:23.119
+This time the error grows from
+two tenths to three tenths.
+
+00:03:23.513 --> 00:03:28.619
+Add the four remaining treated pairs.
+Each assignment is equally likely.
+
+00:03:28.713 --> 00:03:34.099
+Each dot represents an estimate from one
+assignment of the same four patients.
+
+00:03:34.193 --> 00:03:38.649
+Where two assignments give the same
+estimate, the dots are stacked.
+
+00:03:39.043 --> 00:03:44.969
+Two draws moved closer to the truth,
+two moved farther, and two stayed put.
+
+00:03:45.063 --> 00:03:49.999
+At both extremes, the baseline
+gap explains much of the error.
+
+00:03:50.093 --> 00:03:55.049
+Across all six assignments,
+both rows average exactly one.
+
+00:03:55.143 --> 00:03:59.539
+The unadjusted standard deviation
+is zero point six five.
+
+00:03:59.633 --> 00:04:04.919
+With adjustment, it falls to
+zero point one eight grams per deciliter.
+
+00:04:05.313 --> 00:04:08.209
+Tripling the correction
+keeps the mean at one.
+
+00:04:08.303 --> 00:04:12.109
+The standard deviation rises
+to one point three three,
+
+00:04:12.148 --> 00:04:17.164
+wider than before adjustment. The
+correction was too large for the error.
+
+00:04:17.686 --> 00:04:23.332
+Consider a randomized sepsis trial
+measuring mortality at twenty-eight days.
+
+00:04:23.426 --> 00:04:29.172
+Before assignment, we fix a score using
+age and organ failure at enrollment.
+
+00:04:29.266 --> 00:04:33.432
+It forecasts each patient's
+risk of death under usual care.
+
+00:04:33.826 --> 00:04:38.282
+The average forecast is
+thirty-five percent in the treatment arm
+
+00:04:38.321 --> 00:04:40.487
+and thirty percent in control.
+
+00:04:40.581 --> 00:04:45.677
+By chance, the treatment group
+starts five percentage points higher.
+
+00:04:46.071 --> 00:04:50.267
+Now count the deaths. Each
+group has a hundred patients.
+
+00:04:50.361 --> 00:04:53.777
+Twenty-nine die in treatment
+and thirty in control.
+
+00:04:53.871 --> 00:04:57.507
+The observed difference is
+minus one percentage point.
+
+00:04:57.901 --> 00:05:01.847
+Follow the arrow from the
+forecast gap to the observed gap.
+
+00:05:01.941 --> 00:05:06.377
+Minus one minus five gives
+minus six percentage points.
+
+00:05:06.771 --> 00:05:09.497
+The adjusted estimate favors treatment.
+
+00:05:09.591 --> 00:05:13.157
+Both randomized groups
+supplied the observed deaths.
+
+00:05:13.251 --> 00:05:18.467
+Imperfect forecasts can still track
+chance differences in prognosis.
+
+00:05:18.986 --> 00:05:22.842
+Choose prognostic measurements
+taken before assignment.
+
+00:05:22.936 --> 00:05:26.932
+Keep the same target, the
+difference in mortality risk
+
+00:05:26.971 --> 00:05:29.507
+across all randomized patients.
+
+00:05:29.901 --> 00:05:32.843
+Our proof kept the scores
+and their weights fixed.
+
+00:05:32.921 --> 00:05:36.727
+If a regression fits its
+weights to the trial outcomes,
+
+00:05:36.766 --> 00:05:39.722
+another assignment can
+give different weights.
+
+00:05:39.816 --> 00:05:44.342
+Use an interval justified for
+that estimator and randomization.
+
+00:05:44.736 --> 00:05:50.612
+In a separate mortality trial, both
+analyses estimate zero difference.
+
+00:05:51.006 --> 00:05:56.472
+Before seeing the results, clinicians
+chose five fewer deaths per hundred
+
+00:05:56.511 --> 00:06:00.907
+as an important benefit, and
+five more as important harm.
+
+00:06:01.301 --> 00:06:06.007
+The unadjusted ninety-five percent
+interval spans minus six
+
+00:06:06.046 --> 00:06:08.162
+to plus six deaths per hundred.
+
+00:06:08.556 --> 00:06:12.362
+With adjustment, the point
+estimate stays at zero.
+
+00:06:12.456 --> 00:06:15.672
+The interval now runs
+from minus four point two
+
+00:06:15.711 --> 00:06:18.537
+to plus four point two deaths per hundred.
+
+00:06:18.931 --> 00:06:23.777
+The wider interval allows both an
+important benefit and important harm.
+
+00:06:23.871 --> 00:06:28.387
+The narrower interval excludes effects
+that large in either direction.
+
+00:06:28.481 --> 00:06:33.257
+A smaller benefit, a smaller harm, and
+zero all remain compatible with the data.

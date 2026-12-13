@@ -1,0 +1,14 @@
+{
+  "source_commit": "886f2979c867ee991264ab4b6a49a011126a96d1",
+  "review_date": "2026-12-12",
+  "clean_mp4_sha256": "273419de8f14fe1249608f0a63705509dd6427d9d2a330866bd1ad1755c8e9a9",
+  "captioned_mp4_sha256": "7f633252a5eb92595a747fb627d5ac96feaab17162d2ea1fc380c4a7d694a7e5",
+  "aac_payload_sha256": "a073a7c8b2b72f76da09c24fbb5fbfac58f7486f1ad949655ae27f17d0af2bad",
+  "duration_seconds": 395.3666666666667,
+  "picture_frames": 11861,
+  "chapters": 6,
+  "spoken_words": 840,
+  "spoken_cues": 87,
+  "preceding_duration_seconds": 485.7,
+  "original_duration_seconds": 1015.333
+}

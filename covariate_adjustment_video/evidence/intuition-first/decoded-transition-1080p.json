@@ -1,0 +1,158 @@
+{
+  "observation": "Fresh native-resolution decode of the supplied CA03 chapter",
+  "measured_utc": "2026-12-13T02:05:54+00:00",
+  "picture": {
+    "path_relative_to_build": "video/final/CA03.mp4",
+    "sha256": "a1d51b5836d908677a51eb03709a4ba43a4c8e9e403892d81037b9b3e951330a",
+    "width": 1920,
+    "height": 1080,
+    "fps": "30",
+    "total_frames": 2229
+  },
+  "inputs_sha256": {
+    "chapter_render_receipt": "e7a15ea581b681d44feba4650f92a831ca9fbe82fbfc46aa43ca3a0d6fd84dc6",
+    "timing": "45d5b59ea63d3d039a7e9b4f1ea71f9bedc60d06e2b8489d828c93d36569a8d2",
+    "marks": "3a819efa3e9c903262d9a27b97bca7a0d05ee64122286454203092b3b65a402e",
+    "trial_fixture": "6c6b65f31118ca69c272755baf2862504e22a9a3af12caa020cfb80d2d3c63b9",
+    "check_transitions.py": "caaa410845d5854d70ca43a8c7ad1b0b656a77c5722702c0abbea9512e9a4132"
+  },
+  "method": "Read the weight marker from native RGB frames. Compare all six dot centers to U minus weight times the forecast gap. Compare both bracket ends and its midpoint to the six-assignment population SD about +1 g/dL on the shared axis.",
+  "frame_index_base": 0,
+  "assignment_order": [
+    "AB",
+    "CD",
+    "AC",
+    "BD",
+    "AD",
+    "BC"
+  ],
+  "transition_frames": 229,
+  "decoded_dot_positions": 1374,
+  "transitions": [
+    {
+      "beat": "once",
+      "first_frame": 1154,
+      "last_frame": 1229,
+      "frames": 76,
+      "max_error_px": {
+        "dot_center": 1.3186934691001397,
+        "sd_endpoint": 2.412948609922978,
+        "sd_midpoint": 0.4249999999999545
+      }
+    },
+    {
+      "beat": "triple",
+      "first_frame": 1590,
+      "last_frame": 1667,
+      "frames": 78,
+      "max_error_px": {
+        "dot_center": 1.650036064426331,
+        "sd_endpoint": 2.598699932521413,
+        "sd_midpoint": 0.4249999999999545
+      }
+    },
+    {
+      "beat": "again",
+      "first_frame": 1914,
+      "last_frame": 1988,
+      "frames": 75,
+      "max_error_px": {
+        "dot_center": 1.8290788920064642,
+        "sd_endpoint": 3.062229347728362,
+        "sd_midpoint": 0.5750000000000455
+      }
+    }
+  ],
+  "max_error_px": {
+    "dot_center": 1.8290788920064642,
+    "sd_endpoint": 3.062229347728362,
+    "sd_midpoint": 0.5750000000000455
+  },
+  "strict_upper_limits_px": {
+    "dot_center": 7.875,
+    "sd_endpoint": 10.125,
+    "sd_midpoint": 3.375
+  },
+  "marks_inside_cue": 13,
+  "cue_checks": [
+    {
+      "mark": "potential-outcomes-both-values",
+      "beat": "world",
+      "cue_index": 0,
+      "inside_cue": true
+    },
+    {
+      "mark": "potential-outcomes-true-effect",
+      "beat": "world",
+      "cue_index": 1,
+      "inside_cue": true
+    },
+    {
+      "mark": "one-outcome-observed-per-patient",
+      "beat": "world",
+      "cue_index": 2,
+      "inside_cue": true
+    },
+    {
+      "mark": "six-equally-weighted-assignments",
+      "beat": "pairs",
+      "cue_index": 0,
+      "inside_cue": true
+    },
+    {
+      "mark": "common-mean-reference",
+      "beat": "pairs",
+      "cue_index": 1,
+      "inside_cue": true
+    },
+    {
+      "mark": "fixed-remaining-error",
+      "beat": "parts",
+      "cue_index": 0,
+      "inside_cue": true
+    },
+    {
+      "mark": "signed-forecast-arrows",
+      "beat": "parts",
+      "cue_index": 1,
+      "inside_cue": true
+    },
+    {
+      "mark": "onefold-standard-deviation",
+      "beat": "once",
+      "cue_index": 0,
+      "inside_cue": true
+    },
+    {
+      "mark": "ac-absolute-error-grows",
+      "beat": "once",
+      "cue_index": 1,
+      "inside_cue": true
+    },
+    {
+      "mark": "six-draws-contract",
+      "beat": "once",
+      "cue_index": 2,
+      "inside_cue": true
+    },
+    {
+      "mark": "triple-direction-reversal",
+      "beat": "triple",
+      "cue_index": 0,
+      "inside_cue": true
+    },
+    {
+      "mark": "triple-standard-deviation",
+      "beat": "triple",
+      "cue_index": 1,
+      "inside_cue": true
+    },
+    {
+      "mark": "onefold-restored",
+      "beat": "again",
+      "cue_index": 0,
+      "inside_cue": true
+    }
+  ],
+  "passed": true
+}

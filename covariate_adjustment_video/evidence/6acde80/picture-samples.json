@@ -1,0 +1,1933 @@
+[
+  {
+    "chapter": "01",
+    "video": "deliverables/covariate-adjustment.captioned.mp4",
+    "samples": [
+      {
+        "frame": 0,
+        "time": 0.0,
+        "labels": [
+          "Chapter start"
+        ]
+      },
+      {
+        "frame": 1,
+        "time": 0.03333333333333333,
+        "labels": [
+          "observed / before"
+        ]
+      },
+      {
+        "frame": 11,
+        "time": 0.36666666666666664,
+        "labels": [
+          "observed / during"
+        ]
+      },
+      {
+        "frame": 25,
+        "time": 0.8333333333333334,
+        "labels": [
+          "observed / after"
+        ]
+      },
+      {
+        "frame": 70,
+        "time": 2.3333333333333335,
+        "labels": [
+          "first caption"
+        ]
+      },
+      {
+        "frame": 147,
+        "time": 4.9,
+        "labels": [
+          "observed-arm-means / motion"
+        ]
+      },
+      {
+        "frame": 156,
+        "time": 5.2,
+        "labels": [
+          "observed-arm-means"
+        ]
+      },
+      {
+        "frame": 261,
+        "time": 8.7,
+        "labels": [
+          "observed-difference / motion"
+        ]
+      },
+      {
+        "frame": 270,
+        "time": 9.0,
+        "labels": [
+          "observed-difference"
+        ]
+      },
+      {
+        "frame": 351,
+        "time": 11.7,
+        "labels": [
+          "starting / before"
+        ]
+      },
+      {
+        "frame": 360,
+        "time": 12.0,
+        "labels": [
+          "starting / during"
+        ]
+      },
+      {
+        "frame": 364,
+        "time": 12.133333333333333,
+        "labels": [
+          "baseline-gap / motion"
+        ]
+      },
+      {
+        "frame": 373,
+        "time": 12.433333333333334,
+        "labels": [
+          "baseline-gap"
+        ]
+      },
+      {
+        "frame": 374,
+        "time": 12.466666666666667,
+        "labels": [
+          "starting / after"
+        ]
+      },
+      {
+        "frame": 435,
+        "time": 14.5,
+        "labels": [
+          "forecast / before"
+        ]
+      },
+      {
+        "frame": 445,
+        "time": 14.833333333333334,
+        "labels": [
+          "forecast / during",
+          "prespecified-forecast / motion"
+        ]
+      },
+      {
+        "frame": 454,
+        "time": 15.133333333333333,
+        "labels": [
+          "prespecified-forecast"
+        ]
+      },
+      {
+        "frame": 459,
+        "time": 15.3,
+        "labels": [
+          "forecast / after"
+        ]
+      },
+      {
+        "frame": 617,
+        "time": 20.566666666666666,
+        "labels": [
+          "middle caption"
+        ]
+      },
+      {
+        "frame": 674,
+        "time": 22.466666666666665,
+        "labels": [
+          "correction / before"
+        ]
+      },
+      {
+        "frame": 683,
+        "time": 22.766666666666666,
+        "labels": [
+          "correction / during"
+        ]
+      },
+      {
+        "frame": 697,
+        "time": 23.233333333333334,
+        "labels": [
+          "correction / after"
+        ]
+      },
+      {
+        "frame": 744,
+        "time": 24.8,
+        "labels": [
+          "adjusted-estimate / motion"
+        ]
+      },
+      {
+        "frame": 753,
+        "time": 25.1,
+        "labels": [
+          "adjusted-estimate"
+        ]
+      },
+      {
+        "frame": 899,
+        "time": 29.966666666666665,
+        "labels": [
+          "interpretation / before"
+        ]
+      },
+      {
+        "frame": 908,
+        "time": 30.266666666666666,
+        "labels": [
+          "interpretation / during"
+        ]
+      },
+      {
+        "frame": 922,
+        "time": 30.733333333333334,
+        "labels": [
+          "interpretation / after"
+        ]
+      },
+      {
+        "frame": 1060,
+        "time": 35.333333333333336,
+        "labels": [
+          "randomized-observed-means / motion"
+        ]
+      },
+      {
+        "frame": 1069,
+        "time": 35.63333333333333,
+        "labels": [
+          "randomized-observed-means"
+        ]
+      },
+      {
+        "frame": 1242,
+        "time": 41.4,
+        "labels": [
+          "last caption"
+        ]
+      },
+      {
+        "frame": 1325,
+        "time": 44.166666666666664,
+        "labels": [
+          "Chapter end"
+        ]
+      }
+    ]
+  },
+  {
+    "chapter": "02",
+    "video": "deliverables/covariate-adjustment.captioned.mp4",
+    "samples": [
+      {
+        "frame": 0,
+        "time": 44.2,
+        "labels": [
+          "Chapter start",
+          "forecasts-stay-with-patients / motion"
+        ]
+      },
+      {
+        "frame": 1,
+        "time": 44.233333333333334,
+        "labels": [
+          "draw / before"
+        ]
+      },
+      {
+        "frame": 2,
+        "time": 44.266666666666666,
+        "labels": [
+          "forecasts-stay-with-patients"
+        ]
+      },
+      {
+        "frame": 11,
+        "time": 44.56666666666667,
+        "labels": [
+          "draw / during"
+        ]
+      },
+      {
+        "frame": 25,
+        "time": 45.03333333333333,
+        "labels": [
+          "draw / after"
+        ]
+      },
+      {
+        "frame": 88,
+        "time": 47.13333333333333,
+        "labels": [
+          "first caption"
+        ]
+      },
+      {
+        "frame": 268,
+        "time": 53.13333333333333,
+        "labels": [
+          "continuous chapter sample"
+        ]
+      },
+      {
+        "frame": 298,
+        "time": 54.13333333333333,
+        "labels": [
+          "swap / before"
+        ]
+      },
+      {
+        "frame": 307,
+        "time": 54.43333333333333,
+        "labels": [
+          "swap / during",
+          "negative-forecast-gap / motion"
+        ]
+      },
+      {
+        "frame": 316,
+        "time": 54.733333333333334,
+        "labels": [
+          "negative-forecast-gap"
+        ]
+      },
+      {
+        "frame": 321,
+        "time": 54.9,
+        "labels": [
+          "swap / after"
+        ]
+      },
+      {
+        "frame": 501,
+        "time": 60.9,
+        "labels": [
+          "continuous chapter sample"
+        ]
+      },
+      {
+        "frame": 571,
+        "time": 63.233333333333334,
+        "labels": [
+          "reverse / before"
+        ]
+      },
+      {
+        "frame": 580,
+        "time": 63.53333333333333,
+        "labels": [
+          "reverse / during"
+        ]
+      },
+      {
+        "frame": 594,
+        "time": 64.0,
+        "labels": [
+          "reverse / after"
+        ]
+      },
+      {
+        "frame": 729,
+        "time": 68.5,
+        "labels": [
+          "positive-forecast-gap / motion"
+        ]
+      },
+      {
+        "frame": 738,
+        "time": 68.8,
+        "labels": [
+          "positive-forecast-gap"
+        ]
+      },
+      {
+        "frame": 884,
+        "time": 73.66666666666667,
+        "labels": [
+          "pairs / before"
+        ]
+      },
+      {
+        "frame": 894,
+        "time": 74.0,
+        "labels": [
+          "pairs / during"
+        ]
+      },
+      {
+        "frame": 908,
+        "time": 74.46666666666667,
+        "labels": [
+          "pairs / after"
+        ]
+      },
+      {
+        "frame": 1007,
+        "time": 77.76666666666667,
+        "labels": [
+          "all-pairs-cancel / motion"
+        ]
+      },
+      {
+        "frame": 1016,
+        "time": 78.06666666666666,
+        "labels": [
+          "all-pairs-cancel"
+        ]
+      },
+      {
+        "frame": 1142,
+        "time": 82.26666666666667,
+        "labels": [
+          "fixed / before"
+        ]
+      },
+      {
+        "frame": 1151,
+        "time": 82.56666666666666,
+        "labels": [
+          "fixed / during"
+        ]
+      },
+      {
+        "frame": 1165,
+        "time": 83.03333333333333,
+        "labels": [
+          "fixed / after"
+        ]
+      },
+      {
+        "frame": 1228,
+        "time": 85.13333333333334,
+        "labels": [
+          "middle caption"
+        ]
+      },
+      {
+        "frame": 1321,
+        "time": 88.23333333333333,
+        "labels": [
+          "fixed-multiplier / motion"
+        ]
+      },
+      {
+        "frame": 1330,
+        "time": 88.53333333333333,
+        "labels": [
+          "fixed-multiplier"
+        ]
+      },
+      {
+        "frame": 1476,
+        "time": 93.4,
+        "labels": [
+          "target / before"
+        ]
+      },
+      {
+        "frame": 1485,
+        "time": 93.7,
+        "labels": [
+          "target / during"
+        ]
+      },
+      {
+        "frame": 1499,
+        "time": 94.16666666666667,
+        "labels": [
+          "target / after"
+        ]
+      },
+      {
+        "frame": 1593,
+        "time": 97.3,
+        "labels": [
+          "observed-difference-target / motion"
+        ]
+      },
+      {
+        "frame": 1602,
+        "time": 97.6,
+        "labels": [
+          "observed-difference-target"
+        ]
+      },
+      {
+        "frame": 1782,
+        "time": 103.6,
+        "labels": [
+          "continuous chapter sample"
+        ]
+      },
+      {
+        "frame": 1824,
+        "time": 105.0,
+        "labels": [
+          "conditions / before"
+        ]
+      },
+      {
+        "frame": 1833,
+        "time": 105.3,
+        "labels": [
+          "conditions / during"
+        ]
+      },
+      {
+        "frame": 1847,
+        "time": 105.76666666666667,
+        "labels": [
+          "conditions / after"
+        ]
+      },
+      {
+        "frame": 1989,
+        "time": 110.5,
+        "labels": [
+          "design-assumptions / motion"
+        ]
+      },
+      {
+        "frame": 1998,
+        "time": 110.8,
+        "labels": [
+          "design-assumptions"
+        ]
+      },
+      {
+        "frame": 2127,
+        "time": 115.1,
+        "labels": [
+          "subtract / before"
+        ]
+      },
+      {
+        "frame": 2137,
+        "time": 115.43333333333334,
+        "labels": [
+          "subtract / during",
+          "same-mean-effect / motion"
+        ]
+      },
+      {
+        "frame": 2146,
+        "time": 115.73333333333333,
+        "labels": [
+          "same-mean-effect"
+        ]
+      },
+      {
+        "frame": 2150,
+        "time": 115.86666666666666,
+        "labels": [
+          "subtract / after"
+        ]
+      },
+      {
+        "frame": 2323,
+        "time": 121.63333333333334,
+        "labels": [
+          "last caption"
+        ]
+      },
+      {
+        "frame": 2376,
+        "time": 123.4,
+        "labels": [
+          "Chapter end"
+        ]
+      }
+    ]
+  },
+  {
+    "chapter": "03",
+    "video": "deliverables/covariate-adjustment.captioned.mp4",
+    "samples": [
+      {
+        "frame": 0,
+        "time": 123.43333333333334,
+        "labels": [
+          "Chapter start"
+        ]
+      },
+      {
+        "frame": 1,
+        "time": 123.46666666666667,
+        "labels": [
+          "world / before"
+        ]
+      },
+      {
+        "frame": 11,
+        "time": 123.8,
+        "labels": [
+          "world / during"
+        ]
+      },
+      {
+        "frame": 25,
+        "time": 124.26666666666667,
+        "labels": [
+          "world / after"
+        ]
+      },
+      {
+        "frame": 67,
+        "time": 125.66666666666667,
+        "labels": [
+          "first caption"
+        ]
+      },
+      {
+        "frame": 247,
+        "time": 131.66666666666666,
+        "labels": [
+          "continuous chapter sample"
+        ]
+      },
+      {
+        "frame": 327,
+        "time": 134.33333333333334,
+        "labels": [
+          "potential-outcomes-true-effect / motion"
+        ]
+      },
+      {
+        "frame": 336,
+        "time": 134.63333333333333,
+        "labels": [
+          "potential-outcomes-true-effect"
+        ]
+      },
+      {
+        "frame": 480,
+        "time": 139.43333333333334,
+        "labels": [
+          "axis / before"
+        ]
+      },
+      {
+        "frame": 489,
+        "time": 139.73333333333332,
+        "labels": [
+          "axis / during"
+        ]
+      },
+      {
+        "frame": 490,
+        "time": 139.76666666666668,
+        "labels": [
+          "one-outcome-observed-per-patient / motion"
+        ]
+      },
+      {
+        "frame": 499,
+        "time": 140.06666666666666,
+        "labels": [
+          "one-outcome-observed-per-patient"
+        ]
+      },
+      {
+        "frame": 503,
+        "time": 140.2,
+        "labels": [
+          "axis / after"
+        ]
+      },
+      {
+        "frame": 683,
+        "time": 146.2,
+        "labels": [
+          "continuous chapter sample"
+        ]
+      },
+      {
+        "frame": 740,
+        "time": 148.1,
+        "labels": [
+          "known-effect-reference-line / motion"
+        ]
+      },
+      {
+        "frame": 749,
+        "time": 148.4,
+        "labels": [
+          "known-effect-reference-line"
+        ]
+      },
+      {
+        "frame": 875,
+        "time": 152.6,
+        "labels": [
+          "ab / before"
+        ]
+      },
+      {
+        "frame": 885,
+        "time": 152.93333333333334,
+        "labels": [
+          "ab / during"
+        ]
+      },
+      {
+        "frame": 899,
+        "time": 153.4,
+        "labels": [
+          "ab / after"
+        ]
+      },
+      {
+        "frame": 992,
+        "time": 156.5,
+        "labels": [
+          "ab-unadjusted / motion"
+        ]
+      },
+      {
+        "frame": 1001,
+        "time": 156.8,
+        "labels": [
+          "ab-unadjusted"
+        ]
+      },
+      {
+        "frame": 1161,
+        "time": 162.13333333333333,
+        "labels": [
+          "ab-adjusted-closer / motion"
+        ]
+      },
+      {
+        "frame": 1170,
+        "time": 162.43333333333334,
+        "labels": [
+          "ab-adjusted-closer"
+        ]
+      },
+      {
+        "frame": 1350,
+        "time": 168.43333333333334,
+        "labels": [
+          "continuous chapter sample"
+        ]
+      },
+      {
+        "frame": 1415,
+        "time": 170.6,
+        "labels": [
+          "ac / before"
+        ]
+      },
+      {
+        "frame": 1424,
+        "time": 170.9,
+        "labels": [
+          "ac / during"
+        ]
+      },
+      {
+        "frame": 1432,
+        "time": 171.16666666666666,
+        "labels": [
+          "ac-unadjusted / motion"
+        ]
+      },
+      {
+        "frame": 1438,
+        "time": 171.36666666666667,
+        "labels": [
+          "ac / after"
+        ]
+      },
+      {
+        "frame": 1441,
+        "time": 171.46666666666667,
+        "labels": [
+          "ac-unadjusted"
+        ]
+      },
+      {
+        "frame": 1621,
+        "time": 177.46666666666667,
+        "labels": [
+          "continuous chapter sample"
+        ]
+      },
+      {
+        "frame": 1653,
+        "time": 178.53333333333333,
+        "labels": [
+          "middle caption"
+        ]
+      },
+      {
+        "frame": 1789,
+        "time": 183.06666666666666,
+        "labels": [
+          "ac_move / before"
+        ]
+      },
+      {
+        "frame": 1798,
+        "time": 183.36666666666667,
+        "labels": [
+          "ac_move / during"
+        ]
+      },
+      {
+        "frame": 1812,
+        "time": 183.83333333333334,
+        "labels": [
+          "ac_move / after"
+        ]
+      },
+      {
+        "frame": 1817,
+        "time": 184.0,
+        "labels": [
+          "ac-adjusted-farther / motion"
+        ]
+      },
+      {
+        "frame": 1826,
+        "time": 184.3,
+        "labels": [
+          "ac-adjusted-farther"
+        ]
+      },
+      {
+        "frame": 2006,
+        "time": 190.3,
+        "labels": [
+          "continuous chapter sample"
+        ]
+      },
+      {
+        "frame": 2068,
+        "time": 192.36666666666667,
+        "labels": [
+          "others / before"
+        ]
+      },
+      {
+        "frame": 2077,
+        "time": 192.66666666666666,
+        "labels": [
+          "others / during"
+        ]
+      },
+      {
+        "frame": 2091,
+        "time": 193.13333333333333,
+        "labels": [
+          "others / after"
+        ]
+      },
+      {
+        "frame": 2109,
+        "time": 193.73333333333332,
+        "labels": [
+          "six-equally-weighted-assignments / motion"
+        ]
+      },
+      {
+        "frame": 2118,
+        "time": 194.03333333333333,
+        "labels": [
+          "six-equally-weighted-assignments"
+        ]
+      },
+      {
+        "frame": 2298,
+        "time": 200.03333333333333,
+        "labels": [
+          "continuous chapter sample"
+        ]
+      },
+      {
+        "frame": 2457,
+        "time": 205.33333333333334,
+        "labels": [
+          "extremes / before"
+        ]
+      },
+      {
+        "frame": 2466,
+        "time": 205.63333333333333,
+        "labels": [
+          "extremes / during"
+        ]
+      },
+      {
+        "frame": 2480,
+        "time": 206.1,
+        "labels": [
+          "extremes / after"
+        ]
+      },
+      {
+        "frame": 2647,
+        "time": 211.66666666666666,
+        "labels": [
+          "forecast-imbalance-explains-extremes / motion"
+        ]
+      },
+      {
+        "frame": 2656,
+        "time": 211.96666666666667,
+        "labels": [
+          "forecast-imbalance-explains-extremes"
+        ]
+      },
+      {
+        "frame": 2803,
+        "time": 216.86666666666667,
+        "labels": [
+          "spread / before"
+        ]
+      },
+      {
+        "frame": 2812,
+        "time": 217.16666666666666,
+        "labels": [
+          "spread / during"
+        ]
+      },
+      {
+        "frame": 2813,
+        "time": 217.2,
+        "labels": [
+          "both-means-at-truth / motion"
+        ]
+      },
+      {
+        "frame": 2822,
+        "time": 217.5,
+        "labels": [
+          "both-means-at-truth"
+        ]
+      },
+      {
+        "frame": 2826,
+        "time": 217.63333333333333,
+        "labels": [
+          "spread / after"
+        ]
+      },
+      {
+        "frame": 3006,
+        "time": 223.63333333333333,
+        "labels": [
+          "continuous chapter sample"
+        ]
+      },
+      {
+        "frame": 3118,
+        "time": 227.36666666666667,
+        "labels": [
+          "standard-deviations-on-common-scale / motion"
+        ]
+      },
+      {
+        "frame": 3127,
+        "time": 227.66666666666666,
+        "labels": [
+          "standard-deviations-on-common-scale"
+        ]
+      },
+      {
+        "frame": 3307,
+        "time": 233.66666666666666,
+        "labels": [
+          "continuous chapter sample"
+        ]
+      },
+      {
+        "frame": 3341,
+        "time": 234.8,
+        "labels": [
+          "last caption"
+        ]
+      },
+      {
+        "frame": 3421,
+        "time": 237.46666666666667,
+        "labels": [
+          "Chapter end"
+        ]
+      }
+    ]
+  },
+  {
+    "chapter": "04",
+    "video": "deliverables/covariate-adjustment.captioned.mp4",
+    "samples": [
+      {
+        "frame": 0,
+        "time": 237.5,
+        "labels": [
+          "Chapter start",
+          "same-scale-before-tripling / motion"
+        ]
+      },
+      {
+        "frame": 1,
+        "time": 237.53333333333333,
+        "labels": [
+          "scale / before"
+        ]
+      },
+      {
+        "frame": 2,
+        "time": 237.56666666666666,
+        "labels": [
+          "same-scale-before-tripling"
+        ]
+      },
+      {
+        "frame": 11,
+        "time": 237.86666666666667,
+        "labels": [
+          "scale / during"
+        ]
+      },
+      {
+        "frame": 25,
+        "time": 238.33333333333334,
+        "labels": [
+          "scale / after"
+        ]
+      },
+      {
+        "frame": 51,
+        "time": 239.2,
+        "labels": [
+          "first caption"
+        ]
+      },
+      {
+        "frame": 231,
+        "time": 245.2,
+        "labels": [
+          "continuous chapter sample"
+        ]
+      },
+      {
+        "frame": 357,
+        "time": 249.4,
+        "labels": [
+          "move / before"
+        ]
+      },
+      {
+        "frame": 367,
+        "time": 249.73333333333332,
+        "labels": [
+          "move / during"
+        ]
+      },
+      {
+        "frame": 380,
+        "time": 250.16666666666666,
+        "labels": [
+          "move / after"
+        ]
+      },
+      {
+        "frame": 411,
+        "time": 251.2,
+        "labels": [
+          "triple-correction / motion"
+        ]
+      },
+      {
+        "frame": 420,
+        "time": 251.5,
+        "labels": [
+          "triple-correction"
+        ]
+      },
+      {
+        "frame": 600,
+        "time": 257.5,
+        "labels": [
+          "continuous chapter sample"
+        ]
+      },
+      {
+        "frame": 656,
+        "time": 259.3666666666667,
+        "labels": [
+          "spread / before"
+        ]
+      },
+      {
+        "frame": 661,
+        "time": 259.53333333333336,
+        "labels": [
+          "triple-standard-deviation / motion"
+        ]
+      },
+      {
+        "frame": 666,
+        "time": 259.7,
+        "labels": [
+          "spread / during"
+        ]
+      },
+      {
+        "frame": 670,
+        "time": 259.8333333333333,
+        "labels": [
+          "triple-standard-deviation"
+        ]
+      },
+      {
+        "frame": 680,
+        "time": 260.1666666666667,
+        "labels": [
+          "spread / after"
+        ]
+      },
+      {
+        "frame": 734,
+        "time": 261.96666666666664,
+        "labels": [
+          "middle caption"
+        ]
+      },
+      {
+        "frame": 914,
+        "time": 267.96666666666664,
+        "labels": [
+          "continuous chapter sample"
+        ]
+      },
+      {
+        "frame": 919,
+        "time": 268.1333333333333,
+        "labels": [
+          "triple-mean-at-truth / motion"
+        ]
+      },
+      {
+        "frame": 928,
+        "time": 268.43333333333334,
+        "labels": [
+          "triple-mean-at-truth"
+        ]
+      },
+      {
+        "frame": 992,
+        "time": 270.56666666666666,
+        "labels": [
+          "precision / before"
+        ]
+      },
+      {
+        "frame": 1002,
+        "time": 270.9,
+        "labels": [
+          "precision / during"
+        ]
+      },
+      {
+        "frame": 1016,
+        "time": 271.3666666666667,
+        "labels": [
+          "precision / after"
+        ]
+      },
+      {
+        "frame": 1196,
+        "time": 277.3666666666667,
+        "labels": [
+          "continuous chapter sample"
+        ]
+      },
+      {
+        "frame": 1274,
+        "time": 279.96666666666664,
+        "labels": [
+          "last caption"
+        ]
+      },
+      {
+        "frame": 1330,
+        "time": 281.8333333333333,
+        "labels": [
+          "Chapter end"
+        ]
+      }
+    ]
+  },
+  {
+    "chapter": "05",
+    "video": "deliverables/covariate-adjustment.captioned.mp4",
+    "samples": [
+      {
+        "frame": 0,
+        "time": 281.8666666666667,
+        "labels": [
+          "Chapter start"
+        ]
+      },
+      {
+        "frame": 1,
+        "time": 281.9,
+        "labels": [
+          "trial / before"
+        ]
+      },
+      {
+        "frame": 11,
+        "time": 282.23333333333335,
+        "labels": [
+          "trial / during"
+        ]
+      },
+      {
+        "frame": 25,
+        "time": 282.7,
+        "labels": [
+          "trial / after"
+        ]
+      },
+      {
+        "frame": 89,
+        "time": 284.8333333333333,
+        "labels": [
+          "first caption"
+        ]
+      },
+      {
+        "frame": 269,
+        "time": 290.8333333333333,
+        "labels": [
+          "continuous chapter sample"
+        ]
+      },
+      {
+        "frame": 349,
+        "time": 293.5,
+        "labels": [
+          "risk-rule-fixed-before-randomization / motion"
+        ]
+      },
+      {
+        "frame": 358,
+        "time": 293.8,
+        "labels": [
+          "risk-rule-fixed-before-randomization"
+        ]
+      },
+      {
+        "frame": 454,
+        "time": 297.0,
+        "labels": [
+          "forecast / before"
+        ]
+      },
+      {
+        "frame": 463,
+        "time": 297.3,
+        "labels": [
+          "forecast / during"
+        ]
+      },
+      {
+        "frame": 477,
+        "time": 297.76666666666665,
+        "labels": [
+          "forecast / after"
+        ]
+      },
+      {
+        "frame": 657,
+        "time": 303.76666666666665,
+        "labels": [
+          "continuous chapter sample"
+        ]
+      },
+      {
+        "frame": 755,
+        "time": 307.03333333333336,
+        "labels": [
+          "forecast-risk-difference / motion"
+        ]
+      },
+      {
+        "frame": 764,
+        "time": 307.3333333333333,
+        "labels": [
+          "forecast-risk-difference"
+        ]
+      },
+      {
+        "frame": 821,
+        "time": 309.23333333333335,
+        "labels": [
+          "observe / before"
+        ]
+      },
+      {
+        "frame": 831,
+        "time": 309.56666666666666,
+        "labels": [
+          "observe / during"
+        ]
+      },
+      {
+        "frame": 845,
+        "time": 310.03333333333336,
+        "labels": [
+          "observe / after"
+        ]
+      },
+      {
+        "frame": 1014,
+        "time": 315.6666666666667,
+        "labels": [
+          "middle caption"
+        ]
+      },
+      {
+        "frame": 1148,
+        "time": 320.1333333333333,
+        "labels": [
+          "observed-risk-difference / motion"
+        ]
+      },
+      {
+        "frame": 1157,
+        "time": 320.43333333333334,
+        "labels": [
+          "observed-risk-difference"
+        ]
+      },
+      {
+        "frame": 1217,
+        "time": 322.43333333333334,
+        "labels": [
+          "correct / before"
+        ]
+      },
+      {
+        "frame": 1226,
+        "time": 322.73333333333335,
+        "labels": [
+          "correct / during"
+        ]
+      },
+      {
+        "frame": 1240,
+        "time": 323.2,
+        "labels": [
+          "correct / after"
+        ]
+      },
+      {
+        "frame": 1420,
+        "time": 329.2,
+        "labels": [
+          "continuous chapter sample"
+        ]
+      },
+      {
+        "frame": 1429,
+        "time": 329.5,
+        "labels": [
+          "adjusted-risk-difference / motion"
+        ]
+      },
+      {
+        "frame": 1438,
+        "time": 329.8,
+        "labels": [
+          "adjusted-risk-difference"
+        ]
+      },
+      {
+        "frame": 1509,
+        "time": 332.1666666666667,
+        "labels": [
+          "interpret / before"
+        ]
+      },
+      {
+        "frame": 1518,
+        "time": 332.46666666666664,
+        "labels": [
+          "interpret / during"
+        ]
+      },
+      {
+        "frame": 1532,
+        "time": 332.93333333333334,
+        "labels": [
+          "interpret / after"
+        ]
+      },
+      {
+        "frame": 1594,
+        "time": 335.0,
+        "labels": [
+          "observed-trial-risks-retained / motion"
+        ]
+      },
+      {
+        "frame": 1603,
+        "time": 335.3,
+        "labels": [
+          "observed-trial-risks-retained"
+        ]
+      },
+      {
+        "frame": 1768,
+        "time": 340.8,
+        "labels": [
+          "last caption"
+        ]
+      },
+      {
+        "frame": 1860,
+        "time": 343.8666666666667,
+        "labels": [
+          "Chapter end"
+        ]
+      }
+    ]
+  },
+  {
+    "chapter": "06",
+    "video": "deliverables/covariate-adjustment.captioned.mp4",
+    "samples": [
+      {
+        "frame": 0,
+        "time": 343.9,
+        "labels": [
+          "Chapter start"
+        ]
+      },
+      {
+        "frame": 1,
+        "time": 343.93333333333334,
+        "labels": [
+          "fixed / before"
+        ]
+      },
+      {
+        "frame": 11,
+        "time": 344.26666666666665,
+        "labels": [
+          "fixed / during"
+        ]
+      },
+      {
+        "frame": 25,
+        "time": 344.73333333333335,
+        "labels": [
+          "fixed / after"
+        ]
+      },
+      {
+        "frame": 68,
+        "time": 346.1666666666667,
+        "labels": [
+          "first caption"
+        ]
+      },
+      {
+        "frame": 248,
+        "time": 352.1666666666667,
+        "labels": [
+          "continuous chapter sample"
+        ]
+      },
+      {
+        "frame": 428,
+        "time": 358.1666666666667,
+        "labels": [
+          "continuous chapter sample"
+        ]
+      },
+      {
+        "frame": 455,
+        "time": 359.06666666666666,
+        "labels": [
+          "same-correction-rule-across-assignments / motion"
+        ]
+      },
+      {
+        "frame": 464,
+        "time": 359.3666666666667,
+        "labels": [
+          "same-correction-rule-across-assignments"
+        ]
+      },
+      {
+        "frame": 576,
+        "time": 363.1,
+        "labels": [
+          "refit / before"
+        ]
+      },
+      {
+        "frame": 585,
+        "time": 363.4,
+        "labels": [
+          "refit / during"
+        ]
+      },
+      {
+        "frame": 599,
+        "time": 363.8666666666667,
+        "labels": [
+          "refit / after"
+        ]
+      },
+      {
+        "frame": 779,
+        "time": 369.8666666666667,
+        "labels": [
+          "continuous chapter sample"
+        ]
+      },
+      {
+        "frame": 959,
+        "time": 375.8666666666667,
+        "labels": [
+          "continuous chapter sample"
+        ]
+      },
+      {
+        "frame": 968,
+        "time": 376.1666666666667,
+        "labels": [
+          "refitting-can-change-coefficients / motion"
+        ]
+      },
+      {
+        "frame": 977,
+        "time": 376.46666666666664,
+        "labels": [
+          "refitting-can-change-coefficients"
+        ]
+      },
+      {
+        "frame": 1005,
+        "time": 377.4,
+        "labels": [
+          "middle caption"
+        ]
+      },
+      {
+        "frame": 1058,
+        "time": 379.1666666666667,
+        "labels": [
+          "boundary / before"
+        ]
+      },
+      {
+        "frame": 1068,
+        "time": 379.5,
+        "labels": [
+          "boundary / during"
+        ]
+      },
+      {
+        "frame": 1081,
+        "time": 379.93333333333334,
+        "labels": [
+          "boundary / after"
+        ]
+      },
+      {
+        "frame": 1246,
+        "time": 385.43333333333334,
+        "labels": [
+          "finite-sample-proof-boundary / motion"
+        ]
+      },
+      {
+        "frame": 1255,
+        "time": 385.73333333333335,
+        "labels": [
+          "finite-sample-proof-boundary"
+        ]
+      },
+      {
+        "frame": 1435,
+        "time": 391.73333333333335,
+        "labels": [
+          "continuous chapter sample"
+        ]
+      },
+      {
+        "frame": 1576,
+        "time": 396.43333333333334,
+        "labels": [
+          "plan / before"
+        ]
+      },
+      {
+        "frame": 1585,
+        "time": 396.73333333333335,
+        "labels": [
+          "plan / during"
+        ]
+      },
+      {
+        "frame": 1599,
+        "time": 397.2,
+        "labels": [
+          "plan / after"
+        ]
+      },
+      {
+        "frame": 1779,
+        "time": 403.2,
+        "labels": [
+          "continuous chapter sample"
+        ]
+      },
+      {
+        "frame": 1959,
+        "time": 409.2,
+        "labels": [
+          "continuous chapter sample"
+        ]
+      },
+      {
+        "frame": 1987,
+        "time": 410.1333333333333,
+        "labels": [
+          "prespecified-trial-analysis / motion"
+        ]
+      },
+      {
+        "frame": 1996,
+        "time": 410.43333333333334,
+        "labels": [
+          "prespecified-trial-analysis"
+        ]
+      },
+      {
+        "frame": 2061,
+        "time": 412.6,
+        "labels": [
+          "last caption"
+        ]
+      },
+      {
+        "frame": 2153,
+        "time": 415.6666666666667,
+        "labels": [
+          "Chapter end"
+        ]
+      }
+    ]
+  },
+  {
+    "chapter": "07",
+    "video": "deliverables/covariate-adjustment.captioned.mp4",
+    "samples": [
+      {
+        "frame": 0,
+        "time": 415.7,
+        "labels": [
+          "Chapter start"
+        ]
+      },
+      {
+        "frame": 1,
+        "time": 415.73333333333335,
+        "labels": [
+          "trial / before"
+        ]
+      },
+      {
+        "frame": 11,
+        "time": 416.06666666666666,
+        "labels": [
+          "trial / during"
+        ]
+      },
+      {
+        "frame": 25,
+        "time": 416.53333333333336,
+        "labels": [
+          "trial / after"
+        ]
+      },
+      {
+        "frame": 71,
+        "time": 418.06666666666666,
+        "labels": [
+          "first caption"
+        ]
+      },
+      {
+        "frame": 107,
+        "time": 419.26666666666665,
+        "labels": [
+          "same-mortality-point-estimate / motion"
+        ]
+      },
+      {
+        "frame": 116,
+        "time": 419.56666666666666,
+        "labels": [
+          "same-mortality-point-estimate"
+        ]
+      },
+      {
+        "frame": 269,
+        "time": 424.6666666666667,
+        "labels": [
+          "threshold / before"
+        ]
+      },
+      {
+        "frame": 278,
+        "time": 424.96666666666664,
+        "labels": [
+          "threshold / during",
+          "benefit-threshold / motion"
+        ]
+      },
+      {
+        "frame": 287,
+        "time": 425.26666666666665,
+        "labels": [
+          "benefit-threshold"
+        ]
+      },
+      {
+        "frame": 292,
+        "time": 425.43333333333334,
+        "labels": [
+          "threshold / after"
+        ]
+      },
+      {
+        "frame": 436,
+        "time": 430.23333333333335,
+        "labels": [
+          "harm-threshold / motion"
+        ]
+      },
+      {
+        "frame": 445,
+        "time": 430.53333333333336,
+        "labels": [
+          "harm-threshold"
+        ]
+      },
+      {
+        "frame": 625,
+        "time": 436.53333333333336,
+        "labels": [
+          "continuous chapter sample"
+        ]
+      },
+      {
+        "frame": 689,
+        "time": 438.6666666666667,
+        "labels": [
+          "wide / before"
+        ]
+      },
+      {
+        "frame": 698,
+        "time": 438.96666666666664,
+        "labels": [
+          "wide / during"
+        ]
+      },
+      {
+        "frame": 712,
+        "time": 439.43333333333334,
+        "labels": [
+          "wide / after"
+        ]
+      },
+      {
+        "frame": 861,
+        "time": 444.4,
+        "labels": [
+          "wide-confidence-limits / motion"
+        ]
+      },
+      {
+        "frame": 870,
+        "time": 444.7,
+        "labels": [
+          "wide-confidence-limits"
+        ]
+      },
+      {
+        "frame": 942,
+        "time": 447.1,
+        "labels": [
+          "narrow / before"
+        ]
+      },
+      {
+        "frame": 951,
+        "time": 447.4,
+        "labels": [
+          "narrow / during"
+        ]
+      },
+      {
+        "frame": 965,
+        "time": 447.8666666666667,
+        "labels": [
+          "narrow / after"
+        ]
+      },
+      {
+        "frame": 1114,
+        "time": 452.8333333333333,
+        "labels": [
+          "middle caption"
+        ]
+      },
+      {
+        "frame": 1196,
+        "time": 455.56666666666666,
+        "labels": [
+          "narrow-confidence-limits / motion"
+        ]
+      },
+      {
+        "frame": 1205,
+        "time": 455.8666666666667,
+        "labels": [
+          "narrow-confidence-limits"
+        ]
+      },
+      {
+        "frame": 1286,
+        "time": 458.56666666666666,
+        "labels": [
+          "ask / before"
+        ]
+      },
+      {
+        "frame": 1295,
+        "time": 458.8666666666667,
+        "labels": [
+          "ask / during"
+        ]
+      },
+      {
+        "frame": 1303,
+        "time": 459.1333333333333,
+        "labels": [
+          "read-harm-threshold / motion"
+        ]
+      },
+      {
+        "frame": 1309,
+        "time": 459.3333333333333,
+        "labels": [
+          "ask / after"
+        ]
+      },
+      {
+        "frame": 1312,
+        "time": 459.43333333333334,
+        "labels": [
+          "read-harm-threshold"
+        ]
+      },
+      {
+        "frame": 1492,
+        "time": 465.43333333333334,
+        "labels": [
+          "continuous chapter sample"
+        ]
+      },
+      {
+        "frame": 1497,
+        "time": 465.6,
+        "labels": [
+          "read / before"
+        ]
+      },
+      {
+        "frame": 1506,
+        "time": 465.9,
+        "labels": [
+          "read / during"
+        ]
+      },
+      {
+        "frame": 1520,
+        "time": 466.3666666666667,
+        "labels": [
+          "read / after"
+        ]
+      },
+      {
+        "frame": 1611,
+        "time": 469.4,
+        "labels": [
+          "wide-interval-reaches-both-important-effects / motion"
+        ]
+      },
+      {
+        "frame": 1620,
+        "time": 469.7,
+        "labels": [
+          "wide-interval-reaches-both-important-effects"
+        ]
+      },
+      {
+        "frame": 1722,
+        "time": 473.1,
+        "labels": [
+          "narrow-interval-ends-inside-both-thresholds / motion"
+        ]
+      },
+      {
+        "frame": 1731,
+        "time": 473.4,
+        "labels": [
+          "narrow-interval-ends-inside-both-thresholds"
+        ]
+      },
+      {
+        "frame": 1911,
+        "time": 479.4,
+        "labels": [
+          "continuous chapter sample"
+        ]
+      },
+      {
+        "frame": 2004,
+        "time": 482.5,
+        "labels": [
+          "last caption"
+        ]
+      },
+      {
+        "frame": 2099,
+        "time": 485.6666666666667,
+        "labels": [
+          "Chapter end"
+        ]
+      }
+    ]
+  }
+]

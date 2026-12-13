@@ -1,0 +1,63 @@
+{
+  "title": "Can precision improve when both groups start alike?",
+  "beats": [
+    {
+      "id": "balanced",
+      "hold": 0.24,
+      "cues": [
+        {
+          "spoken": "Randomize four patients to transfusion or usual care. If both arms start at the same mean, can we still gain precision?",
+          "caption": "Randomize 4 to transfusion or usual care. Same baseline means. More precision?"
+        }
+      ]
+    },
+    {
+      "id": "observed",
+      "hold": 0.38,
+      "cues": [
+        {
+          "spoken": "The mean hemoglobin is one gram per deciliter higher in the transfusion arm.",
+          "caption": "Mean follow-up hemoglobin is 1 g/dL higher with transfusion."
+        }
+      ]
+    },
+    {
+      "id": "forecast",
+      "hold": 0.3,
+      "cues": [
+        {
+          "spoken": "Before the draw, we set each patient's forecast under usual care to their baseline value.",
+          "caption": "Before the draw, we set each usual-care forecast to baseline."
+        }
+      ]
+    },
+    {
+      "id": "recenter",
+      "hold": 0.55,
+      "cues": [
+        {
+          "spoken": "Set each forecast to zero. Keep how far above or below it the patient finished. This is covariate adjustment.",
+          "caption": "Covariate adjustment keeps how far above or below forecast each patient finished."
+        },
+        {
+          "spoken": "Do the same for usual care. One finishes below forecast, one above.",
+          "caption": "In usual care, one falls below forecast and one above."
+        }
+      ]
+    },
+    {
+      "id": "spread",
+      "hold": 0.75,
+      "cues": [
+        {
+          "spoken": "Now the two adjusted values in each arm lie closer together.",
+          "caption": "The two adjusted values in each arm lie closer together."
+        },
+        {
+          "spoken": "The treatment difference stays at one gram per deciliter.",
+          "caption": "The treatment difference stays at +1 g/dL."
+        }
+      ]
+    }
+  ]
+}

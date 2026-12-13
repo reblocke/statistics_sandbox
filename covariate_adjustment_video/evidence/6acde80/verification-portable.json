@@ -1,0 +1,745 @@
+{
+  "duration": 485.7,
+  "chapters": 7,
+  "cues": 107,
+  "decoded": {
+    "covariate-adjustment.mp4": "complete decode exit 0",
+    "covariate-adjustment.captioned.mp4": "complete decode exit 0"
+  },
+  "spoken_words": 1051,
+  "active_speech_wpm": 139.9,
+  "max_caption_characters_per_second": 16.8,
+  "captioned_and_clean_audio_fingerprint": "SHA256=b6b5b1d4067ae1fb40e9c1caaeff2e09ca5bc933cc639aedb567959eae0fe662",
+  "burned_caption_scan": {
+    "frames_scanned": 14571,
+    "cues_checked": 107,
+    "max_changed_pixels_above_caption_zone": 0
+  },
+  "voice_settings": [
+    "macOS say (Samantha, 137 requested wpm; tempo 0.84)"
+  ],
+  "sampled_caption_alignment": [
+    {
+      "chapter": "01",
+      "index": 1,
+      "text": "We randomize four patients to transfusion or usual care.",
+      "start_offset_ms": 0.0,
+      "start_correlation": 1.0,
+      "end_offset_ms": 45.0,
+      "end_correlation": 0.9995
+    },
+    {
+      "chapter": "01",
+      "index": 6,
+      "text": "to forecast follow-up under usual care.",
+      "start_offset_ms": 0.0,
+      "start_correlation": 0.9994,
+      "end_offset_ms": 45.0,
+      "end_correlation": 0.9995
+    },
+    {
+      "chapter": "01",
+      "index": 11,
+      "text": "Why trust an adjustment that changes the sign of a randomized result?",
+      "start_offset_ms": -10.0,
+      "start_correlation": 1.0,
+      "end_offset_ms": 45.0,
+      "end_correlation": 0.9999
+    },
+    {
+      "chapter": "02",
+      "index": 1,
+      "text": "Set the measured outcomes aside. Keep just the four baseline forecasts.",
+      "start_offset_ms": -10.0,
+      "start_correlation": 1.0,
+      "end_offset_ms": 45.0,
+      "end_correlation": 0.9998
+    },
+    {
+      "chapter": "02",
+      "index": 9,
+      "text": "Even a poor forecast cancels as long as it stays fixed across assignments.",
+      "start_offset_ms": 0.0,
+      "start_correlation": 1.0,
+      "end_offset_ms": 45.0,
+      "end_correlation": 0.9998
+    },
+    {
+      "chapter": "02",
+      "index": 17,
+      "text": "What happens to the spread of the estimates?",
+      "start_offset_ms": 0.0,
+      "start_correlation": 1.0,
+      "end_offset_ms": 45.0,
+      "end_correlation": 0.999
+    },
+    {
+      "chapter": "03",
+      "index": 1,
+      "text": "We can answer that exactly for these four invented patients.",
+      "start_offset_ms": 0.0,
+      "start_correlation": 1.0,
+      "end_offset_ms": 45.0,
+      "end_correlation": 0.9999
+    },
+    {
+      "chapter": "03",
+      "index": 12,
+      "text": "Their forecast gap is minus a half. Where will the correction put them?",
+      "start_offset_ms": -10.0,
+      "start_correlation": 1.0,
+      "end_offset_ms": 45.0,
+      "end_correlation": 0.9997
+    },
+    {
+      "chapter": "03",
+      "index": 23,
+      "text": "That spread tells us how sensitive our result is to who drew treatment.",
+      "start_offset_ms": -10.0,
+      "start_correlation": 0.9999,
+      "end_offset_ms": 45.0,
+      "end_correlation": 0.9997
+    },
+    {
+      "chapter": "04",
+      "index": 1,
+      "text": "How much of the forecast gap should we subtract?",
+      "start_offset_ms": -20.0,
+      "start_correlation": 1.0,
+      "end_offset_ms": 45.0,
+      "end_correlation": 0.9991
+    },
+    {
+      "chapter": "04",
+      "index": 6,
+      "text": "The standard deviation is now one point three three grams per deciliter.",
+      "start_offset_ms": 0.0,
+      "start_correlation": 1.0,
+      "end_offset_ms": 45.0,
+      "end_correlation": 0.9997
+    },
+    {
+      "chapter": "04",
+      "index": 11,
+      "text": "An irrelevant forecast can add noise too.",
+      "start_offset_ms": 0.0,
+      "start_correlation": 1.0,
+      "end_offset_ms": 45.0,
+      "end_correlation": 1.0
+    },
+    {
+      "chapter": "05",
+      "index": 1,
+      "text": "Consider a randomized sepsis trial. The outcome is death by day twenty-eight.",
+      "start_offset_ms": 0.0,
+      "start_correlation": 1.0,
+      "end_offset_ms": 45.0,
+      "end_correlation": 0.9994
+    },
+    {
+      "chapter": "05",
+      "index": 8,
+      "text": "Mortality is twenty-nine percent in treatment and thirty percent in control.",
+      "start_offset_ms": 0.0,
+      "start_correlation": 1.0,
+      "end_offset_ms": 45.0,
+      "end_correlation": 0.9995
+    },
+    {
+      "chapter": "05",
+      "index": 14,
+      "text": "Their baseline risks tell us how much of a gap to expect under usual care.",
+      "start_offset_ms": -10.0,
+      "start_correlation": 1.0,
+      "end_offset_ms": 45.0,
+      "end_correlation": 0.9996
+    },
+    {
+      "chapter": "06",
+      "index": 1,
+      "text": "Suppose your trial protocol calls for regression adjustment.",
+      "start_offset_ms": -10.0,
+      "start_correlation": 1.0,
+      "end_offset_ms": 45.0,
+      "end_correlation": 0.9995
+    },
+    {
+      "chapter": "06",
+      "index": 8,
+      "text": "The fitted coefficients can change with them.",
+      "start_offset_ms": 0.0,
+      "start_correlation": 1.0,
+      "end_offset_ms": 45.0,
+      "end_correlation": 0.9998
+    },
+    {
+      "chapter": "06",
+      "index": 15,
+      "text": "Use a confidence interval that accounts for the estimator and the trial design.",
+      "start_offset_ms": -10.0,
+      "start_correlation": 1.0,
+      "end_offset_ms": 45.0,
+      "end_correlation": 0.9996
+    },
+    {
+      "chapter": "07",
+      "index": 1,
+      "text": "Consider a separate mortality trial. Both analyses estimate zero difference",
+      "start_offset_ms": 0.0,
+      "start_correlation": 1.0,
+      "end_offset_ms": 45.0,
+      "end_correlation": 0.9996
+    },
+    {
+      "chapter": "07",
+      "index": 9,
+      "text": "The adjusted confidence interval runs from minus four point two",
+      "start_offset_ms": -10.0,
+      "start_correlation": 1.0,
+      "end_offset_ms": 45.0,
+      "end_correlation": 1.0
+    },
+    {
+      "chapter": "07",
+      "index": 16,
+      "text": "with the adjusted result.",
+      "start_offset_ms": 0.0,
+      "start_correlation": 1.0,
+      "end_offset_ms": 45.0,
+      "end_correlation": 0.9997
+    }
+  ],
+  "loudness": {
+    "input_i": "-18.09",
+    "input_tp": "-3.40",
+    "input_lra": "1.70",
+    "input_thresh": "-28.21",
+    "output_i": "-23.96",
+    "output_tp": "-9.30",
+    "output_lra": "1.70",
+    "output_thresh": "-34.08",
+    "normalization_type": "dynamic",
+    "target_offset": "-0.04"
+  },
+  "python": "3.11.18",
+  "manim": "Manim Community v0.19.0",
+  "ffmpeg": "ffmpeg version 9.0.2 Copyright (c) 2000-2026 the FFmpeg developers",
+  "ffprobe": "ffprobe version 9.0.2 Copyright (c) 2007-2026 the FFmpeg developers",
+  "media": {
+    "covariate-adjustment.mp4": {
+      "streams": [
+        {
+          "index": 0,
+          "codec_name": "h264",
+          "codec_long_name": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+          "profile": "High",
+          "codec_type": "video",
+          "codec_tag_string": "avc1",
+          "codec_tag": "0x31637661",
+          "mime_codec_string": "avc1.640028",
+          "width": 1920,
+          "height": 1080,
+          "coded_width": 1920,
+          "coded_height": 1080,
+          "has_b_frames": 2,
+          "pix_fmt": "yuv420p",
+          "level": 40,
+          "chroma_location": "left",
+          "field_order": "progressive",
+          "is_avc": "true",
+          "nal_length_size": "4",
+          "id": "0x1",
+          "r_frame_rate": "30/1",
+          "avg_frame_rate": "30/1",
+          "time_base": "1/90000",
+          "start_pts": 0,
+          "start_time": "0.000000",
+          "duration_ts": 43713000,
+          "duration": "485.700000",
+          "bit_rate": "253812",
+          "bits_per_raw_sample": "8",
+          "nb_frames": "14571",
+          "extradata_size": 47,
+          "disposition": {
+            "default": 1,
+            "dub": 0,
+            "original": 0,
+            "comment": 0,
+            "lyrics": 0,
+            "karaoke": 0,
+            "forced": 0,
+            "hearing_impaired": 0,
+            "visual_impaired": 0,
+            "clean_effects": 0,
+            "attached_pic": 0,
+            "timed_thumbnails": 0,
+            "non_diegetic": 0,
+            "captions": 0,
+            "descriptions": 0,
+            "metadata": 0,
+            "dependent": 0,
+            "still_image": 0,
+            "multilayer": 0
+          },
+          "tags": {
+            "language": "und",
+            "handler_name": "VideoHandler"
+          }
+        },
+        {
+          "index": 1,
+          "codec_name": "aac",
+          "codec_long_name": "AAC (Advanced Audio Coding)",
+          "profile": "LC",
+          "codec_type": "audio",
+          "codec_tag_string": "mp4a",
+          "codec_tag": "0x6134706d",
+          "mime_codec_string": "mp4a.40.2",
+          "sample_fmt": "fltp",
+          "sample_rate": "48000",
+          "channels": 1,
+          "channel_layout": "mono",
+          "bits_per_sample": 0,
+          "initial_padding": 1024,
+          "id": "0x2",
+          "r_frame_rate": "0/0",
+          "avg_frame_rate": "0/0",
+          "time_base": "1/48000",
+          "start_pts": 0,
+          "start_time": "0.000000",
+          "duration_ts": 23313600,
+          "duration": "485.700000",
+          "bit_rate": "127914",
+          "nb_frames": "22769",
+          "extradata_size": 5,
+          "disposition": {
+            "default": 1,
+            "dub": 0,
+            "original": 0,
+            "comment": 0,
+            "lyrics": 0,
+            "karaoke": 0,
+            "forced": 0,
+            "hearing_impaired": 0,
+            "visual_impaired": 0,
+            "clean_effects": 0,
+            "attached_pic": 0,
+            "timed_thumbnails": 0,
+            "non_diegetic": 0,
+            "captions": 0,
+            "descriptions": 0,
+            "metadata": 0,
+            "dependent": 0,
+            "still_image": 0,
+            "multilayer": 0
+          },
+          "tags": {
+            "language": "und",
+            "handler_name": "SoundHandler"
+          }
+        },
+        {
+          "index": 2,
+          "codec_name": "bin_data",
+          "codec_long_name": "binary data",
+          "codec_type": "data",
+          "codec_tag_string": "text",
+          "codec_tag": "0x74786574",
+          "id": "0x3",
+          "r_frame_rate": "0/0",
+          "avg_frame_rate": "0/0",
+          "time_base": "1/720000",
+          "start_pts": 0,
+          "start_time": "0.000000",
+          "duration_ts": 349704000,
+          "duration": "485.700000",
+          "bit_rate": "5",
+          "nb_frames": "7",
+          "extradata_size": 63,
+          "disposition": {
+            "default": 0,
+            "dub": 0,
+            "original": 0,
+            "comment": 0,
+            "lyrics": 0,
+            "karaoke": 0,
+            "forced": 0,
+            "hearing_impaired": 0,
+            "visual_impaired": 0,
+            "clean_effects": 0,
+            "attached_pic": 0,
+            "timed_thumbnails": 0,
+            "non_diegetic": 0,
+            "captions": 0,
+            "descriptions": 0,
+            "metadata": 0,
+            "dependent": 0,
+            "still_image": 0,
+            "multilayer": 0
+          },
+          "tags": {
+            "language": "eng",
+            "handler_name": "SubtitleHandler"
+          }
+        }
+      ],
+      "chapters": [
+        {
+          "id": 0,
+          "time_base": "1/720000",
+          "start": 0,
+          "start_time": "0.000000",
+          "end": 31824000,
+          "end_time": "44.200000",
+          "tags": {
+            "title": "Why did the estimate change sign?"
+          }
+        },
+        {
+          "id": 1,
+          "time_base": "1/720000",
+          "start": 31824000,
+          "start_time": "44.200000",
+          "end": 88872000,
+          "end_time": "123.433333",
+          "tags": {
+            "title": "What cancels under randomization?"
+          }
+        },
+        {
+          "id": 2,
+          "time_base": "1/720000",
+          "start": 88872000,
+          "start_time": "123.433333",
+          "end": 171000000,
+          "end_time": "237.500000",
+          "tags": {
+            "title": "How much do six estimates vary?"
+          }
+        },
+        {
+          "id": 3,
+          "time_base": "1/720000",
+          "start": 171000000,
+          "start_time": "237.500000",
+          "end": 202944000,
+          "end_time": "281.866667",
+          "tags": {
+            "title": "What if the correction is too large?"
+          }
+        },
+        {
+          "id": 4,
+          "time_base": "1/720000",
+          "start": 202944000,
+          "start_time": "281.866667",
+          "end": 247608000,
+          "end_time": "343.900000",
+          "tags": {
+            "title": "From hemoglobin to mortality risk"
+          }
+        },
+        {
+          "id": 5,
+          "time_base": "1/720000",
+          "start": 247608000,
+          "start_time": "343.900000",
+          "end": 299304000,
+          "end_time": "415.700000",
+          "tags": {
+            "title": "What changes with a fitted regression?"
+          }
+        },
+        {
+          "id": 6,
+          "time_base": "1/720000",
+          "start": 299304000,
+          "start_time": "415.700000",
+          "end": 349704000,
+          "end_time": "485.700000",
+          "tags": {
+            "title": "Which effects does the interval exclude?"
+          }
+        }
+      ],
+      "format": {
+        "filename": "deliverables/covariate-adjustment.mp4",
+        "nb_streams": 3,
+        "nb_programs": 0,
+        "nb_stream_groups": 0,
+        "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+        "format_long_name": "QuickTime / MOV",
+        "start_time": "0.000000",
+        "duration": "485.700000",
+        "size": "23712083",
+        "bit_rate": "390563",
+        "probe_score": 100,
+        "tags": {
+          "major_brand": "isom",
+          "minor_version": "512",
+          "compatible_brands": "isomiso2avc1mp41",
+          "title": "Why adjust for covariates in a randomized trial?",
+          "encoder": "Lavf63.1.102"
+        }
+      }
+    },
+    "covariate-adjustment.captioned.mp4": {
+      "streams": [
+        {
+          "index": 0,
+          "codec_name": "h264",
+          "codec_long_name": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+          "profile": "High",
+          "codec_type": "video",
+          "codec_tag_string": "avc1",
+          "codec_tag": "0x31637661",
+          "mime_codec_string": "avc1.640028",
+          "width": 1920,
+          "height": 1080,
+          "coded_width": 1920,
+          "coded_height": 1080,
+          "has_b_frames": 2,
+          "pix_fmt": "yuv420p",
+          "level": 40,
+          "chroma_location": "left",
+          "field_order": "progressive",
+          "is_avc": "true",
+          "nal_length_size": "4",
+          "id": "0x1",
+          "r_frame_rate": "30/1",
+          "avg_frame_rate": "30/1",
+          "time_base": "1/15360",
+          "start_pts": 0,
+          "start_time": "0.000000",
+          "duration_ts": 7460352,
+          "duration": "485.700000",
+          "bit_rate": "210960",
+          "bits_per_raw_sample": "8",
+          "nb_frames": "14571",
+          "extradata_size": 46,
+          "disposition": {
+            "default": 1,
+            "dub": 0,
+            "original": 0,
+            "comment": 0,
+            "lyrics": 0,
+            "karaoke": 0,
+            "forced": 0,
+            "hearing_impaired": 0,
+            "visual_impaired": 0,
+            "clean_effects": 0,
+            "attached_pic": 0,
+            "timed_thumbnails": 0,
+            "non_diegetic": 0,
+            "captions": 0,
+            "descriptions": 0,
+            "metadata": 0,
+            "dependent": 0,
+            "still_image": 0,
+            "multilayer": 0
+          },
+          "tags": {
+            "language": "und",
+            "handler_name": "VideoHandler",
+            "encoder": "Lavc63.1.102 libx264"
+          }
+        },
+        {
+          "index": 1,
+          "codec_name": "aac",
+          "codec_long_name": "AAC (Advanced Audio Coding)",
+          "profile": "LC",
+          "codec_type": "audio",
+          "codec_tag_string": "mp4a",
+          "codec_tag": "0x6134706d",
+          "mime_codec_string": "mp4a.40.2",
+          "sample_fmt": "fltp",
+          "sample_rate": "48000",
+          "channels": 1,
+          "channel_layout": "mono",
+          "bits_per_sample": 0,
+          "initial_padding": 1024,
+          "id": "0x2",
+          "r_frame_rate": "0/0",
+          "avg_frame_rate": "0/0",
+          "time_base": "1/48000",
+          "start_pts": 0,
+          "start_time": "0.000000",
+          "duration_ts": 23313600,
+          "duration": "485.700000",
+          "bit_rate": "127914",
+          "nb_frames": "22769",
+          "extradata_size": 5,
+          "disposition": {
+            "default": 1,
+            "dub": 0,
+            "original": 0,
+            "comment": 0,
+            "lyrics": 0,
+            "karaoke": 0,
+            "forced": 0,
+            "hearing_impaired": 0,
+            "visual_impaired": 0,
+            "clean_effects": 0,
+            "attached_pic": 0,
+            "timed_thumbnails": 0,
+            "non_diegetic": 0,
+            "captions": 0,
+            "descriptions": 0,
+            "metadata": 0,
+            "dependent": 0,
+            "still_image": 0,
+            "multilayer": 0
+          },
+          "tags": {
+            "language": "und",
+            "handler_name": "SoundHandler"
+          }
+        },
+        {
+          "index": 2,
+          "codec_name": "bin_data",
+          "codec_long_name": "binary data",
+          "codec_type": "data",
+          "codec_tag_string": "text",
+          "codec_tag": "0x74786574",
+          "id": "0x3",
+          "r_frame_rate": "0/0",
+          "avg_frame_rate": "0/0",
+          "time_base": "1/48000",
+          "start_pts": 0,
+          "start_time": "0.000000",
+          "duration_ts": 23313600,
+          "duration": "485.700000",
+          "bit_rate": "5",
+          "nb_frames": "7",
+          "extradata_size": 63,
+          "disposition": {
+            "default": 0,
+            "dub": 0,
+            "original": 0,
+            "comment": 0,
+            "lyrics": 0,
+            "karaoke": 0,
+            "forced": 0,
+            "hearing_impaired": 0,
+            "visual_impaired": 0,
+            "clean_effects": 0,
+            "attached_pic": 0,
+            "timed_thumbnails": 0,
+            "non_diegetic": 0,
+            "captions": 0,
+            "descriptions": 0,
+            "metadata": 0,
+            "dependent": 0,
+            "still_image": 0,
+            "multilayer": 0
+          },
+          "tags": {
+            "language": "eng",
+            "handler_name": "SubtitleHandler"
+          }
+        }
+      ],
+      "chapters": [
+        {
+          "id": 0,
+          "time_base": "1/48000",
+          "start": 0,
+          "start_time": "0.000000",
+          "end": 2121600,
+          "end_time": "44.200000",
+          "tags": {
+            "title": "Why did the estimate change sign?"
+          }
+        },
+        {
+          "id": 1,
+          "time_base": "1/48000",
+          "start": 2121600,
+          "start_time": "44.200000",
+          "end": 5924800,
+          "end_time": "123.433333",
+          "tags": {
+            "title": "What cancels under randomization?"
+          }
+        },
+        {
+          "id": 2,
+          "time_base": "1/48000",
+          "start": 5924800,
+          "start_time": "123.433333",
+          "end": 11400000,
+          "end_time": "237.500000",
+          "tags": {
+            "title": "How much do six estimates vary?"
+          }
+        },
+        {
+          "id": 3,
+          "time_base": "1/48000",
+          "start": 11400000,
+          "start_time": "237.500000",
+          "end": 13529600,
+          "end_time": "281.866667",
+          "tags": {
+            "title": "What if the correction is too large?"
+          }
+        },
+        {
+          "id": 4,
+          "time_base": "1/48000",
+          "start": 13529600,
+          "start_time": "281.866667",
+          "end": 16507200,
+          "end_time": "343.900000",
+          "tags": {
+            "title": "From hemoglobin to mortality risk"
+          }
+        },
+        {
+          "id": 5,
+          "time_base": "1/48000",
+          "start": 16507200,
+          "start_time": "343.900000",
+          "end": 19953600,
+          "end_time": "415.700000",
+          "tags": {
+            "title": "What changes with a fitted regression?"
+          }
+        },
+        {
+          "id": 6,
+          "time_base": "1/48000",
+          "start": 19953600,
+          "start_time": "415.700000",
+          "end": 23313600,
+          "end_time": "485.700000",
+          "tags": {
+            "title": "Which effects does the interval exclude?"
+          }
+        }
+      ],
+      "format": {
+        "filename": "deliverables/covariate-adjustment.captioned.mp4",
+        "nb_streams": 3,
+        "nb_programs": 0,
+        "nb_stream_groups": 0,
+        "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+        "format_long_name": "QuickTime / MOV",
+        "start_time": "0.000000",
+        "duration": "485.700000",
+        "size": "21111280",
+        "bit_rate": "347725",
+        "probe_score": 100,
+        "tags": {
+          "major_brand": "isom",
+          "minor_version": "512",
+          "compatible_brands": "isomiso2avc1mp41",
+          "title": "Why adjust for covariates in a randomized trial?",
+          "encoder": "Lavf63.1.102"
+        }
+      }
+    }
+  }
+}

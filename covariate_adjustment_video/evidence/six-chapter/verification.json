@@ -1,0 +1,712 @@
+{
+  "duration": 395.3666666666667,
+  "editorial_timing": {
+    "runtime_seconds": 395.3666666666667,
+    "opening_speech_end_seconds": 12.565,
+    "opening_reveal_seconds": 0,
+    "opening_estimates": {
+      "unadjusted": {
+        "speech_end_seconds": 7.565,
+        "reveal_seconds": 0
+      },
+      "adjusted": {
+        "speech_end_seconds": 12.565,
+        "reveal_seconds": 0
+      }
+    }
+  },
+  "verification_inputs_sha256": "e20e424ce39ed192e87a3c23144d5ebb18b4d14763bd0cde1ac5a07ee9349e45",
+  "chapters": 6,
+  "cues": 87,
+  "decoded": {
+    "covariate-adjustment.mp4": "complete decode exit 0",
+    "covariate-adjustment.captioned.mp4": "complete decode exit 0"
+  },
+  "spoken_words": 840,
+  "active_speech_wpm": 137.7,
+  "max_caption_characters_per_second": 17.0,
+  "captioned_and_clean_audio_fingerprint": "SHA256=a073a7c8b2b72f76da09c24fbb5fbfac58f7486f1ad949655ae27f17d0af2bad",
+  "burned_caption_scan": {
+    "frames_scanned": 11861,
+    "cues_checked": 87,
+    "max_changed_pixels_above_caption_zone": 0
+  },
+  "voice_settings": [
+    "macOS say (Samantha, 137 requested wpm; tempo 0.84)"
+  ],
+  "sampled_caption_alignment": [
+    {
+      "chapter": "01",
+      "index": 1,
+      "text": "In this randomized transfusion trial, the unadjusted hemoglobin difference",
+      "start_offset_ms": 0.0,
+      "start_correlation": 1.0,
+      "end_offset_ms": 45.0,
+      "end_correlation": 0.9996
+    },
+    {
+      "chapter": "01",
+      "index": 3,
+      "text": "With adjustment, it's plus nine tenths of a gram per deciliter.",
+      "start_offset_ms": 0.0,
+      "start_correlation": 1.0,
+      "end_offset_ms": 45.0,
+      "end_correlation": 0.9997
+    },
+    {
+      "chapter": "01",
+      "index": 4,
+      "text": "Both analyses use the same outcomes. Why did the sign change?",
+      "start_offset_ms": -10.0,
+      "start_correlation": 1.0,
+      "end_offset_ms": 45.0,
+      "end_correlation": 0.9997
+    },
+    {
+      "chapter": "02",
+      "index": 1,
+      "text": "Both arms supplied these outcomes.",
+      "start_offset_ms": -10.0,
+      "start_correlation": 1.0,
+      "end_offset_ms": 45.0,
+      "end_correlation": 0.9997
+    },
+    {
+      "chapter": "02",
+      "index": 4,
+      "text": "We chose baseline hemoglobin as our usual-care forecast before the draw.",
+      "start_offset_ms": 0.0,
+      "start_correlation": 1.0,
+      "end_offset_ms": 45.0,
+      "end_correlation": 0.9993
+    },
+    {
+      "chapter": "02",
+      "index": 7,
+      "text": "What if our forecasts were wrong?",
+      "start_offset_ms": 0.0,
+      "start_correlation": 1.0,
+      "end_offset_ms": 45.0,
+      "end_correlation": 0.9998
+    },
+    {
+      "chapter": "03",
+      "index": 1,
+      "text": "Hold the forecasts fixed. Each pair had the same chance of treatment.",
+      "start_offset_ms": -20.0,
+      "start_correlation": 1.0,
+      "end_offset_ms": 45.0,
+      "end_correlation": 0.9995
+    },
+    {
+      "chapter": "03",
+      "index": 11,
+      "text": "An unrelated score gap averages to zero, too. It can still add noise.",
+      "start_offset_ms": 0.0,
+      "start_correlation": 1.0,
+      "end_offset_ms": 45.0,
+      "end_correlation": 0.9998
+    },
+    {
+      "chapter": "03",
+      "index": 21,
+      "text": "We can see what happens to its spread by trying all six assignments.",
+      "start_offset_ms": 0.0,
+      "start_correlation": 1.0,
+      "end_offset_ms": 45.0,
+      "end_correlation": 0.9997
+    },
+    {
+      "chapter": "04",
+      "index": 1,
+      "text": "For these four invented patients, we can specify both outcomes.",
+      "start_offset_ms": -40.0,
+      "start_correlation": 1.0,
+      "end_offset_ms": 45.0,
+      "end_correlation": 0.9993
+    },
+    {
+      "chapter": "04",
+      "index": 12,
+      "text": "This time the error grows from two tenths to three tenths.",
+      "start_offset_ms": -10.0,
+      "start_correlation": 0.9999,
+      "end_offset_ms": 45.0,
+      "end_correlation": 0.9983
+    },
+    {
+      "chapter": "04",
+      "index": 23,
+      "text": "wider than before adjustment. The correction was too large for the error.",
+      "start_offset_ms": -10.0,
+      "start_correlation": 1.0,
+      "end_offset_ms": 45.0,
+      "end_correlation": 0.9994
+    },
+    {
+      "chapter": "05",
+      "index": 1,
+      "text": "Consider a randomized sepsis trial measuring mortality at twenty-eight days.",
+      "start_offset_ms": 0.0,
+      "start_correlation": 1.0,
+      "end_offset_ms": 45.0,
+      "end_correlation": 0.9996
+    },
+    {
+      "chapter": "05",
+      "index": 8,
+      "text": "Twenty-nine die in treatment and thirty in control.",
+      "start_offset_ms": 0.0,
+      "start_correlation": 1.0,
+      "end_offset_ms": 45.0,
+      "end_correlation": 0.9994
+    },
+    {
+      "chapter": "05",
+      "index": 14,
+      "text": "Imperfect forecasts can still track chance differences in prognosis.",
+      "start_offset_ms": 0.0,
+      "start_correlation": 1.0,
+      "end_offset_ms": 45.0,
+      "end_correlation": 0.9997
+    },
+    {
+      "chapter": "06",
+      "index": 1,
+      "text": "Choose prognostic measurements taken before assignment.",
+      "start_offset_ms": 0.0,
+      "start_correlation": 1.0,
+      "end_offset_ms": 45.0,
+      "end_correlation": 0.9997
+    },
+    {
+      "chapter": "06",
+      "index": 10,
+      "text": "as an important benefit, and five more as important harm.",
+      "start_offset_ms": 0.0,
+      "start_correlation": 1.0,
+      "end_offset_ms": 45.0,
+      "end_correlation": 0.9998
+    },
+    {
+      "chapter": "06",
+      "index": 18,
+      "text": "A smaller benefit, a smaller harm, and zero all remain compatible with the data.",
+      "start_offset_ms": 0.0,
+      "start_correlation": 1.0,
+      "end_offset_ms": 45.0,
+      "end_correlation": 0.9997
+    }
+  ],
+  "loudness": {
+    "input_i": "-17.98",
+    "input_tp": "-2.96",
+    "input_lra": "2.00",
+    "input_thresh": "-28.14",
+    "output_i": "-23.98",
+    "output_tp": "-8.98",
+    "output_lra": "1.90",
+    "output_thresh": "-34.13",
+    "normalization_type": "dynamic",
+    "target_offset": "-0.02"
+  },
+  "python": "3.11.18",
+  "manim": "Manim Community v0.19.0",
+  "ffmpeg": "ffmpeg version 9.0.2 Copyright (c) 2000-2026 the FFmpeg developers",
+  "ffprobe": "ffprobe version 9.0.2 Copyright (c) 2007-2026 the FFmpeg developers",
+  "media": {
+    "covariate-adjustment.mp4": {
+      "streams": [
+        {
+          "index": 0,
+          "codec_name": "h264",
+          "codec_long_name": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+          "profile": "High",
+          "codec_type": "video",
+          "codec_tag_string": "avc1",
+          "codec_tag": "0x31637661",
+          "mime_codec_string": "avc1.640028",
+          "width": 1920,
+          "height": 1080,
+          "coded_width": 1920,
+          "coded_height": 1080,
+          "has_b_frames": 2,
+          "pix_fmt": "yuv420p",
+          "level": 40,
+          "chroma_location": "left",
+          "field_order": "progressive",
+          "is_avc": "true",
+          "nal_length_size": "4",
+          "id": "0x1",
+          "r_frame_rate": "30/1",
+          "avg_frame_rate": "30/1",
+          "time_base": "1/90000",
+          "start_pts": 0,
+          "start_time": "0.000000",
+          "duration_ts": 35583000,
+          "duration": "395.366667",
+          "bit_rate": "297229",
+          "bits_per_raw_sample": "8",
+          "nb_frames": "11861",
+          "extradata_size": 47,
+          "disposition": {
+            "default": 1,
+            "dub": 0,
+            "original": 0,
+            "comment": 0,
+            "lyrics": 0,
+            "karaoke": 0,
+            "forced": 0,
+            "hearing_impaired": 0,
+            "visual_impaired": 0,
+            "clean_effects": 0,
+            "attached_pic": 0,
+            "timed_thumbnails": 0,
+            "non_diegetic": 0,
+            "captions": 0,
+            "descriptions": 0,
+            "metadata": 0,
+            "dependent": 0,
+            "still_image": 0,
+            "multilayer": 0
+          },
+          "tags": {
+            "language": "und",
+            "handler_name": "VideoHandler"
+          }
+        },
+        {
+          "index": 1,
+          "codec_name": "aac",
+          "codec_long_name": "AAC (Advanced Audio Coding)",
+          "profile": "LC",
+          "codec_type": "audio",
+          "codec_tag_string": "mp4a",
+          "codec_tag": "0x6134706d",
+          "mime_codec_string": "mp4a.40.2",
+          "sample_fmt": "fltp",
+          "sample_rate": "48000",
+          "channels": 1,
+          "channel_layout": "mono",
+          "bits_per_sample": 0,
+          "initial_padding": 1024,
+          "id": "0x2",
+          "r_frame_rate": "0/0",
+          "avg_frame_rate": "0/0",
+          "time_base": "1/48000",
+          "start_pts": 0,
+          "start_time": "0.000000",
+          "duration_ts": 18977600,
+          "duration": "395.366667",
+          "bit_rate": "127344",
+          "nb_frames": "18534",
+          "extradata_size": 5,
+          "disposition": {
+            "default": 1,
+            "dub": 0,
+            "original": 0,
+            "comment": 0,
+            "lyrics": 0,
+            "karaoke": 0,
+            "forced": 0,
+            "hearing_impaired": 0,
+            "visual_impaired": 0,
+            "clean_effects": 0,
+            "attached_pic": 0,
+            "timed_thumbnails": 0,
+            "non_diegetic": 0,
+            "captions": 0,
+            "descriptions": 0,
+            "metadata": 0,
+            "dependent": 0,
+            "still_image": 0,
+            "multilayer": 0
+          },
+          "tags": {
+            "language": "und",
+            "handler_name": "SoundHandler"
+          }
+        },
+        {
+          "index": 2,
+          "codec_name": "bin_data",
+          "codec_long_name": "binary data",
+          "codec_type": "data",
+          "codec_tag_string": "text",
+          "codec_tag": "0x74786574",
+          "id": "0x3",
+          "r_frame_rate": "0/0",
+          "avg_frame_rate": "0/0",
+          "time_base": "1/720000",
+          "start_pts": 0,
+          "start_time": "0.000000",
+          "duration_ts": 284664000,
+          "duration": "395.366667",
+          "bit_rate": "5",
+          "nb_frames": "6",
+          "extradata_size": 63,
+          "disposition": {
+            "default": 0,
+            "dub": 0,
+            "original": 0,
+            "comment": 0,
+            "lyrics": 0,
+            "karaoke": 0,
+            "forced": 0,
+            "hearing_impaired": 0,
+            "visual_impaired": 0,
+            "clean_effects": 0,
+            "attached_pic": 0,
+            "timed_thumbnails": 0,
+            "non_diegetic": 0,
+            "captions": 0,
+            "descriptions": 0,
+            "metadata": 0,
+            "dependent": 0,
+            "still_image": 0,
+            "multilayer": 0
+          },
+          "tags": {
+            "language": "eng",
+            "handler_name": "SubtitleHandler"
+          }
+        }
+      ],
+      "chapters": [
+        {
+          "id": 0,
+          "time_base": "1/720000",
+          "start": 0,
+          "start_time": "0.000000",
+          "end": 13392000,
+          "end_time": "18.600000",
+          "tags": {
+            "title": "Same trial, opposite signs"
+          }
+        },
+        {
+          "id": 1,
+          "time_base": "1/720000",
+          "start": 13392000,
+          "start_time": "18.600000",
+          "end": 34872000,
+          "end_time": "48.433333",
+          "tags": {
+            "title": "What did baseline hemoglobin predict?"
+          }
+        },
+        {
+          "id": 2,
+          "time_base": "1/720000",
+          "start": 34872000,
+          "start_time": "48.433333",
+          "end": 105648000,
+          "end_time": "146.733333",
+          "tags": {
+            "title": "Why does the correction cancel?"
+          }
+        },
+        {
+          "id": 3,
+          "time_base": "1/720000",
+          "start": 105648000,
+          "start_time": "146.733333",
+          "end": 185448000,
+          "end_time": "257.566667",
+          "tags": {
+            "title": "What changes across six assignments?"
+          }
+        },
+        {
+          "id": 4,
+          "time_base": "1/720000",
+          "start": 185448000,
+          "start_time": "257.566667",
+          "end": 229584000,
+          "end_time": "318.866667",
+          "tags": {
+            "title": "The same calculation in sepsis"
+          }
+        },
+        {
+          "id": 5,
+          "time_base": "1/720000",
+          "start": 229584000,
+          "start_time": "318.866667",
+          "end": 284664000,
+          "end_time": "395.366667",
+          "tags": {
+            "title": "Which effects can the trial exclude?"
+          }
+        }
+      ],
+      "format": {
+        "filename": "covariate-adjustment.mp4",
+        "nb_streams": 3,
+        "nb_programs": 0,
+        "nb_stream_groups": 0,
+        "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+        "format_long_name": "QuickTime / MOV",
+        "start_time": "0.000000",
+        "duration": "395.366667",
+        "size": "21419698",
+        "bit_rate": "433414",
+        "probe_score": 100,
+        "tags": {
+          "major_brand": "isom",
+          "minor_version": "512",
+          "compatible_brands": "isomiso2avc1mp41",
+          "title": "Why adjust for covariates in a randomized trial?",
+          "encoder": "Lavf63.1.102"
+        }
+      }
+    },
+    "covariate-adjustment.captioned.mp4": {
+      "streams": [
+        {
+          "index": 0,
+          "codec_name": "h264",
+          "codec_long_name": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+          "profile": "High",
+          "codec_type": "video",
+          "codec_tag_string": "avc1",
+          "codec_tag": "0x31637661",
+          "mime_codec_string": "avc1.640028",
+          "width": 1920,
+          "height": 1080,
+          "coded_width": 1920,
+          "coded_height": 1080,
+          "has_b_frames": 2,
+          "pix_fmt": "yuv420p",
+          "level": 40,
+          "chroma_location": "left",
+          "field_order": "progressive",
+          "is_avc": "true",
+          "nal_length_size": "4",
+          "id": "0x1",
+          "r_frame_rate": "30/1",
+          "avg_frame_rate": "30/1",
+          "time_base": "1/15360",
+          "start_pts": 0,
+          "start_time": "0.000000",
+          "duration_ts": 6072832,
+          "duration": "395.366667",
+          "bit_rate": "235131",
+          "bits_per_raw_sample": "8",
+          "nb_frames": "11861",
+          "extradata_size": 46,
+          "disposition": {
+            "default": 1,
+            "dub": 0,
+            "original": 0,
+            "comment": 0,
+            "lyrics": 0,
+            "karaoke": 0,
+            "forced": 0,
+            "hearing_impaired": 0,
+            "visual_impaired": 0,
+            "clean_effects": 0,
+            "attached_pic": 0,
+            "timed_thumbnails": 0,
+            "non_diegetic": 0,
+            "captions": 0,
+            "descriptions": 0,
+            "metadata": 0,
+            "dependent": 0,
+            "still_image": 0,
+            "multilayer": 0
+          },
+          "tags": {
+            "language": "und",
+            "handler_name": "VideoHandler",
+            "encoder": "Lavc63.1.102 libx264"
+          }
+        },
+        {
+          "index": 1,
+          "codec_name": "aac",
+          "codec_long_name": "AAC (Advanced Audio Coding)",
+          "profile": "LC",
+          "codec_type": "audio",
+          "codec_tag_string": "mp4a",
+          "codec_tag": "0x6134706d",
+          "mime_codec_string": "mp4a.40.2",
+          "sample_fmt": "fltp",
+          "sample_rate": "48000",
+          "channels": 1,
+          "channel_layout": "mono",
+          "bits_per_sample": 0,
+          "initial_padding": 1024,
+          "id": "0x2",
+          "r_frame_rate": "0/0",
+          "avg_frame_rate": "0/0",
+          "time_base": "1/48000",
+          "start_pts": 0,
+          "start_time": "0.000000",
+          "duration_ts": 18977600,
+          "duration": "395.366667",
+          "bit_rate": "127344",
+          "nb_frames": "18534",
+          "extradata_size": 5,
+          "disposition": {
+            "default": 1,
+            "dub": 0,
+            "original": 0,
+            "comment": 0,
+            "lyrics": 0,
+            "karaoke": 0,
+            "forced": 0,
+            "hearing_impaired": 0,
+            "visual_impaired": 0,
+            "clean_effects": 0,
+            "attached_pic": 0,
+            "timed_thumbnails": 0,
+            "non_diegetic": 0,
+            "captions": 0,
+            "descriptions": 0,
+            "metadata": 0,
+            "dependent": 0,
+            "still_image": 0,
+            "multilayer": 0
+          },
+          "tags": {
+            "language": "und",
+            "handler_name": "SoundHandler"
+          }
+        },
+        {
+          "index": 2,
+          "codec_name": "bin_data",
+          "codec_long_name": "binary data",
+          "codec_type": "data",
+          "codec_tag_string": "text",
+          "codec_tag": "0x74786574",
+          "id": "0x3",
+          "r_frame_rate": "0/0",
+          "avg_frame_rate": "0/0",
+          "time_base": "1/48000",
+          "start_pts": 0,
+          "start_time": "0.000000",
+          "duration_ts": 18977600,
+          "duration": "395.366667",
+          "bit_rate": "5",
+          "nb_frames": "6",
+          "extradata_size": 63,
+          "disposition": {
+            "default": 0,
+            "dub": 0,
+            "original": 0,
+            "comment": 0,
+            "lyrics": 0,
+            "karaoke": 0,
+            "forced": 0,
+            "hearing_impaired": 0,
+            "visual_impaired": 0,
+            "clean_effects": 0,
+            "attached_pic": 0,
+            "timed_thumbnails": 0,
+            "non_diegetic": 0,
+            "captions": 0,
+            "descriptions": 0,
+            "metadata": 0,
+            "dependent": 0,
+            "still_image": 0,
+            "multilayer": 0
+          },
+          "tags": {
+            "language": "eng",
+            "handler_name": "SubtitleHandler"
+          }
+        }
+      ],
+      "chapters": [
+        {
+          "id": 0,
+          "time_base": "1/48000",
+          "start": 0,
+          "start_time": "0.000000",
+          "end": 892800,
+          "end_time": "18.600000",
+          "tags": {
+            "title": "Same trial, opposite signs"
+          }
+        },
+        {
+          "id": 1,
+          "time_base": "1/48000",
+          "start": 892800,
+          "start_time": "18.600000",
+          "end": 2324800,
+          "end_time": "48.433333",
+          "tags": {
+            "title": "What did baseline hemoglobin predict?"
+          }
+        },
+        {
+          "id": 2,
+          "time_base": "1/48000",
+          "start": 2324800,
+          "start_time": "48.433333",
+          "end": 7043200,
+          "end_time": "146.733333",
+          "tags": {
+            "title": "Why does the correction cancel?"
+          }
+        },
+        {
+          "id": 3,
+          "time_base": "1/48000",
+          "start": 7043200,
+          "start_time": "146.733333",
+          "end": 12363200,
+          "end_time": "257.566667",
+          "tags": {
+            "title": "What changes across six assignments?"
+          }
+        },
+        {
+          "id": 4,
+          "time_base": "1/48000",
+          "start": 12363200,
+          "start_time": "257.566667",
+          "end": 15305600,
+          "end_time": "318.866667",
+          "tags": {
+            "title": "The same calculation in sepsis"
+          }
+        },
+        {
+          "id": 5,
+          "time_base": "1/48000",
+          "start": 15305600,
+          "start_time": "318.866667",
+          "end": 18977600,
+          "end_time": "395.366667",
+          "tags": {
+            "title": "Which effects can the trial exclude?"
+          }
+        }
+      ],
+      "format": {
+        "filename": "covariate-adjustment.captioned.mp4",
+        "nb_streams": 3,
+        "nb_programs": 0,
+        "nb_stream_groups": 0,
+        "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+        "format_long_name": "QuickTime / MOV",
+        "start_time": "0.000000",
+        "duration": "395.366667",
+        "size": "18351496",
+        "bit_rate": "371331",
+        "probe_score": 100,
+        "tags": {
+          "major_brand": "isom",
+          "minor_version": "512",
+          "compatible_brands": "isomiso2avc1mp41",
+          "title": "Why adjust for covariates in a randomized trial?",
+          "encoder": "Lavf63.1.102"
+        }
+      }
+    }
+  }
+}

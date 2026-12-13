@@ -1,0 +1,278 @@
+1
+00:00:00,120 --> 00:00:05,075
+Mean follow-up hemoglobin was slightly
+lower in the transfusion group.
+
+2
+00:00:05,470 --> 00:00:09,235
+At the bedside, you'd ask
+where each patient started.
+
+3
+00:00:10,280 --> 00:00:15,385
+By chance, patients assigned to
+transfusion had started much lower.
+
+4
+00:00:15,780 --> 00:00:20,155
+Before randomization,
+we chose baseline hemoglobin
+
+5
+00:00:20,195 --> 00:00:23,330
+to forecast follow-up under usual care.
+
+6
+00:00:23,725 --> 00:00:28,820
+Keep the measurements in view.
+Call each patient's own forecast zero.
+
+7
+00:00:28,915 --> 00:00:32,600
+Above forecast is positive,
+and below is negative.
+
+8
+00:00:32,995 --> 00:00:38,070
+Transfusion patients averaged
+zero point nine five above forecast.
+
+9
+00:00:38,465 --> 00:00:43,000
+Of the other two, one finished
+above forecast and one below.
+
+10
+00:00:43,095 --> 00:00:46,550
+Their mean was just
+zero point zero five above.
+
+11
+00:00:46,945 --> 00:00:50,830
+The difference is plus nine
+tenths of a gram per deciliter.
+
+12
+00:00:50,925 --> 00:00:54,720
+Both randomized groups
+supplied the measured outcomes.
+
+13
+00:00:55,253 --> 00:00:59,749
+Could a bad forecast bias the
+answer? Hide the outcomes.
+
+14
+00:01:00,143 --> 00:01:03,599
+With A and B treated,
+the gap is minus one.
+
+15
+00:01:03,993 --> 00:01:08,779
+Reverse their assignments. The
+forecast gap becomes plus one.
+
+16
+00:01:09,173 --> 00:01:13,589
+Both draws are equally likely.
+The other pairs cancel too.
+
+17
+00:01:13,983 --> 00:01:18,719
+Even arbitrary fixed scores give
+a group difference averaging zero.
+
+18
+00:01:19,113 --> 00:01:24,539
+Across randomizations, the observed
+difference averages to the true effect
+
+19
+00:01:24,578 --> 00:01:26,244
+in these four patients.
+
+20
+00:01:26,638 --> 00:01:31,804
+Subtracting a fixed multiple of a
+zero-average gap preserves that mean.
+
+21
+00:01:32,320 --> 00:01:37,375
+For each invented patient, we can
+fill in both possible outcomes.
+
+22
+00:01:37,470 --> 00:01:43,275
+For all four, transfusion raises
+hemoglobin by one gram per deciliter.
+
+23
+00:01:43,370 --> 00:01:48,815
+In a real trial, we observe only the
+outcome under each patient's assignment.
+
+24
+00:01:49,690 --> 00:01:54,205
+Each dot shows the estimate for
+one equally likely treated pair.
+
+25
+00:01:54,300 --> 00:01:58,225
+Read its error from the true
+effect, here at plus one.
+
+26
+00:01:59,220 --> 00:02:04,085
+Gray shows the error left after
+subtracting the forecast gap once.
+
+27
+00:02:04,180 --> 00:02:08,345
+The amber arrow adds that gap to
+reach the unadjusted estimate.
+
+28
+00:02:10,140 --> 00:02:13,375
+Watch A and C as we subtract the gap once.
+
+29
+00:02:13,470 --> 00:02:16,865
+Their dot crosses the truth
+and ends farther away.
+
+30
+00:02:16,960 --> 00:02:22,735
+Across all six, the standard deviation
+shrinks. The mean stays put.
+
+31
+00:02:24,730 --> 00:02:30,155
+A different fixed rule subtracts the
+gap three times. The arrows reverse.
+
+32
+00:02:30,250 --> 00:02:34,025
+The estimates spread farther
+apart than before adjustment.
+
+33
+00:02:35,770 --> 00:02:40,225
+Return to one subtraction,
+and the dots draw back together.
+
+34
+00:02:40,320 --> 00:02:45,535
+Precision depends on how closely the
+correction tracks the original error.
+
+35
+00:02:46,620 --> 00:02:51,545
+Consider a balanced trial with a
+continuous outcome like hemoglobin.
+
+36
+00:02:51,640 --> 00:02:57,135
+Suppose baseline information explains
+half the variation within each arm.
+
+37
+00:02:57,230 --> 00:03:02,465
+With a common additive effect,
+an adjusted trial of a thousand patients
+
+38
+00:03:02,505 --> 00:03:07,060
+can be about as precise as an
+unadjusted trial of two thousand.
+
+39
+00:03:07,455 --> 00:03:11,860
+In sepsis, we may care about
+death within twenty-eight days.
+
+40
+00:03:11,955 --> 00:03:16,670
+Before assignment, ask the enrolling
+clinician for a forecast under usual care.
+
+41
+00:03:16,765 --> 00:03:19,590
+One patient has a single failing organ.
+
+42
+00:03:19,685 --> 00:03:22,840
+Another has frailty and
+several failing organs.
+
+43
+00:03:22,935 --> 00:03:26,980
+A prediction model could supply
+the same kind of forecast.
+
+44
+00:03:27,375 --> 00:03:32,970
+By chance, patients assigned to
+treatment had higher predicted mortality.
+
+45
+00:03:33,065 --> 00:03:35,260
+Yet slightly fewer of them died.
+
+46
+00:03:35,655 --> 00:03:40,410
+The gap between those contrasts
+now points toward lower mortality.
+
+47
+00:03:40,505 --> 00:03:44,850
+The adjusted estimate is six
+fewer deaths per hundred patients.
+
+48
+00:03:45,386 --> 00:03:50,922
+Prespecify baseline forecasts and
+target the mortality risk difference
+
+49
+00:03:50,961 --> 00:03:54,977
+across all randomized
+patients, using an interval
+
+50
+00:03:55,016 --> 00:03:58,232
+suited to the estimator
+and the trial design.
+
+51
+00:03:58,626 --> 00:04:03,632
+Here is a separate mortality trial.
+Both estimates sit at zero.
+
+52
+00:04:04,026 --> 00:04:09,442
+Before the trial, clinicians chose
+five more or fewer deaths per hundred
+
+53
+00:04:09,481 --> 00:04:11,537
+as a difference that would matter.
+
+54
+00:04:11,931 --> 00:04:17,037
+The ordinary randomized comparison
+leaves both possibilities open.
+
+55
+00:04:17,431 --> 00:04:21,507
+Use the baseline forecasts and
+watch the interval contract.
+
+56
+00:04:21,901 --> 00:04:26,737
+The data now exclude an important
+benefit or harm by that definition.
+
+57
+00:04:26,831 --> 00:04:31,397
+Smaller effects in either direction
+and zero are still compatible.

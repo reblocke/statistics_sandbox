@@ -1,0 +1,12 @@
+{
+  "movie": "covariate-adjustment.mp4",
+  "movie_sha256": "aa73cc76ab35103c14c09628a8b375da89567aed34ea27bdfbaef054ed7eaada",
+  "frames": 8199,
+  "media_seconds": 273.3,
+  "playback_rate": 1,
+  "decode_elapsed_seconds": 272.85,
+  "audio_codec": "aac",
+  "ordered_samples": 92,
+  "sample_interval_seconds": 3.0,
+  "samples_directory": "playback-aa73cc76ab35"
+}

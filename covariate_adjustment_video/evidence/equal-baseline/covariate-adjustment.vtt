@@ -1,0 +1,173 @@
+WEBVTT
+
+00:00:00.120 --> 00:00:05.975
+Randomize 4 to transfusion or usual care.
+Same baseline means. More precision?
+
+00:00:06.310 --> 00:00:09.895
+Mean follow-up hemoglobin is
+1 g/dL higher with transfusion.
+
+00:00:10.370 --> 00:00:14.495
+Before the draw, we set each
+usual-care forecast to baseline.
+
+00:00:14.890 --> 00:00:20.045
+Covariate adjustment keeps how far above
+or below forecast each patient finished.
+
+00:00:20.140 --> 00:00:23.815
+In usual care, one falls
+below forecast and one above.
+
+00:00:24.460 --> 00:00:27.805
+The two adjusted values in
+each arm lie closer together.
+
+00:00:27.900 --> 00:00:30.425
+The treatment difference stays at +1 g/dL.
+
+00:00:31.420 --> 00:00:34.525
+Why subtract the gap in a
+fixed, imperfect forecast?
+
+00:00:34.620 --> 00:00:37.875
+In a new draw with AB treated,
+the forecast gap is −1.
+
+00:00:38.050 --> 00:00:40.335
+Reverse the groups and the gap is +1.
+
+00:00:40.550 --> 00:00:43.945
+Equally likely reverse
+draws give a mean gap of 0.
+
+00:00:44.340 --> 00:00:47.455
+The raw estimate averages
+to the true cohort effect.
+
+00:00:47.550 --> 00:00:51.195
+Subtracting a fixed multiple of
+that gap keeps the same mean.
+
+00:00:51.886 --> 00:00:54.842
+Both outcomes are known
+for each made-up patient.
+
+00:00:54.936 --> 00:00:57.462
+Transfusion adds 1 g/dL for all 4.
+
+00:00:57.556 --> 00:01:00.842
+Real trials show only the
+assigned treatment's outcome.
+
+00:01:01.156 --> 00:01:04.742
+Each dot is a raw estimate from
+1 of 6 equally likely draws.
+
+00:01:05.156 --> 00:01:10.142
+The SD of all 6 estimates is the
+exact standard error, 0.65 g/dL.
+
+00:01:10.516 --> 00:01:13.402
+Subtract each draw's
+forecast gap. AD stays put.
+
+00:01:13.496 --> 00:01:15.792
+AC moves farther from the true effect.
+
+00:01:16.356 --> 00:01:20.422
+Across all 6, the standard
+error falls to 0.18 g/dL.
+
+00:01:20.516 --> 00:01:24.694
+Baseline predicted follow-up,
+improving precision in the same patients.
+
+00:01:25.586 --> 00:01:30.002
+Beyond the 4-patient example, how does
+explained variance change precision?
+
+00:01:30.096 --> 00:01:32.882
+Two new balanced trials,
+1,000 patients each.
+
+00:01:33.276 --> 00:01:36.552
+The full bar shows
+within-arm outcome variance.
+
+00:01:36.646 --> 00:01:39.432
+Baseline explains 50%.
+The residual is 50%.
+
+00:01:40.146 --> 00:01:45.582
+Comparing mean residuals halves
+estimate variance at fixed N.
+
+00:01:45.676 --> 00:01:49.482
+Its SE is √0.50 ≈ 0.71
+of its starting value.
+
+00:01:50.196 --> 00:01:54.722
+Keep adjusted N at 1,000. How many
+more must the unadjusted trial enroll?
+
+00:01:54.816 --> 00:01:57.992
+2,000 unadjusted match 1,000 adjusted.
+
+00:01:58.386 --> 00:02:02.752
+In sepsis, prespecify clinician or
+model forecasts of usual-care risk.
+
+00:02:03.146 --> 00:02:05.482
+Predicted risks are 35% vs 30%.
+
+00:02:05.576 --> 00:02:08.152
+Observed mortality is 29% vs 30%.
+
+00:02:08.546 --> 00:02:11.552
+Subtract the +5-point
+forecast gap from −1 point.
+
+00:02:11.646 --> 00:02:13.742
+That leaves 6 fewer deaths per 100.
+
+00:02:14.136 --> 00:02:18.052
+Prespecify the 28-day risk difference
+for all randomized patients.
+
+00:02:18.146 --> 00:02:20.912
+Use an interval for this
+estimator and design.
+
+00:02:21.453 --> 00:02:24.809
+A new trial compares liberal
+vs restrictive transfusion.
+
+00:02:25.203 --> 00:02:28.779
+Mean 24-hour hemoglobin,
+liberal minus restrictive.
+
+00:02:28.873 --> 00:02:32.399
+Could either rule out the
+prespecified 1 g/dL rise?
+
+00:02:32.793 --> 00:02:37.069
+Both estimates are 0. The upper limit
+answers the question about a rise.
+
+00:02:37.463 --> 00:02:42.259
+The unadjusted two-sided 95%
+interval is −1.20 to +1.20 g/dL.
+
+00:02:42.653 --> 00:02:46.189
+The adjusted limits are
+−0.85 and +0.85 g/dL.
+
+00:02:46.583 --> 00:02:50.899
+Only the adjusted interval
+excludes the 1 g/dL rise.
+
+00:02:50.993 --> 00:02:53.869
+Smaller rises, zero and
+falls remain compatible.

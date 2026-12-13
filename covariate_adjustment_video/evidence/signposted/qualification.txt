@@ -1,0 +1,35 @@
+Question-led covariate adjustment film, local qualification on 2026-12-12.
+Source fb53812875222b687fdc0e2fad5d58a2b20e2c3c. macOS 27.0.1, arm64.
+Python 3.11.18. Manim Manim Community v0.19.0. ffmpeg version 9.0.2 Copyright (c) 2000-2026 the FFmpeg developers.
+Run the production and review commands from covariate_adjustment_video.
+
+export CA_BUILD_DIR="$PWD/build/signposted"
+uv run --locked --offline python scripts/build.py render --quality preview --jobs 1 01 02 03 04 05
+uv run --locked --offline python scripts/replay_review.py prototype
+uv run --locked --offline python scripts/build.py build --jobs 1 --decode
+uv run --locked --offline python scripts/build.py verify --decode
+uv run --locked --offline python scripts/replay_review.py arithmetic
+uv run --locked --offline python scripts/replay_review.py reveals
+uv run --locked --offline python scripts/replay_review.py audio
+uv run --locked --offline python scripts/review_frames.py --quality final --scan
+build/asr/venv/bin/python scripts/check_intelligibility.py build/asr/ggml-base.en-q5_1.bin
+build/asr/venv/bin/python evidence/signposted/check_key_phrases.py build/signposted/deliverables build/asr/ggml-base.en-q5_1.bin /tmp/clinical-speech.json
+(cd "$CA_BUILD_DIR/deliverables" && shasum -a 256 -c SHA256SUMS)
+
+Native-speed review used a hash-checked copy of the completed staged delivery.
+CA_BUILD_DIR="$PWD/build/signposted-picture-native" uv run --locked --offline python scripts/replay_review.py playback
+The corrected first-three prototype was also decoded at native rate in full, with narration and one saved picture every three seconds.
+
+Run the independent numerical picture checks from the project directory.
+.venv/bin/python evidence/intuition-first/check_transitions.py build/signposted/video/final/CA03.mp4 --output /tmp/ca03-motion.json
+.venv/bin/python evidence/signposted/check_clinical_geometry.py build/signposted --output /tmp/ca04-ca05-geometry.json
+
+unset CA_BUILD_DIR
+uv run --locked --offline python scripts/build.py build --jobs 1 --decode
+uv run --locked --offline python scripts/build.py verify --decode
+(cd build/deliverables && shasum -a 256 -c SHA256SUMS)
+cmp build/deliverables/SHA256SUMS build/signposted/deliverables/SHA256SUMS
+uv run --locked --offline python -m unittest discover -s tests -v
+Full test count: 60.
+
+The independent builds matched all ten released files. Earlier releases were checked against their original manifests.
