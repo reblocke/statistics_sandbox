@@ -1,46 +1,54 @@
-"""Juxtapose a protocol result with the question it leaves open for a patient."""
+"""Compare the protocol verdict with the evidence about survival."""
 
-from manim import VGroup
+from manim import Circle, VGroup
 
 from .fixtures import ILLUSTRATIVE_MARGINS, OBSERVED, PRESPECIFIED_EXAMPLE_MARGIN
 from .observed import ORIGINAL_CONCLUSION, TRIAL, abstract_excerpt, trial_display
-from .style import AMBER, TEAL, NarratedScene, fmt, header, label, line, prompt
+from .style import AMBER, TEAL, NarratedScene, fmt, header, label, line, point, prompt
 
 
 class DecisionMargin(NarratedScene):
     def chapter(self):
         axis, zero, ci = trial_display()
-        reference = label("At zero, mortality is the same with either treatment", 0, 1.65, 43)
-        self.add(header("When would a threshold matter?", TRIAL), axis, zero, ci, reference)
+        reference = label("At zero, one-year mortality is equal", 0, 1.65, 43)
+        self.add(header("Which treatment favors survival?", TRIAL), axis, zero, ci, reference)
         self.mark("zero-reference")
+        self.at("zero", 1)
+        direction = prompt("The whole interval favors standard care")
+        self.show(direction)
 
-        self.at("patient", 0)
-        proposal = label("Suppose a patient would switch for fewer serious toxicities",
-                         0, 1.72, 41, bold=True, width=12.12)
-        self.swap(reference, proposal)
-        self.at("patient", 1)
-        threshold = ILLUSTRATIVE_MARGINS[0]
-        patient_x = axis.x(threshold)
-        patient = VGroup(line(patient_x, axis.y, patient_x, .99, TEAL, 4.8),
-                         label(f"Patient’s limit   +{fmt(threshold)} pp", patient_x+.06, 1.14,
-                               34, TEAL, align="right", width=4.72, bold=True))
-        self.show(patient)
-        self.mark("patient-threshold")
+        self.at("excess", 0)
+        effect = ILLUSTRATIVE_MARGINS[0]
+        x = axis.x(effect)
+        # Keep the interval visible inside the ring. Only the protocol gets a boundary.
+        ring = Circle(radius=.13, color=TEAL, stroke_width=4.5).move_to(
+            point(x, ci[1].get_center()[1])
+        ).set_z_index(4)
+        possible = label(f"Possible increase   +{fmt(effect)} pp", x+.06, 1.15, 34,
+                         TEAL, align="right", width=5.65, bold=True)
+        self.swap(reference, label("How much higher could mortality be?", 0, 1.76, 43))
+        self.show(ring, possible)
+        self.mark("compatible-increase")
 
-        self.at("contrast", 0)
+        self.at("protocol", 0)
         protocol_x = axis.x(PRESPECIFIED_EXAMPLE_MARGIN)
         protocol = VGroup(line(protocol_x, axis.y, protocol_x, .99, AMBER, 5.5, dashed=True),
                           label(f"Protocol   +{fmt(PRESPECIFIED_EXAMPLE_MARGIN)} pp", protocol_x-.05,
                                 1.14, 34, AMBER, align="left", width=3.45, bold=True))
         self.show(protocol)
-        self.mark("protocol-and-patient")
-        self.at("contrast", 1)
-        question = prompt(f"The interval still includes {fmt(threshold)} extra deaths per 100")
-        self.show(question)
-        self.at("gain", 0)
-        benefit = prompt("Did the trial establish the reduction in toxicity?")
-        self.swap(question, benefit)
-        self.mark("measure-the-benefit")
+        question = prompt("What justifies accepting extra deaths?")
+        self.swap(direction, question)
+        self.mark("protocol-and-evidence")
+
+        self.at("outcomes", 0)
+        fatal = prompt("All-cause mortality includes fatal toxicities")
+        self.swap(question, fatal)
+        self.at("outcomes", 1)
+        separate = prompt("Fewer nonfatal events leave the survival loss in place")
+        self.swap(fatal, separate)
+        self.at("outcomes", 2)
+        self.swap(separate, prompt("The survival evidence favors standard care"))
+        self.mark("survival-conclusion")
 
 
 class Reporting(NarratedScene):
@@ -63,7 +71,7 @@ class Reporting(NarratedScene):
         self.show(claims)
         self.mark("whole-interval-claims")
         self.at("claim", 1)
-        decision = prompt("What would patients gain in exchange?")
+        decision = prompt("Standard care offers the better chance of one-year survival")
         self.swap(claims, decision)
 
         self.at("closing", 1)

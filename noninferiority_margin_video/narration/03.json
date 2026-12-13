@@ -5,15 +5,15 @@
       "id": "abstract",
       "cues": [
         "The abstract says the new treatment was noninferior.",
-        "The same trial gives evidence that more patients die with it.",
-        "What did the test teach us? Does that word justify switching?"
+        "We estimate two extra deaths per hundred at one year on the new treatment.",
+        "If we expect more people to die, what justifies switching?"
       ]
     },
     {
       "id": "margins",
       "cues": [
         "We could try to rule out three extra deaths per hundred.",
-        "The protocol chose five.",
+        "The protocol specified five.",
         "We could test eight.",
         "Which of these losses would matter to rule out?"
       ],

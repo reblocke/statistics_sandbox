@@ -67,7 +67,9 @@ utility <- thresholds[1] - c(estimate, rev(ci))
 close("Fixed-benefit net utility and interval", utility, c(1, -.5, 2.5))
 print(cbind(worlds, historical, retained, fraction = retained / historical,
             allowed = historical / 2, switch, meets))
-print(list(toxicity_reduction = 20 - 5, thresholds = thresholds, net_utility = utility))
+print(list(nonfatal_toxicities_avoided_per_100 = 20 - 5))
+cat("\nArchived arithmetic exercise with an assumed utility weight. The film assigns no such weight.\n")
+print(list(conditional_thresholds = thresholds, conditional_net_utility = utility))
 
 cat("\nC. Independent equal-risk design in percentage points\n")
 risks <- c(.1, .1)

@@ -1,31 +1,31 @@
 {
-  "title": "When would a threshold matter?",
+  "title": "Which treatment favors survival?",
   "beats": [
     {
       "id": "zero",
       "cues": [
-        "Zero separates a mortality increase from a decrease.",
-        "How large a difference would matter?"
+        "Zero means equal one-year mortality.",
+        "The entire interval favors standard care for survival."
       ]
     },
     {
-      "id": "patient",
+      "id": "excess",
       "cues": [
-        "Suppose a patient wants fewer serious toxicities.",
-        "They would accept fewer than three extra deaths per hundred."
+        "Three extra deaths per hundred are still compatible with the data."
       ]
     },
     {
-      "id": "contrast",
+      "id": "protocol",
       "cues": [
-        "The interval rules out five. It still includes three.",
-        "The label repeats that result. The patient's question stays open."
+        "The trial rules out five. Why would the remaining harm be acceptable?"
       ]
     },
     {
-      "id": "gain",
+      "id": "outcomes",
       "cues": [
-        "Did the trial establish the toxicity benefit?"
+        "Deaths from treatment toxicity already count in all-cause mortality.",
+        "Fewer nonfatal side effects would leave the survival loss in place.",
+        "The trial gives no basis for accepting those extra deaths."
       ]
     }
   ]

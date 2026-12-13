@@ -13,16 +13,18 @@ from review_frames import frames, load, review_path
 
 
 CI_VALUES = (0.5, 2.0, 3.5)
+CI_Y = .19
 CI_LANDMARKS = {
     "03": ("fixed-trial-interval", "margin-3-settled", "margin-5-settled",
            "margin-8-settled", "margin-verdicts"),
-    "06": ("zero-reference", "patient-threshold", "protocol-and-patient", "measure-the-benefit"),
+    "06": ("zero-reference", "compatible-increase", "protocol-and-evidence", "survival-conclusion"),
     "10": ("original-abstract", "estimate-led-abstract", "whole-interval-claims",
            "meaningful-boundary"),
 }
 MARGIN_MOVES = ((3, 5), (5, 8))
 MARGIN_LANDMARKS = {f"margin-{value}-settled": value for value in (3, 5, 8)}
-PATIENT_THRESHOLD = 3
+COMPATIBLE_INCREASE = 3
+COMPATIBILITY_RING_RADIUS = .13
 PROTOCOL_MARGIN = 5
 CHECKS = tuple(chapter for chapter in CHAPTERS if chapter in CI_LANDMARKS or chapter in {"04", "05"})
 # Tolerances are in 480p-equivalent pixels. Detection works at native resolution.
@@ -112,7 +114,7 @@ def horizontal_span(ink, name, *, max_gap=0):
 
 def ci_marks(rgb):
     height, width = rgb.shape[:2]
-    y = round(y_pixel(0.19, height))
+    y = round(y_pixel(CI_Y, height))
     rx, ry = round(6 * height / 480), round(10 * height / 480)
     marks = []
     for effect in CI_VALUES:
@@ -130,7 +132,7 @@ def teal_ink(r, g, b):
     return (g > 140) & (b > 130) & (g - r > 42) & (b - r > 34)
 
 
-def mortality_axis_marks(rgb, *, patient_crossing=False):
+def mortality_axis_marks(rgb):
     height, width = rgb.shape[:2]
     center = round(y_pixel(-.70, height))
     radius = max(2, round(3 * height / 480))
@@ -138,19 +140,8 @@ def mortality_axis_marks(rgb, *, patient_crossing=False):
     patch = rgb[top:center + radius + 1]
     r, g, b = patch.transpose(2, 0, 1)
     ink = (r > 90) & (g > 105) & (b > 115) & (np.ptp(patch, axis=2) < 55)
-    span_ink = ink
-    if patient_crossing:
-        # Count the solid guide only at its marked crossing and on the axis rows.
-        x = round(mortality_x(PATIENT_THRESHOLD, width, height))
-        crossing = slice(x - radius, x + radius + 1)
-        row_counts = ink.sum(axis=1)
-        axis_rows = row_counts > row_counts.max() * .5
-        span_ink = ink.copy()
-        span_ink[:, crossing] |= axis_rows[:, None] & teal_ink(
-            r[:, crossing], g[:, crossing], b[:, crossing],
-        )
     # The dashed amber guide can obscure a few neutral pixels at the axis.
-    left, stop = horizontal_span(span_ink, "mortality axis", max_gap=round(2 * height / 480))
+    left, stop = horizontal_span(ink, "mortality axis", max_gap=round(2 * height / 480))
     counts = ink[:, left:stop].sum(axis=1)
     axis_y = top + np.average(np.arange(len(counts)), weights=counts)
 
@@ -189,33 +180,90 @@ def vertical_guide(rgb, colour):
     return float(xpos), float(pp), float(coverage)
 
 
-def patient_thresholds(rgb, name, errors):
+def compatibility_ring(rgb, name, errors):
     height, width = rgb.shape[:2]
-    guides = {}
-    expected = {
-        "teal": None if name == "zero-reference" else PATIENT_THRESHOLD,
-        "amber": PROTOCOL_MARGIN if name in {"protocol-and-patient", "measure-the-benefit"} else None,
+    scale = height / 480
+    expected_y = y_pixel(CI_Y, height)
+    pad = round(20 * scale)
+    top = round(expected_y) - pad
+    band = rgb[top:round(expected_y) + pad + 1]
+    teal = teal_ink(*band.transpose(2, 0, 1))
+    rows, columns = np.nonzero(teal)
+    expected = name != "zero-reference"
+    if not rows.size:
+        if expected:
+            errors.append(f"{name}: compatible increase ring missing")
+        return None
+    if not expected:
+        errors.append(f"{name}: compatible increase ring appears before its reveal")
+
+    x = (columns.min() + columns.max()) / 2
+    y = (rows.min() + rows.max()) / 2
+    left, right = [mortality_x(value, width, height) for value in (-4, 9)]
+    decoded_pp = -4 + 13 * (x - left) / (right - left)
+    position_error = max(abs(x - mortality_x(COMPATIBLE_INCREASE, width, height)),
+                         abs(top + y - expected_y)) / scale
+    if position_error > POSITION_TOLERANCE:
+        errors.append(f"{name}: ring is displaced from +{COMPATIBLE_INCREASE} pp on the interval")
+
+    expected_radius = COMPATIBILITY_RING_RADIUS * height / 8
+    radii = np.hypot(columns - x, rows - y)
+    radius = np.median(radii)
+    radial_error = np.quantile(abs(radii - expected_radius), .8) / scale
+    angles = np.arctan2(rows - y, columns - x)
+    octants = np.floor((angles + np.pi) * 4 / np.pi) % 8
+    if radial_error > 2.3 or np.unique(octants).size != 8:
+        errors.append(f"{name}: ring does not have the expected circular stroke")
+
+    # The center must remain open, with the white interval stroke visible through it.
+    ys, xs = np.ogrid[:band.shape[0], :width]
+    center = (xs - x)**2 + (ys - y)**2 <= (.55 * expected_radius)**2
+    center_pixels = band[center]
+    visible_white = (center_pixels.min(axis=1) > 165) & (np.ptp(center_pixels, axis=1) < 45)
+    if teal[center].any() or not visible_white.any():
+        errors.append(f"{name}: ring does not have an open center on the white interval")
+
+    return {
+        "centre_xy_px": [round(float(x), 3), round(float(top + y), 3)],
+        "decoded_pp": round(float(decoded_pp), 4),
+        "expected_pp": COMPATIBLE_INCREASE,
+        "stroke_radius_px": round(float(radius), 3),
+        "expected_radius_px": round(expected_radius, 3),
+        "position_error_480p_px": round(float(position_error), 3),
+        "stroke_radius_error_80th_percentile_480p_px": round(float(radial_error), 3),
     }
-    for colour, target in expected.items():
-        guide = vertical_guide(rgb, colour)
-        if guide is None and target is not None:
-            errors.append(f"{name}: {colour} guide missing from the plot")
-        elif guide is not None and target is None:
-            errors.append(f"{name}: {colour} guide appeared before its reveal")
-        if guide is None or target is None:
-            continue
-        x, pp, coverage = guide
-        deviation = abs(x - mortality_x(target, width, height)) * 480 / height
-        guides[colour] = {"x_px": round(x, 3), "decoded_pp": round(pp, 4), "expected_pp": target,
-                          "stroke_coverage": round(coverage, 3),
-                          "position_error_480p_px": round(deviation, 3)}
-        if deviation > POSITION_TOLERANCE:
-            errors.append(f"{name}: {colour} guide at {pp:+.3f} pp, expected {target:+g} pp")
-        if colour == "teal" and coverage < .84:
-            errors.append(f"{name}: the teal guide is broken within the plot")
-        if colour == "amber" and coverage > .88:
-            errors.append(f"{name}: the amber guide has no visible dashes")
-    return guides
+
+
+def survival_markers(rgb, name, errors):
+    height, width = rgb.shape[:2]
+    legacy_guide = vertical_guide(rgb, "teal") is not None
+    if legacy_guide:
+        errors.append(f"{name}: an obsolete teal vertical guide crosses the lower plot")
+    fields = {
+        "compatible_effect_ring": compatibility_ring(rgb, name, errors),
+        "legacy_teal_vertical_guide_present": legacy_guide,
+        "protocol_margin_guide": None,
+    }
+    guide = vertical_guide(rgb, "amber")
+    expected = name in {"protocol-and-evidence", "survival-conclusion"}
+    if guide is None:
+        if expected:
+            errors.append(f"{name}: amber protocol guide missing")
+        return fields
+    if not expected:
+        errors.append(f"{name}: amber protocol guide appears before its reveal")
+    x, pp, coverage = guide
+    deviation = abs(x - mortality_x(PROTOCOL_MARGIN, width, height)) * 480 / height
+    if deviation > POSITION_TOLERANCE:
+        errors.append(f"{name}: protocol guide at {pp:+.3f} pp, expected +{PROTOCOL_MARGIN} pp")
+    if coverage > .88:
+        errors.append(f"{name}: the amber protocol guide has no visible dashes")
+    fields["protocol_margin_guide"] = {
+        "x_px": round(x, 3), "decoded_pp": round(pp, 4), "expected_pp": PROTOCOL_MARGIN,
+        "stroke_coverage": round(coverage, 3),
+        "position_error_480p_px": round(deviation, 3),
+    }
+    return fields
 
 
 def bar_edges(rgb):
@@ -338,12 +386,11 @@ def inspect_frame(chapter, rgb, name, reference, errors):
     factor = 480 / height
     if chapter in CI_LANDMARKS:
         ci = ci_marks(rgb)
-        patient_crossing = chapter == "06" and name != "zero-reference"
-        axis = mortality_axis_marks(rgb, patient_crossing=patient_crossing)
+        axis = mortality_axis_marks(rgb)
         observed = np.vstack((ci, axis))
         expected = np.array([
             (mortality_x(value, width, height), y_pixel(y, height))
-            for values, y in ((CI_VALUES, .19), ((-4, 9, 0), -.70))
+            for values, y in ((CI_VALUES, CI_Y), ((-4, 9, 0), -.70))
             for value in values
         ])
         fields = {"white_ci_centres_xy_px": ci.round(2).tolist(),
@@ -363,7 +410,7 @@ def inspect_frame(chapter, rgb, name, reference, errors):
                 if deviation > POSITION_TOLERANCE:
                     errors.append(f"{name}: margin at {pp:+.3f} pp, expected {target:+g} pp")
         elif chapter == "06":
-            fields["threshold_guides"] = patient_thresholds(rgb, name, errors)
+            fields.update(survival_markers(rgb, name, errors))
         fixed = slice(None)
     else:
         observed = bar_edges(rgb)

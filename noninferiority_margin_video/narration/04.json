@@ -14,7 +14,7 @@
       "id": "change",
       "cues": [
         "Now thirteen percent die without treatment.",
-        "Your preferences stay the same. Would your choice change?"
+        "Would switching now improve survival?"
       ],
       "hold": 2.4
     },
@@ -22,14 +22,15 @@
       "id": "consequence",
       "cues": [
         "The rule allows one and a half points. The same switch fails.",
-        "Switching still adds two deaths for fifteen fewer toxicities per hundred."
+        "Per hundred who switch, fifteen fewer have nonfatal toxicity.",
+        "In either world, two more are expected to die."
       ]
     },
     {
       "id": "availability",
       "cues": [
-        "Historical efficacy matters when the alternative is no treatment.",
-        "Regulators must justify the benefit they require to offer that option."
+        "For someone facing no treatment, historical efficacy matters.",
+        "Regulators must justify how much benefit is enough."
       ]
     }
   ]

@@ -95,8 +95,8 @@ class Feasibility(NarratedScene):
         self.mark("reverse-margin-four-thousand")
 
         self.at("harm", 0)
-        preferences = label("Whose tolerance for harm changed?", 0, -1.94, 42, bold=True)
-        self.swap(assumed, preferences)
+        conclusion = label("Recruitment gives no reason to accept extra deaths", 0, -1.94, 42, bold=True)
+        self.swap(assumed, conclusion)
         self.mark("enrollment-does-not-justify-loss")
 
         self.at("precision", 0)
@@ -113,7 +113,7 @@ class Feasibility(NarratedScene):
             note,
         )
         self.swap(VGroup(context, axis, description, next_count, margin, next_value,
-                         previous, preferences), achievable)
+                         previous, conclusion), achievable)
         self.mark("precision-thousand")
 
         self.at("precision", 3)

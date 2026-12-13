@@ -8,7 +8,7 @@ from .style import (
     line, mortality_axis, observed_glyph, panel, prompt, region,
 )
 
-TRIAL = "Fictional trial  ·  1-year mortality"
+TRIAL = "Fictional trial  ·  1-year all-cause mortality"
 ORIGINAL_CONCLUSION = "The new treatment was noninferior."
 
 
@@ -52,7 +52,7 @@ class MovableNull(NarratedScene):
         self.mark("opening-abstract")
 
         self.at("abstract", 2)
-        question = prompt("Does that word give a reason to switch?")
+        question = prompt("Why switch if more people are expected to die?")
         self.swap(effect, question)
         self.mark("reason-to-switch")
 

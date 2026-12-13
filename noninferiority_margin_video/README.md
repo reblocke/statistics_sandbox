@@ -1,8 +1,8 @@
 # Noninferiority: testing what matters
 
-The abstract of a fictional trial calls the new treatment noninferior. Its entire mortality confidence interval favors standard care. What did the label add? A patient would care about three extra deaths per 100, a loss the trial leaves open. Two counterexamples ask whether changing historical efficacy or enrollment changes the trade-off for that patient.
+The abstract of a fictional trial calls the new treatment noninferior. The estimate is two more deaths per 100 people treated at one year, and the entire 95% confidence interval favors standard care. Why switch if more people are expected to die? Ruling out five extra deaths answers the protocol’s question. It gives no clinical reason to accept the excess deaths the evidence supports.
 
-The five acts run **3:22**. The closing abstract returns to the same one-year estimate and interval and explains what the trial established. [Captioned film](build/deliverables/noninferiority-margin.captioned.mp4) · [Clean film](build/deliverables/noninferiority-margin.mp4) · [Transcript](build/deliverables/transcript.md) · [Verification report](VERIFICATION.md) · [Master specification](tickets/00-master.md)
+The **3:25** film follows that claim from the opening abstract to a conclusion based on survival. Two counterexamples change the historical comparison and enrollment while the consequences of choosing a treatment stay fixed. [Captioned film](build/deliverables/noninferiority-margin.captioned.mp4) · [Clean film](build/deliverables/noninferiority-margin.mp4) · [Transcript](build/deliverables/transcript.md) · [Verification report](VERIFICATION.md) · [Master specification](tickets/00-master.md)
 
 ## Local build
 
@@ -21,7 +21,7 @@ Run from `noninferiority_margin_video/`. Use Python 3.11, uv, Cairo, Pango, pkg-
 | Assemble an optional 480p whole-film preview | `uv run --locked python scripts/build.py build --quality preview` |
 | Build the final film and decode both editions | `uv run --locked python scripts/build.py build --decode` |
 | Reverify delivery and regenerate checksums | `uv run --locked python scripts/build.py verify --decode` |
-| Check the decoded trial interval, threshold lines, treatment bars and planning distances | `uv run --locked python scripts/check_geometry.py` |
+| Check the decoded trial interval, compatible increase, protocol margin, treatment bars and planning distances | `uv run --locked python scripts/check_geometry.py` |
 | Inspect the final sequence and scan each frame | `uv run --locked python scripts/review_frames.py --quality final --scan` |
 | Scan a renamed captioned movie against its clean copy | `uv run --locked python scripts/review_frames.py --scan --video captioned.mp4 --clean-video clean.mp4 --output build/review/renamed` |
 
@@ -42,7 +42,9 @@ A frame scan of `*.captioned.mp4` finds the clean `*.mp4` sibling automatically.
 
 ## Method notes
 
-The opening estimate of +2 pp and its 95% interval of +0.5 to +3.5 pp are constructed at the estimator level under a normal model. A one-sided test at .025 uses a strict upper-limit comparison. In the synthetic historical worlds, the risks are exact and the 50% preservation rule compares point values. The hypothetical patient would accept fewer than three extra deaths per 100 in exchange for fewer serious toxicities. The trial would also need to measure that proposed benefit. The supplementary utility calculations retain the earlier hypothetical preference example.
+The opening estimate of +2 pp and its 95% interval of +0.5 to +3.5 pp are constructed under a normal model. Three extra deaths per 100 are one possible true increase inside that interval. Five is the protocol margin for a one-sided test at .025. An open circle marks the possible increase, and a dashed line marks the cutoff. Every death within the year counts, including a death from treatment toxicity.
+
+In the separate historical worlds, the risks are exact and the 50% preservation rule compares point values. Even granting 15 fewer serious nonfatal toxicities per 100 people switched, two more are expected to die in both worlds. Changing the untreated risk reverses the rule’s verdict. Standard care still offers better survival. The example assigns no value in deaths to an avoided toxicity.
 
 The planning example assumes 10% mortality in both arms, balanced enrollment and a fixed variance proxy of .18. Quadrupling enrollment halves both the anticipated interval half-width and the margin that gives 90% power under equal mortality. The observed width can differ from the planning value.
 

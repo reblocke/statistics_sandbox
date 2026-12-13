@@ -1,6 +1,6 @@
 # NI-06 — What would actually justify a margin?
 
-Status: specification / not implemented. Parent: [NI-00](00-master.md). Nominal 70 seconds; adapt to measured narration. Dependencies: NI-04/05; utility tokens.
+This is the original ten-chapter storyboard. Its utility weights were invented for an arithmetic exercise. The current mortality film uses +3 only as a compatible increase in deaths and supplies no exchange rate for nonfatal toxicity. See the [current master specification](00-master.md).
 
 ## Learning objective
 

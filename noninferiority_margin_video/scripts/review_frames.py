@@ -20,7 +20,7 @@ OVERVIEW_MARKS = {
     "03": "opening-abstract",
     "04": "opposite-rule-verdicts",
     "05": "precision-four-thousand",
-    "06": "protocol-and-patient",
+    "06": "protocol-and-evidence",
     "10": "whole-interval-claims",
 }
 

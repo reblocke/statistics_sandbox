@@ -18,14 +18,14 @@
       "id": "claim",
       "cues": [
         "Five falls outside it. Three remains compatible.",
-        "What would patients gain in exchange?"
+        "For one-year survival, the evidence favors standard care."
       ]
     },
     {
       "id": "closing",
       "cues": [
-        "Report the estimate and interval. Test a threshold if its answer matters.",
-        "Without a meaningful threshold, we can leave the test out.",
+        "Report the estimate and its interval.",
+        "Without a reason to accept excess deaths, leave this test out.",
         "A hypothesis test cannot make an arbitrary boundary meaningful."
       ],
       "hold": 1

@@ -102,7 +102,7 @@ class HistoricalEfficacy(NarratedScene):
         self.mark("world-b-active-bars-fixed")
 
         self.at("change", 1)
-        question = label("Has anything changed about switching?", 0, -1.66, 49,
+        question = label("Would switching now improve survival?", 0, -1.66, 49,
                          bold=True, width=11.80)
         self.show(question, seconds=.32)
         self.mark("world-b-question")
@@ -117,12 +117,17 @@ class HistoricalEfficacy(NarratedScene):
         self.mark("different-historical-allowances")
         self.mark("opposite-rule-verdicts")
         self.at("consequence", 1)
-        self.mark("same-switching-trade-off")
+        self.mark("same-nonfatal-outcomes")
+        self.at("consequence", 2)
+        survival = label("Mortality is lower with standard care in both worlds",
+                         0, -1.66, 46, bold=True, width=12.05)
+        self.swap(comparison, survival)
+        self.mark("same-survival-loss")
 
         self.at("availability", 0)
         availability = label("Availability  ·  New treatment or no treatment",
                              0, -1.46, 46, bold=True, width=11.90)
-        self.swap(comparison, availability)
+        self.swap(survival, availability)
         self.mark("availability-comparison")
         self.at("availability", 1)
         self.show(label("Justify the efficacy threshold", 0, -2.02, 38, MUTED))
