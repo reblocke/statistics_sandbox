@@ -6,7 +6,7 @@ from fractions import Fraction
 from itertools import combinations
 import math
 from pathlib import Path
-from statistics import mean, pvariance
+from statistics import mean, pvariance, variance
 from tempfile import TemporaryDirectory
 import time
 import wave
@@ -153,7 +153,7 @@ INTUITION_FIRST_REVEALS = {
     ],
 }
 
-REVEALS = {
+SIGNPOSTED_REVEALS = {
     "01": [
         ("precision-purpose", "followup", 0), ("observed-followup", "followup", 0),
         ("baseline-and-followup", "baseline", 0), ("forecast-fixed-before-draw", "forecast", 1),
@@ -185,6 +185,76 @@ REVEALS = {
         ("smaller-rises-zero-and-falls", "read", 1),
     ],
 }
+
+
+REVEALS = {
+    "01": [
+        ("equal-baseline-question", "balanced", 0), ("equal-baseline-means", "balanced", 0),
+        ("observed-arm-means", "observed", 0), ("raw-plus-one", "observed", 0),
+        ("prespecified-forecast", "forecast", 0), ("treated-residuals", "recenter", 0),
+        ("control-residuals", "recenter", 1), ("both-arms-recentered", "recenter", 1),
+        ("within-arm-spread-contracts", "spread", 0), ("unchanged-plus-one", "spread", 1),
+    ],
+    "02": [
+        ("allocation-switch-question", "draw", 0), ("different-ab-draw", "draw", 1),
+        ("forecast-gap-minus-one", "draw", 1), ("forecast-gap-plus-one", "reverse", 0),
+        ("paired-midpoint-zero", "cancel", 0), ("all-pairs-cancel", "cancel", 0),
+        ("raw-difference-target", "preserve", 0), ("same-mean-after-subtraction", "preserve", 1),
+    ],
+    "03": [
+        ("precision-question", "world", 0), ("potential-outcomes-both-values", "world", 0),
+        ("potential-outcomes-true-effect", "world", 1), ("one-outcome-observed-per-patient", "world", 2),
+        ("six-equally-weighted-assignments", "pairs", 0), ("common-mean-reference", "pairs", 0),
+        ("raw-randomization-se", "raw", 0), ("six-adjusted-estimates", "adjust", 0),
+        ("ad-stays-put", "adjust", 0), ("ac-absolute-error-grows", "adjust", 1),
+        ("adjusted-randomization-se", "se", 0),
+    ],
+    "04": [
+        ("planning-question", "size", 0), ("both-trials-at-reference", "size", 1),
+        ("within-arm-outcome-variance", "variance", 0), ("half-within-arm-variance", "variance", 1),
+        ("residual-to-estimate-variance", "precision", 0), ("adjusted-standard-error-shrinks", "precision", 1),
+        ("unadjusted-enrollment-grows", "enroll", 1), ("equal-precision-sample-sizes", "enroll", 1),
+        ("usual-care-forecasts-fixed", "prognosis", 0), ("forecast-risk-difference", "arms", 0),
+        ("observed-risk-difference", "arms", 1), ("forecast-to-observed-arrow", "correct", 0),
+        ("adjusted-risk-difference", "correct", 1), ("prespecified-marginal-risk", "plan", 0),
+        ("estimator-specific-interval", "plan", 1),
+    ],
+    "05": SIGNPOSTED_REVEALS["05"],
+}
+
+
+def balanced_draw_oracle(patients, rows):
+    """Check the realized AD draw, its plug-in SE, and the randomization law separately."""
+    outcomes, residuals, forecasts = [], [], []
+    for cohort in ("AD", "BC"):
+        arm = [p for p in patients if p["id"] in cohort]
+        y = [Fraction(p["y1" if cohort == "AD" else "y0"]) for p in arm]
+        x = [Fraction(p["baseline"]) for p in arm]
+        outcomes.append(y)
+        forecasts.append(x)
+        residuals.append([v - f for v, f in zip(y, x)])
+    source_means = [mean(x) for x in forecasts]
+    y_means = [mean(y) for y in outcomes]
+    r_means = [mean(r) for r in residuals]
+    if (source_means != [Fraction("7.75")] * 2 or y_means != [Fraction("8.75"), Fraction("7.75")]
+            or r_means != [1, 0] or residuals != [[Fraction("1.1"), Fraction(".9")],
+                                                   [Fraction("-.2"), Fraction(".2")]]):
+        raise ValueError("The observed and residual means in AD differ from the displayed example.")
+    plug_in = [sum(variance(arm) / len(arm) for arm in value) for value in (outcomes, residuals)]
+    randomization = [pvariance(row[key] for row in rows.values()) for key in ("raw", "adjusted")]
+    equal_draws = {k for k, row in rows.items() if row["forecast"] == 0}
+    if (plug_in != [Fraction(5, 8), Fraction(1, 20)] or randomization != [Fraction(5, 12), Fraction(1, 30)]
+            or equal_draws != {"AD", "BC"} or any(rows[k]["adjusted"] != rows[k]["raw"] for k in equal_draws)):
+        raise ValueError("One-draw estimates and exact design-based variances disagree with the fixtures.")
+    return {"treated": "AD", "usual_care": "BC", "arm_mean_forecasts": list(map(float, source_means)),
+            "arm_mean_observed": list(map(float, y_means)), "arm_mean_residuals": list(map(float, r_means)),
+            "treated_and_usual_care_residuals": [[float(r) for r in arm] for arm in residuals],
+            "within_arm_ranges": {field: [float(max(arm) - min(arm)) for arm in values]
+                                  for field, values in (("observed", outcomes), ("residual", residuals))},
+            "raw_and_adjusted_contrasts": [float(mean(a) - mean(b)) for a, b in (outcomes, residuals)],
+            "one_draw_estimated_variances": list(map(str, plug_in)), "one_draw_estimated_se": list(map(math.sqrt, plug_in)),
+            "six_draw_exact_variances": list(map(str, randomization)), "six_draw_exact_se": list(map(math.sqrt, randomization)),
+            "restricted_equal_forecast_design": sorted(equal_draws)}
 
 
 def residual_and_error_oracle(patients, rows):
@@ -274,8 +344,9 @@ def hemoglobin_interval_oracle(interval):
             "adjusted_contains_smaller_rises": 0 < narrow[1] < rise}
 
 
-def clinical_arithmetic(*, archived=False):
-    source = "evidence/intuition-first/illustrations.json" if archived else "data/illustrations.json"
+def clinical_arithmetic(*, edition=None):
+    archived = edition == "intuition-first"
+    source = f"evidence/{edition}/illustrations.json" if edition else "data/illustrations.json"
     illustrations = build.read_json(build.ROOT / source)
     example = illustrations["mortality_example"]
     individual = {p["presentation"]: 100 * Fraction(p["usual_care_risk"])
@@ -377,9 +448,12 @@ def arithmetic():
     else:
         edition_rows = [{"chapter": item["id"], "title": item["title"]} for item in build.manifest()]
     edition = build.archived_edition(edition_rows)
-    if edition in (None, 5):
+    if edition in (None, "signposted", "intuition-first"):
         report.update(residual_and_error_oracle(patients, rows))
-        report["clinical_examples"] = clinical_arithmetic(archived=edition == 5)
+        report["clinical_examples"] = clinical_arithmetic(edition=edition)
+    if edition is None:
+        report["ab_draw_residuals"] = report.pop("opening_residuals")
+        report["balanced_opening"] = balanced_draw_oracle(patients, rows)
     build.write_json(REVIEW / "statistical-oracle.json", report)
 
 
@@ -394,8 +468,8 @@ def release_chapters():
         if build.file_sha256(CAPTIONED) != historical["captioned_mp4_sha256"]:
             raise ValueError("Missing release timing and WAVs. Rebuild with scripts/build.py build --decode.")
         inputs = build.BUILD
-        receipts = [build.timing(item["chapter"]) for item in build.archived_chapter_index(7)]
-        if build.archived_edition(receipts) != 7:
+        receipts = [build.timing(item["chapter"]) for item in build.archived_chapter_index("6acde80")]
+        if build.archived_edition(receipts) != "6acde80":
             raise ValueError("Working timing receipts do not belong to the reviewed seven-chapter film.")
     ranges = delivered_ranges(CAPTIONED, {row["chapter"]: row["title"] for row in receipts})
     for timing in receipts:
@@ -421,16 +495,20 @@ def reveals():
     rows = []
     chapters = list(release_chapters())
     previous = build.archived_edition([timing for _, _, timing, _ in chapters])
-    reveal_map = {5: INTUITION_FIRST_REVEALS, 6: SIX_CHAPTER_REVEALS, 7: SEVEN_CHAPTER_REVEALS}.get(previous, REVEALS)
+    reveal_map = {"intuition-first": INTUITION_FIRST_REVEALS, "signposted": SIGNPOSTED_REVEALS,
+                  "six-chapter": SIX_CHAPTER_REVEALS, "6acde80": SEVEN_CHAPTER_REVEALS}.get(previous, REVEALS)
     if tuple(reveal_map) != tuple(chapter for chapter, _, _, _ in chapters):
         raise ValueError("The reveal map does not cover the installed chapters in order.")
     frame_zero = {("01", "observed-followup")}
-    if previous is None:
+    if previous == "signposted":
         frame_zero.update({("01", "precision-purpose"), ("02", "bias-question"), ("03", "precision-question")})
+    if previous is None:
+        frame_zero = {("01", "equal-baseline-question"), ("01", "equal-baseline-means"),
+                      ("02", "allocation-switch-question"), ("03", "precision-question")}
     for chapter, start, timing, inputs in chapters:
         marks = build.read_json(inputs / "marks" / f"{chapter}-1080p.json")
         # The original seven-chapter review sampled only selected transitions.
-        check_reveal_coverage(chapter, reveal_map[chapter], marks, complete=previous != 7)
+        check_reveal_coverage(chapter, reveal_map[chapter], marks, complete=previous != "6acde80")
         mark_times = {entry["name"]: entry["time"] for entry in marks}
         cues = {beat["id"]: beat["cues"] for beat in timing["beats"]}
         by_frame = {}
@@ -546,7 +624,7 @@ def playback():
 def prototype():
     source = [{"chapter": item["id"], "title": item["title"]} for item in build.manifest()]
     previous = build.archived_edition(source)
-    count, stem = (4, "first-four") if previous in (6, 7) else (3, "first-three")
+    count, stem = (4, "first-four") if previous in ("six-chapter", "6acde80") else (3, "first-three")
     chapters = build.CHAPTERS[:count]
     receipts = [build.timing(chapter) for chapter in chapters]
     frame_count = sum(row["frames"] for row in receipts)

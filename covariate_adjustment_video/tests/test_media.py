@@ -26,6 +26,14 @@ def voiced_signal(seconds):
 
 
 class CaptionTests(unittest.TestCase):
+    def test_legacy_and_paired_authorship_validate_both_forms(self):
+        self.assertEqual(build.authored_texts("Baseline."), ("Baseline.", "Baseline."))
+        self.assertEqual(build.authored_texts({"spoken": "Plus one.", "caption": "+1."}), ("Plus one.", "+1."))
+        for invalid in (None, {"spoken": "One."}, {"caption": "1."}, {"spoken": "", "caption": "1."},
+                        {"spoken": "One.", "caption": " "}, {"spoken": "One.", "caption": "1.", "other": 1}):
+            with self.subTest(cue=invalid), self.assertRaises(ValueError):
+                build.authored_texts(invalid)
+
     def test_wrap_preserves_units_and_text(self):
         text = "The earlier difference was +6 pp and the later estimate was 2 pp."
         lines = build.wrap(text)
@@ -92,6 +100,33 @@ class AudioTests(unittest.TestCase):
 
 @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "ffmpeg tools are unavailable")
 class MediaIntegrationTests(unittest.TestCase):
+    def test_recorded_speech_uses_caption_length_and_detects_a_stale_display_receipt(self):
+        spoken = "The mean concentration was seven point seven five grams per deciliter at the beginning of the trial."
+        pair = {"spoken": spoken, "caption": "Baseline mean: 7.75 g/dL."}
+        with TemporaryDirectory(prefix="ca-paired-cue-") as directory:
+            root = Path(directory)
+            args = SimpleNamespace(voice="test", rate=190, tempo=1.04, recordings=root / "recordings")
+            build.write_wave(args.recordings / "01/mean-01.wav", voiced_signal(1.5))
+            script = {"title": "Baseline", "beats": [{"id": "mean", "cues": [pair]}]}
+            build.write_json(root / "narration/01.json", script)
+            with patch.multiple(build, ROOT=root, BUILD=root / "build"), redirect_stdout(StringIO()):
+                receipt = build.build_audio("01", args)
+                cue = receipt["beats"][0]["cues"][0]
+                self.assertAlmostEqual(cue["speech_end"] - cue["speech_start"], 1.5, delta=0.02)
+                self.assertEqual((cue["text"], build.caption_text(cue), cue["lines"]), (spoken, pair["caption"], [pair["caption"]]))
+                build.check_frame_timing([receipt])
+                self.assertIn(spoken, build.transcript_text([receipt]))
+                self.assertIn(pair["caption"], build.subtitle(list(build.cue_list([receipt])), "vtt"))
+                cue["caption"] = "A different baseline."
+                build.write_json(build.BUILD / "timing/01.json", receipt)
+                repaired = build.build_audio("01", args)
+                self.assertEqual(repaired["beats"][0]["cues"][0]["caption"], pair["caption"])
+                pair["caption"] = "Mean at baseline: 7.75 g/dL."
+                build.write_json(root / "narration/01.json", script)
+                revised = build.build_audio("01", args)
+                self.assertNotEqual(revised["source"], repaired["source"])
+                self.assertEqual(build.caption_text(revised["beats"][0]["cues"][0]), pair["caption"])
+
     def test_audio_cache_regenerates_damaged_wav_and_legacy_receipts(self):
         with TemporaryDirectory(prefix="ca-cache-") as directory:
             root = Path(directory)
@@ -163,7 +198,7 @@ class DeliveryVerificationTests(unittest.TestCase):
         root = Path(directory.name)
         scratch = root / "build"
         size = (854, 480)
-        change = patch.multiple(build, ROOT=root, BUILD=scratch, OUT=scratch / "deliverables", REQUIRED_CHAPTERS=1,
+        change = patch.multiple(build, ROOT=root, BUILD=scratch, OUT=scratch / "deliverables", REQUIRED_CHAPTERS=1, MIN_RUNTIME_SECONDS=0,
                                 SIZES={"preview": size, "final": size})
         change.start()
         self.addCleanup(change.stop)
@@ -182,9 +217,9 @@ class DeliveryVerificationTests(unittest.TestCase):
 
     def prepare_chapter(self, title):
         chapter = {"id": "01", "scene": "CA01", "title": title}
-        groups = [("followup", ["Precision."]), ("baseline", ["Baseline."]), ("distance", ["One patient.", "Adjustment."]),
-                  ("treated", ["First group."]),
-                  ("control", ["Second group.", "Group means."]), ("adjusted", ["Difference."])]
+        groups = [("balanced", ["Means are equal.", "See four people."]), ("observed", ["We see the means."]),
+                  ("forecast", ["Fix each guess."]), ("recenter", ["Now recenter A.", "Now recenter B."]),
+                  ("spread", ["They are closer.", {"spoken": "Still plus one gram per deciliter.", "caption": "Still +1 g/dL."}])]
         build.write_json(build.ROOT / "chapters.json", [chapter])
         build.write_json(build.ROOT / "narration/01.json", {"title": title, "beats": [
             {"id": key, "cues": texts, "hold": 0.15} for key, texts in groups
@@ -199,8 +234,9 @@ class DeliveryVerificationTests(unittest.TestCase):
         for key, texts in groups:
             beat_start = next_onset
             cues = []
-            for text in texts:
-                cues.append({"text": text, "lines": [text], "start": next_onset, "speech_start": next_onset,
+            for item in texts:
+                text, caption = build.authored_texts(item)
+                cues.append({"text": text, "caption": caption, "lines": [caption], "start": next_onset, "speech_start": next_onset,
                              "end": next_onset + 1.0, "speech_end": next_onset + 1.0})
                 next_onset += 1.25
             beats.append({"id": key, "start": beat_start, "end": next_onset, "cues": cues})
@@ -211,10 +247,10 @@ class DeliveryVerificationTests(unittest.TestCase):
         build.write_json(build.BUILD / "timing/01.json", receipt)
         raw = build.raw_video("01", "final")
         marks = build.render_marks("01", "final")
-        times = [("observed-followup", 0), ("precision-purpose", 0), ("baseline-and-followup", 1.55),
-                 ("covariate-adjustment-named", 4.05), ("treated-recentered", 5.3),
-                 ("control-recentered", 6.55), ("both-arms-recentered", 6.55), ("residual-arm-means", 7.8),
-                 ("adjusted-contrast", 9.05)]
+        times = [("equal-baseline-question", 0), ("equal-baseline-means", 0),
+                 ("observed-arm-means", 2.75), ("raw-plus-one", 2.8), ("prespecified-forecast", 4.05),
+                 ("treated-residuals", 5.3), ("control-residuals", 6.55), ("both-arms-recentered", 6.55),
+                 ("within-arm-spread-contracts", 7.8), ("unchanged-plus-one", 9.05)]
         build.write_json(marks, [{"name": name, "time": when} for name, when in times])
         build.write_json(raw.with_suffix(".json"), {"source": build.render_source("01", "final"),
                          "video_sha256": build.file_sha256(raw), "marks_sha256": build.file_sha256(marks),
@@ -235,6 +271,11 @@ class DeliveryVerificationTests(unittest.TestCase):
         report = build.read_json(build.OUT / "verification.json")
         self.assertEqual(report["burned_caption_scan"]["frames_scanned"], 315)
         self.assertEqual(report["burned_caption_scan"]["cues_checked"], 8)
+        self.assertIn("Still plus one gram per deciliter.", (build.OUT / "transcript.md").read_text())
+        for suffix in ("srt", "vtt"):
+            subtitle = (build.OUT / f"{build.NAME}.{suffix}").read_text()
+            self.assertIn("Still +1 g/dL.", subtitle)
+            self.assertNotIn("Still plus one gram per deciliter.", subtitle)
         manifest = build.OUT / "SHA256SUMS"
         checksums = manifest.read_bytes()
         self.assertEqual(len(checksums.splitlines()), 10)
@@ -284,8 +325,8 @@ class DeliveryVerificationTests(unittest.TestCase):
         editorial = build.read_json(build.OUT / "verification.json")["editorial_timing"]
         self.assertEqual(editorial["runtime_seconds"], 10.5)
         sequence = editorial["opening_sequence"]
-        self.assertEqual(sequence["observed-followup"]["reveal_seconds"], 0)
-        self.assertEqual(sequence["adjusted-contrast"], {
+        self.assertEqual(sequence["equal-baseline-question"]["reveal_seconds"], 0)
+        self.assertEqual(sequence["unchanged-plus-one"], {
             "speech_start_seconds": 8.9, "speech_end_seconds": 9.9, "reveal_seconds": 9.05,
         })
 

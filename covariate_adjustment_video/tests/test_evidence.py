@@ -13,6 +13,7 @@ EVIDENCE = PROJECT / "evidence" / "6acde80"
 SIX = PROJECT / "evidence" / "six-chapter"
 FIVE = PROJECT / "evidence" / "intuition-first"
 SIGNPOSTED = PROJECT / "evidence" / "signposted"
+BALANCED = PROJECT / "evidence" / "equal-baseline"
 
 
 def read_json(name):
@@ -118,24 +119,47 @@ class ReviewedFilmEvidence(unittest.TestCase):
     def test_archived_five_sequence_opening(self):
         self.check_five_sequence_opening(FIVE)
 
-    def test_revised_release_contains_the_reviewed_questions_and_teaching_materials(self):
+    def test_archived_signposted_release_and_questions(self):
         self.check_five_sequence_opening(SIGNPOSTED)
         release = json.loads((SIGNPOSTED / "release.json").read_text())
         archived = json.loads((FIVE / "release.json").read_text())
         self.assertEqual(release["preceding_duration_seconds"], archived["duration_seconds"])
         self.assertNotEqual(release["clean_mp4_sha256"], archived["clean_mp4_sha256"])
-        for name in ("COMPANION.md", "LEARNER-PILOT.md"):
-            self.assertEqual((PROJECT / name).read_bytes(), (SIGNPOSTED / name).read_bytes())
         learner_pilot = (SIGNPOSTED / "LEARNER-PILOT.md").read_text()
         for prompt in ("Why did the film start with hemoglobin?",
                        "Which effect can the final trial rule out, and which effects remain possible?"):
             self.assertIn(prompt, learner_pilot)
-        titles = [row["title"] for row in json.loads((SIGNPOSTED / "chapters.json").read_text())]
+
+    def test_equal_baseline_release_tracks_the_new_opening_and_sources(self):
+        report = self.check_installed_release(BALANCED)
+        self.assertLessEqual(170, report["duration"])
+        self.assertLessEqual(report["duration"], 180)
+        self.assertEqual(report["chapters"], 5)
+        opening = report["editorial_timing"]["opening_sequence"]
+        for mark in ("equal-baseline-question", "equal-baseline-means"):
+            self.assertEqual(opening[mark]["reveal_seconds"], 0)
+        for mark, limit in (("raw-plus-one", 12), ("unchanged-plus-one", 32)):
+            self.assertLessEqual(opening[mark]["speech_end_seconds"], limit)
+            self.assertLessEqual(opening[mark]["reveal_seconds"], limit)
+        self.assertLess(opening["both-arms-recentered"]["reveal_seconds"],
+                        opening["within-arm-spread-contracts"]["reveal_seconds"])
+        fixtures = json.loads((BALANCED / "statistical-oracle.json").read_text())["balanced_opening"]
+        self.assertEqual(fixtures["arm_mean_forecasts"], [7.75, 7.75])
+        self.assertEqual(fixtures["six_draw_exact_variances"], ["5/12", "1/30"])
+        self.assertEqual(fixtures["one_draw_estimated_variances"], ["5/8", "1/20"])
+        for name in ("COMPANION.md", "LEARNER-PILOT.md"):
+            self.assertEqual((PROJECT / name).read_bytes(), (BALANCED / name).read_bytes())
+        pilot = (BALANCED / "LEARNER-PILOT.md").read_text()
+        for prompt in ("Why did the film start with hemoglobin?",
+                       "If both groups have the same average baseline risk, how can adjustment leave the estimate unchanged and still improve precision?",
+                       "Which effect can the final trial rule out, and which effects remain possible?"):
+            self.assertIn(prompt, pilot)
+        titles = [row["title"] for row in json.loads((BALANCED / "chapters.json").read_text())]
         self.assertEqual(titles, [row["title"] for row in json.loads((PROJECT / "chapters.json").read_text())])
 
     def test_report_links_resolve_without_the_build_directory(self):
         for doc in (PROJECT / "VERIFICATION.md", PROJECT / "VERIFICATION-4m33.md", PROJECT / "VERIFICATION-6m35.md",
-                    PROJECT / "VERIFICATION-8m05.md", EVIDENCE / "README.md"):
+                    PROJECT / "VERIFICATION-8m05.md", PROJECT / "VERIFICATION-signposted.md", EVIDENCE / "README.md"):
             for link in re.findall(r"\[[^\]]*\]\(([^)]+)\)", doc.read_text(encoding="utf-8")):
                 url = urlsplit(link)
                 if url.scheme or not url.path:

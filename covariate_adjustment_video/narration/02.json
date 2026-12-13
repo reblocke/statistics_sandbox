@@ -1,48 +1,52 @@
 {
-  "title": "Could a bad forecast bias the comparison?",
+  "title": "Why can we subtract a forecast gap?",
   "beats": [
     {
-      "id": "fixed",
+      "id": "draw",
+      "hold": 0.08,
       "cues": [
-        "Could a bad forecast bias the comparison?",
-        "Hide the outcomes."
-      ]
-    },
-    {
-      "id": "first",
-      "cues": [
-        "With A and B treated, the gap is minus one."
+        {
+          "spoken": "Why subtract a gap in a fixed forecast that can be wrong?",
+          "caption": "Why subtract the gap in a fixed, imperfect forecast?"
+        },
+        {
+          "spoken": "In a new draw, treating A and B puts the forecast gap at minus one.",
+          "caption": "In a new draw with AB treated, the forecast gap is −1."
+        }
       ]
     },
     {
       "id": "reverse",
+      "hold": 0.12,
       "cues": [
-        "Reverse their assignments. The forecast gap becomes plus one."
+        {
+          "spoken": "Flip the groups and the gap is plus one.",
+          "caption": "Reverse the groups and the gap is +1."
+        }
       ]
     },
     {
-      "id": "pairs",
+      "id": "cancel",
+      "hold": 0.3,
       "cues": [
-        "Both draws are equally likely. The other pairs cancel too."
+        {
+          "spoken": "Every draw and its reverse are equally likely, so the gaps average zero.",
+          "caption": "Equally likely reverse draws give a mean gap of 0."
+        }
       ]
     },
     {
-      "id": "arbitrary",
+      "id": "preserve",
+      "hold": 0.46,
       "cues": [
-        "Even arbitrary fixed scores give a group difference averaging zero."
-      ]
-    },
-    {
-      "id": "mean",
-      "cues": [
-        "Across randomizations, the observed difference averages to the true effect",
-        "in these four patients."
-      ]
-    },
-    {
-      "id": "subtract",
-      "cues": [
-        "Subtracting a fixed multiple of a zero-average gap preserves that mean."
+        {
+          "spoken": "Randomization centers the raw estimate on the true cohort effect.",
+          "caption": "The raw estimate averages to the true cohort effect."
+        },
+        {
+          "spoken": "Subtract a fixed multiple of that zero-mean gap, and it stays there.",
+          "caption": "Subtracting a fixed multiple of that gap keeps the same mean."
+        }
       ]
     }
   ]

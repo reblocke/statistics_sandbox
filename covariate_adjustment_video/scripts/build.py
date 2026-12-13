@@ -29,6 +29,8 @@ ROOT = Path(__file__).resolve().parents[1]
 BUILD = Path(os.environ.get("CA_BUILD_DIR", ROOT / "build")).resolve()
 FPS = 30
 REQUIRED_CHAPTERS = 5
+MIN_RUNTIME_SECONDS = 170
+MAX_RUNTIME_SECONDS = 180
 SAMPLE_RATE = 48_000
 FRAME_SAMPLES = SAMPLE_RATE // FPS
 MAX_LINES = 2
@@ -137,6 +139,24 @@ def wrap(text):
     return [left, right]
 
 
+def authored_texts(cue):
+    """Return the spoken and displayed forms of an authored caption cue."""
+    if isinstance(cue, str):
+        spoken = caption = cue
+    elif isinstance(cue, dict) and set(cue) == {"spoken", "caption"}:
+        spoken, caption = cue["spoken"], cue["caption"]
+    else:
+        raise ValueError(f"Expected a cue string or one spoken/caption pair, got {cue!r}.")
+    if any(not isinstance(text, str) or not text or text != " ".join(text.split()) for text in (spoken, caption)):
+        raise ValueError(f"Empty cue or unintended whitespace: {cue!r}")
+    return spoken, caption
+
+
+def caption_text(measured):
+    """Older receipts store a single verbatim string for speech and captions."""
+    return measured.get("caption", measured["text"])
+
+
 def narration(chapter, root=None):
     path = (ROOT if root is None else root) / "narration" / f"{chapter}.json"
     script = read_json(path)
@@ -151,10 +171,9 @@ def narration(chapter, root=None):
             raise ValueError(f"{path.name}: empty beat {beat['id']}")
         if not 0 <= beat.get("hold", 0.3) <= 12:
             raise ValueError(f"{path.name}: invalid hold for {beat['id']}")
-        for text in beat["cues"]:
-            if not text or text != " ".join(text.split()):
-                raise ValueError(f"{path.name}: empty cue or unintended whitespace: {text!r}")
-            wrap(text)
+        for cue in beat["cues"]:
+            _, caption = authored_texts(cue)
+            wrap(caption)
     return script
 
 
@@ -223,7 +242,7 @@ def decode_pcm(path, *, tempo=1):
     )
 
 
-def spoken_clip(text, temporary, voice, rate, pace, recording):
+def spoken_clip(text, temporary, voice, rate, pace, recording, *, caption):
     if recording is None:
         source = temporary / "phrase.wav"
         source.unlink(missing_ok=True)
@@ -234,10 +253,11 @@ def spoken_clip(text, temporary, voice, rate, pace, recording):
     base_tempo = pace if recording is None else 1
     pcm = decode_pcm(source, tempo=base_tempo)
     first, last = speech_bounds(pcm)
-    target = min(5.84, max(0.86, len(text) / MAX_RATE + 0.01))
+    target = min(5.84, max(0.86, len(caption) / MAX_RATE + 0.01))
     speech_seconds = (last - first) / SAMPLE_RATE
     if speech_seconds > 5.88 or speech_seconds < target - 0.14:
-        tempo = min(2.0, max(0.5, base_tempo * speech_seconds / target))
+        desired = 5.84 if speech_seconds > 5.88 else target
+        tempo = min(2.0, max(0.5, base_tempo * speech_seconds / desired))
         pcm = decode_pcm(source, tempo=tempo)
         first, last = speech_bounds(pcm)
     handle = round(0.06 * SAMPLE_RATE)
@@ -259,7 +279,7 @@ def build_audio(chapter, args):
             for beat in script["beats"] for cue_index, _ in enumerate(beat["cues"], start=1)
         ]
     algorithm = tuple(inspect.getsource(function) for function in (
-        build_audio, decode_pcm, speech_bounds, spoken_clip
+        build_audio, decode_pcm, speech_bounds, spoken_clip, authored_texts
     ))
     key = digest([source, *(recordings or [])], algorithm,
                  args.voice, args.rate, args.tempo, os.uname().release, SAMPLE_RATE, FPS)
@@ -267,14 +287,20 @@ def build_audio(chapter, args):
         cached = read_json(time_path)
     except (FileNotFoundError, json.JSONDecodeError):
         cached = {}
-    if isinstance(cached, dict) and cached.get("source") == key and audio_matches_receipt(audio_path, cached):
-        for beat in cached["beats"]:
-            for cue in beat["cues"]:
-                cue["lines"] = wrap(cue["text"])
-        if cached != read_json(time_path):
-            write_json(time_path, cached)
-        print(f"CA-{chapter} audio cache hit", flush=True)
-        return cached
+    if (isinstance(cached, dict) and cached.get("source") == key and cached.get("chapter") == chapter
+            and audio_matches_receipt(audio_path, cached)):
+        try:
+            for beat in cached["beats"]:
+                for cue in beat["cues"]:
+                    cue["lines"] = wrap(caption_text(cue))
+            check_frame_timing([cached])
+        except (KeyError, TypeError, ValueError):
+            pass  # Regenerate timing that no longer describes the authored speech or captions.
+        else:
+            if cached != read_json(time_path):
+                write_json(time_path, cached)
+            print(f"CA-{chapter} audio cache hit", flush=True)
+            return cached
     if recordings is None and shutil.which("say") is None:
         raise RuntimeError("Install a local macOS say voice or supply --recordings.")
     pcm = bytearray(silence(0.12))
@@ -284,16 +310,17 @@ def build_audio(chapter, args):
         for beat in script["beats"]:
             start_time = len(pcm) / 2 / SAMPLE_RATE
             cues = []
-            for text in beat["cues"]:
+            for authored in beat["cues"]:
+                text, caption = authored_texts(authored)
                 recording = recordings[clip_index] if recordings else None
                 clip, first, last = spoken_clip(
-                    text, Path(temporary), args.voice, args.rate, args.tempo, recording
+                    text, Path(temporary), args.voice, args.rate, args.tempo, recording, caption=caption
                 )
                 prefix = len(pcm) // 2
                 speech_start = (prefix + first) / SAMPLE_RATE
                 speech_end = (prefix + last) / SAMPLE_RATE
                 caption_start = speech_start - min(0.065, first / SAMPLE_RATE)
-                caption_duration = max(1.0, len(text) / MAX_RATE, speech_end + 0.045 - caption_start)
+                caption_duration = max(1.0, len(caption) / MAX_RATE, speech_end + 0.045 - caption_start)
                 caption_end = caption_start + caption_duration
                 if caption_duration > 6.0 or caption_end - speech_end > 0.20:
                     raise ValueError(
@@ -303,7 +330,7 @@ def build_audio(chapter, args):
                 cues.append(
                     {"start": round(caption_start, 6), "end": round(caption_end, 6),
                      "speech_start": round(speech_start, 6), "speech_end": round(speech_end, 6),
-                     "text": text, "lines": wrap(text)}
+                     "text": text, "lines": wrap(caption), **({"caption": caption} if text != caption else {})}
                 )
                 pcm.extend(clip)
                 gap = 0.08 if text.endswith((".", "!", "?")) else 0.025
@@ -453,21 +480,22 @@ def check_marks(marks, duration):
 NO_RENDER_YET = object()
 
 
-ARCHIVED_CUTS = {5: "intuition-first", 6: "six-chapter", 7: "6acde80"}
+ARCHIVED_CUTS = {"signposted": 5, "intuition-first": 5, "six-chapter": 6, "6acde80": 7}
 
 
-def archived_chapter_index(count):
-    return read_json(ROOT / "evidence" / ARCHIVED_CUTS[count] / "chapters.json")
+def archived_chapter_index(edition):
+    return read_json(ROOT / "evidence" / edition / "chapters.json")
 
 
 def archived_edition(receipts):
     """An older time allowance belongs only to its published chapter manifest."""
-    count = len(receipts)
-    if count not in ARCHIVED_CUTS:
-        return None
     actual = [(row.get("chapter"), row.get("title")) for row in receipts]
-    expected = [(row["chapter"], row["title"]) for row in archived_chapter_index(count)]
-    return count if actual == expected else None
+    for edition, count in ARCHIVED_CUTS.items():
+        if count == len(receipts):
+            expected = [(row["chapter"], row["title"]) for row in archived_chapter_index(edition)]
+            if actual == expected:
+                return edition
+    return None
 
 
 def opening_cue(opening, beat_id, cue_index):
@@ -517,7 +545,7 @@ INTUITION_FIRST_OPENING = (
     *RESIDUAL_SEQUENCE,
 )
 
-OPENING_SEQUENCE = (
+SIGNPOSTED_OPENING = (
     ("observed-followup", "followup", 0),
     ("precision-purpose", "followup", 0),
     ("baseline-and-followup", "baseline", 0),
@@ -526,13 +554,26 @@ OPENING_SEQUENCE = (
 )
 
 
-def opening_recentering(opening, marks, *, archived=False):
-    """Check when the patient observations, residuals, and then the comparison become available."""
+OPENING_SEQUENCE = (
+    ("equal-baseline-question", "balanced", 0),
+    ("equal-baseline-means", "balanced", 0),
+    ("observed-arm-means", "observed", 0),
+    ("raw-plus-one", "observed", 0),
+    ("prespecified-forecast", "forecast", 0),
+    ("treated-residuals", "recenter", 0),
+    ("control-residuals", "recenter", 1),
+    ("both-arms-recentered", "recenter", 1),
+    ("within-arm-spread-contracts", "spread", 0),
+    ("unchanged-plus-one", "spread", 1),
+)
+
+
+def measured_opening(opening, marks, mapping, first_frame):
     duration = opening["frames"] / FPS
     sequence = {}
     previous_cue = None
     previous_end = 0
-    for name, beat, i in (INTUITION_FIRST_OPENING if archived else OPENING_SEQUENCE):
+    for name, beat, i in mapping:
         cue = opening_cue(opening, beat, i)
         times = [cue.get(key) for key in ("speech_start", "speech_end", "start", "end")]
         if any(type(t) not in (float, int) or not 0 <= t <= duration for t in times):
@@ -544,12 +585,19 @@ def opening_recentering(opening, marks, *, archived=False):
         reveal = None
         if marks is not NO_RENDER_YET:
             reveal = opening_mark(marks, name)
-            if name in ("observed-followup", "precision-purpose"):
+            if name in first_frame:
                 if reveal != 0:
                     raise ValueError(f"CA-01 must show {name} at frame zero.")
             elif not caption_start - 1 / FPS <= reveal <= caption_end + 1 / FPS:
                 raise ValueError(f"CA-01 {name} reveal at {reveal:.3f} s falls outside its narration cue.")
         sequence[name] = {"speech_start_seconds": start, "speech_end_seconds": end, "reveal_seconds": reveal}
+    return sequence
+
+
+def opening_recentering(opening, marks, *, archived=False):
+    """Preserve the original five-chapter opening checks and report layout."""
+    sequence = measured_opening(opening, marks, INTUITION_FIRST_OPENING if archived else SIGNPOSTED_OPENING,
+                                {"observed-followup", "precision-purpose"})
     if sequence["adjusted-contrast"]["speech_end_seconds"] > 55:
         raise ValueError("CA-01 must finish speaking the adjusted contrast by 55 s.")
     if marks is not NO_RENDER_YET:
@@ -567,6 +615,30 @@ def opening_recentering(opening, marks, *, archived=False):
     return sequence
 
 
+def equal_baseline_opening(opening, marks):
+    sequence = measured_opening(opening, marks, OPENING_SEQUENCE, {"equal-baseline-question", "equal-baseline-means"})
+    for name, limit in (("raw-plus-one", 12), ("unchanged-plus-one", 32)):
+        event = sequence[name]
+        if event["speech_end_seconds"] > limit or (marks is not NO_RENDER_YET and event["reveal_seconds"] > limit):
+            raise ValueError(f"CA-01 must show and finish speaking {name} by {limit} s.")
+    if marks is not NO_RENDER_YET:
+        _, _, means, raw, forecast, treated, control, both, spread, adjusted = (
+            sequence[name]["reveal_seconds"] for name, _, _ in OPENING_SEQUENCE
+        )
+        if not 0 < means <= raw < forecast < treated < control <= both < spread <= adjusted:
+            raise ValueError("CA-01 must show the raw contrast, fixed forecast, both arms’ residuals, and unchanged contrast in order.")
+    return sequence
+
+
+def narration_pace(receipts):
+    cues = [cue for receipt in receipts for beat in receipt["beats"] for cue in beat["cues"]]
+    words = sum(len(cue["text"].split()) for cue in cues)
+    active_seconds = sum(cue["speech_end"] - cue["speech_start"] for cue in cues)
+    if active_seconds <= 0:
+        raise ValueError("No measured speech in this edition.")
+    return words, 60 * words / active_seconds
+
+
 def check_editorial_timing(receipts, marks=NO_RENDER_YET):
     """Apply the installed edition's runtime, opening picture and narration deadlines."""
     if not receipts or not all(isinstance(receipt, dict) for receipt in receipts):
@@ -577,18 +649,26 @@ def check_editorial_timing(receipts, marks=NO_RENDER_YET):
     if any(type(count) is not int or count <= 0 for count in counts):
         raise ValueError("Expected a positive integer frame count for every chapter.")
     previous = archived_edition(receipts)
-    limit = {6: 405, 7: 525}.get(previous, 300)
+    limit = {"signposted": 300, "intuition-first": 300, "six-chapter": 405, "6acde80": 525}.get(previous, MAX_RUNTIME_SECONDS)
     frames = sum(counts)
     if frames > limit * FPS:
         raise ValueError(f"Film runs {frames / FPS:.3f} s, exceeding {limit // 60}:{limit % 60:02} ({limit} s).")
     if not previous and len(receipts) != REQUIRED_CHAPTERS:
         raise ValueError(f"The current cut requires {REQUIRED_CHAPTERS} chapters, found {len(receipts)}.")
+    if previous is None and frames < MIN_RUNTIME_SECONDS * FPS:
+        raise ValueError(f"The current cut runs {frames / FPS:.3f} s, below {MIN_RUNTIME_SECONDS} s.")
     if marks is not NO_RENDER_YET:
         check_marks(marks, counts[0] / FPS)
-    if previous in (None, 5):
+    if previous is None:
+        sequence = equal_baseline_opening(receipts[0], marks)
+        _, wpm = narration_pace(receipts)
+        if not 205 <= wpm <= 225:
+            raise ValueError(f"The current cut requires 205–225 active speech WPM, measured {wpm:.2f}.")
+        return {"runtime_seconds": frames / FPS, "opening_sequence": sequence}
+    if previous in ("signposted", "intuition-first"):
         return {"runtime_seconds": frames / FPS,
-                "opening_sequence": opening_recentering(receipts[0], marks, archived=previous == 5)}
-    if previous == 7:
+                "opening_sequence": opening_recentering(receipts[0], marks, archived=previous == "intuition-first")}
+    if previous == "6acde80":
         result = opening_estimate_timing(receipts[0], marks, beat_id="correction", cue_index=1,
                                          mark_name="adjusted-estimate", speech_limit=30, visual_limit=30)
         return {"runtime_seconds": frames / FPS, "opening_speech_end_seconds": result["speech_end_seconds"],
@@ -923,7 +1003,7 @@ def assemble(*, decode=False):
         opening_marks = render_marks("01", "final").name
         check_editorial_timing(receipts, read_json(inputs / "marks" / opening_marks))
         companion_hashes = {}
-        if archived_edition(receipts) != 7:
+        if archived_edition(receipts) != "6acde80":
             for name in COMPANIONS:
                 shutil.copyfile(ROOT / name, candidate / name)
                 companion_hashes[name] = file_sha256(candidate / name)
@@ -953,21 +1033,22 @@ def check_frame_timing(receipts, root=None):
         for authored, measured in zip(script["beats"], receipt["beats"]):
             if not previous <= measured["start"] < measured["end"] <= receipt["duration"] + 1e-6:
                 raise ValueError(f"CA-{chapter}: invalid start/end for {measured['id']}")
-            if authored["cues"] != [cue["text"] for cue in measured["cues"]]:
-                raise ValueError(f"CA-{chapter}: caption text differs from narration.")
+            if ([authored_texts(cue) for cue in authored["cues"]]
+                    != [(cue["text"], caption_text(cue)) for cue in measured["cues"]]):
+                raise ValueError(f"CA-{chapter}: spoken or caption text differs from the authored cue.")
             previous = measured["start"]
             for cue in measured["cues"]:
                 length = cue["end"] - cue["start"]
                 safe_shape = len(cue["lines"]) <= MAX_LINES and max(map(len, cue["lines"])) <= MAX_LINE
                 if not previous <= cue["start"] < cue["end"] <= measured["end"]:
                     raise ValueError(f"CA-{chapter}: cues overlap or fall outside the beat.")
-                if not safe_shape or not 0.9999 <= length <= 6.0001 or len(cue["text"]) / length > 17.001:
+                if not safe_shape or not 0.9999 <= length <= 6.0001 or len(caption_text(cue)) / length > 17.001:
                     raise ValueError(f"CA-{chapter}: caption bounds failed for {cue['text']!r}")
                 if not (abs(cue["start"] - cue["speech_start"]) <= 0.20
                         and abs(cue["end"] - cue["speech_end"]) <= 0.20):
                     raise ValueError(f"CA-{chapter}: caption is out of sync with measured speech.")
-                if " ".join(cue["lines"]) != cue["text"]:
-                    raise ValueError(f"CA-{chapter}: caption wrapping changed the spoken text.")
+                if " ".join(cue["lines"]) != caption_text(cue):
+                    raise ValueError(f"CA-{chapter}: caption wrapping changed the displayed text.")
                 previous = cue["end"]
             hold = measured["end"] - measured["cues"][-1]["speech_end"]
             if hold + 1e-6 < authored.get("hold", 0.3):
@@ -1086,7 +1167,7 @@ def verify_candidate(output, *, decode):
         raise ValueError("Retained verification inputs differ from the assembled release.")
     receipts = measured_chapters(inputs)
     companions = {}
-    if archived_edition(receipts) != 7:
+    if archived_edition(receipts) != "6acde80":
         for name in COMPANIONS:
             if not (output / name).is_file() or (output / name).stat().st_size == 0:
                 raise ValueError(f"Missing or empty companion document: {name}")
@@ -1152,16 +1233,15 @@ def verify_candidate(output, *, decode):
             raise ValueError(f"Final WAV/AAC clipping or silence: {loudness}")
     else:
         loudness = None
-    spoken_words = sum(len(cue["text"].split()) for cue in cues)
-    active_seconds = sum(cue["speech_end"] - cue["speech_start"] for cue in cues)
+    spoken_words, active_wpm = narration_pace(receipts)
     report = {
         "duration": frame_count / FPS,
         "editorial_timing": editorial,
         "verification_inputs_sha256": file_sha256(inputs / "hashes.json"),
         "chapters": len(receipts), "cues": len(cues), "decoded": decoded,
-        "spoken_words": spoken_words, "active_speech_wpm": round(60 * spoken_words / active_seconds, 1),
+        "spoken_words": spoken_words, "active_speech_wpm": round(active_wpm, 1),
         "max_caption_characters_per_second": round(
-            max(len(cue["text"]) / (cue["end"] - cue["start"]) for cue in cues), 2
+            max(len(caption_text(cue)) / (cue["end"] - cue["start"]) for cue in cues), 2
         ),
         "captioned_and_clean_audio_fingerprint": audio_fingerprints[0].decode().strip(),
         "burned_caption_scan": caption_check,
@@ -1197,9 +1277,9 @@ def verify(*, decode=False):
 
 def audio_options(parser):
     parser.add_argument("--voice", default=os.environ.get("CA_VOICE", "Samantha"))
-    parser.add_argument("--rate", type=int, default=137, help="Requested backend speech rate")
-    parser.add_argument("--tempo", type=float, default=0.84,
-                        help="Pitch-preserving correction for local speech pacing (default .84)")
+    parser.add_argument("--rate", type=int, default=200, help="Requested backend speech rate (default 200 wpm)")
+    parser.add_argument("--tempo", type=float, default=1.10,
+                        help="Pitch-preserving correction for local speech pacing (default 1.10)")
     parser.add_argument("--jobs", type=int, default=2, help="Parallel chapters (default 2)")
     parser.add_argument("--recordings", type=Path, help="Directory of chapter/beat-id-NN.wav files")
 

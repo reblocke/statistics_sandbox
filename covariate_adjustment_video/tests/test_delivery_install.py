@@ -55,11 +55,11 @@ class DeliveryInstallTests(unittest.TestCase):
 
     def test_full_build_rejects_slow_audio_before_rendering(self):
         args = SimpleNamespace(command="build", jobs=1, rate=137, tempo=0.84, decode=True)
-        receipt = {"chapter": "01", "frames": 300 * build.FPS + 1}
+        receipt = {"chapter": "01", "frames": 180 * build.FPS + 1}
         with (patch.object(build, "build_audio"), patch.object(build, "render_video") as render,
               patch.object(build, "assemble") as assemble,
               patch.object(build, "measured_chapters", return_value=[receipt])):
-            with self.assertRaisesRegex(ValueError, "5:00"):
+            with self.assertRaisesRegex(ValueError, "3:00"):
                 build.run_command(args, argparse.ArgumentParser())
         render.assert_not_called()
         assemble.assert_not_called()

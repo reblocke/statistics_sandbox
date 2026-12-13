@@ -1,284 +1,262 @@
-"""A patient's observed hemoglobin and the forecast fixed before assignment."""
+"""Patient-level adjustment in one balanced draw, followed by a different draw."""
 
-from manim import Dot, FadeIn, FadeOut, Indicate, PI, RIGHT, Square, Transform, TransformFromCopy, VGroup
+from manim import Dot, FadeIn, FadeOut, PI, RIGHT, Square, TransformFromCopy, VGroup
 
 from covariate_adjustment.statistics import enumerate_assignments, evaluate, pair_allocations, trial
 from covariate_adjustment.style import (
-    ADJUSTED, BG, BORDER, CONTROL, FORECAST, INK, LEFT_EDGE, MUTED, RAW, RIGHT_EDGE,
-    TREATMENT, TRUTH, DifferenceAxis, NarratedScene, fmt, label, line, p,
+    ADJUSTED, BG, CONTROL, FORECAST, INK, LEFT_EDGE, MUTED, RAW, RIGHT_EDGE, TREATMENT, TRUTH,
+    ArmPanel, DifferenceAxis, NarratedScene, PatientCard, assignment_slots, fmt, label, line, p,
 )
 
 
-# Both plots use exactly the same physical distance per g/dL. Moving one patient's
-# path is a translation: the original absolute values and path length stay visible.
-UNITS_PER_G_DL = 1.90
-RESIDUAL_ZERO = 3.28
-ROW_HEIGHTS = (1.71, 0.93, -0.10, -0.88)
-WORKED_EXAMPLE = "Worked example · Transfusion · Hemoglobin (g/dL)"
+# Absolute measurements and residuals cover the same distance per g/dL.
+SCALE = 1.65
+ZERO = 3.46
+ARM_Y = (2.17, 0.39)
+PATIENT_Y = (1.64, 0.98, -0.15, -0.81)
 
 
 def absolute_x(value):
-    return -4.42 + (float(value) - 7.0) * UNITS_PER_G_DL
+    return -4.92 + (float(value) - 7) * SCALE
+
+
+def residual_x(value):
+    return ZERO + float(value) * SCALE
 
 
 def observed_point(treated, x, y):
-    if treated:
-        point = Square(side_length=0.175, stroke_width=1, color=TREATMENT, fill_opacity=1)
-    else:
-        point = Dot(radius=0.092, color=RAW)
+    point = (Square(side_length=0.16, color=TREATMENT, fill_opacity=1, stroke_width=1)
+             if treated else Dot(radius=0.086, color=RAW))
     return point.move_to(p(x, y))
 
 
 def forecast_point(x, y):
-    return (Square(side_length=0.135, stroke_width=2.5, color=FORECAST)
+    return (Square(side_length=0.13, stroke_width=2.5, color=FORECAST)
             .rotate(PI / 4).set_fill(BG, opacity=1).move_to(p(x, y)))
 
 
-def context_label(words):
-    return label(words, LEFT_EDGE, 3.48, 31, MUTED, align="left")
+def heading(title):
+    units = label("Hemoglobin (g/dL)", RIGHT_EDGE, 3.55, 26, MUTED, align="right")
+    question = label(title, LEFT_EDGE, 3.54, 34, INK, bold=True, align="left")
+    available = units.get_left()[0] - 0.38 - LEFT_EDGE
+    if question.width > available:
+        question.scale_to_fit_width(available)
+        question.move_to(p(LEFT_EDGE + question.width / 2, 3.54))
+    return VGroup(question, units, line(LEFT_EDGE, 3.14, RIGHT_EDGE, 3.14))
 
 
-def panel_dividers():
-    return VGroup(line(LEFT_EDGE, 3.13, RIGHT_EDGE, 3.13),
-                  line(0.12, 2.82, 0.12, -1.79))
+def range_bar(values, mapping, y, color):
+    low, high = mapping(min(values)), mapping(max(values))
+    return VGroup(line(low, y, high, y, color, 3.5),
+                  *(line(x, y - 0.07, x, y + 0.07, color, 3.5) for x in (low, high)))
 
 
 class Measurements:
-    """The same four patient rows for observed, forecast and recentered readings."""
-
     def __init__(self):
         self.people = trial()
-        self.row = evaluate(self.people, "AB")
-        self.ys = {person.id: y for person, y in zip(self.people, ROW_HEIGHTS)}
-        self.arms = VGroup(
-            label("■  Transfusion", LEFT_EDGE, 2.19, 29, TREATMENT, align="left", bold=True),
-            label("●  Usual care", LEFT_EDGE, 0.40, 29, CONTROL, align="left", bold=True),
-        )
-        self.names = VGroup(*(label(person.id, -6.02, self.ys[person.id], 36, INK, bold=True)
-                              for person in self.people))
-        self.axis = DifferenceAxis(6.65, 8.75, (7, 7.5, 8, 8.5), -1.32,
-                                   left=absolute_x(6.65), right=absolute_x(8.75))
-        self.follow_heading = label("Follow-up", LEFT_EDGE, 2.74, 36, RAW, align="left", bold=True)
-        self.combined_heading = VGroup(
-            forecast_point(-6.18, 2.74),
-            label("Baseline", -5.93, 2.74, 31, FORECAST, align="left"),
-            observed_point(True, -3.66, 2.74), observed_point(False, -3.37, 2.74),
-            label("Follow-up", -3.14, 2.74, 31, RAW, align="left"),
-        )
-        self.outcomes, self.starts, self.paths = {}, {}, {}
-        self.outcome_labels, self.baseline_labels = VGroup(), VGroup()
+        self.row = evaluate(self.people, "AD")
+        self.groups = self.row.treated, self.row.control
+        self.ys = dict(zip((*self.row.treated, *self.row.control), PATIENT_Y, strict=True))
+        self.residuals = {p.id: self.row.observed[p.id] - p.baseline for p in self.people}
+        self.starts, self.ends, self.paths = {}, {}, {}
+        self.start_labels, self.end_labels = VGroup(), VGroup()
         for person in self.people:
-            key, baseline = person.id, person.baseline
-            followup = self.row.observed[key]
-            x0, x1, y = absolute_x(baseline), absolute_x(followup), self.ys[key]
-            side = 1 if followup >= baseline else -1
-            self.outcomes[key] = observed_point(key in self.row.treated, x1, y)
+            key = person.id
+            x0, x1 = absolute_x(person.baseline), absolute_x(self.row.observed[key])
+            y, side = self.ys[key], 1 if self.residuals[key] >= 0 else -1
             self.starts[key] = forecast_point(x0, y)
-            self.paths[key] = line(x0, y, x1, y, FORECAST, 3)
-            self.outcome_labels.add(label(fmt(followup), x1 + side * 0.17, y,
-                                          31, RAW, align="left" if side == 1 else "right"))
-            self.baseline_labels.add(label(fmt(baseline), x0 - side * 0.17, y,
-                                           31, FORECAST, align="right" if side == 1 else "left"))
+            self.ends[key] = observed_point(key in self.row.treated, x1, y)
+            self.paths[key] = line(x0, y, x1, y, FORECAST, 2.7)
+            self.start_labels.add(label(fmt(person.baseline), x0 - 0.16 * side, y, 29, FORECAST,
+                                        align="right" if side == 1 else "left"))
+            self.end_labels.add(label(fmt(self.row.observed[key]), x1 + 0.15 * side, y, 29, RAW,
+                                      align="left" if side == 1 else "right"))
 
-    def observed(self):
-        return VGroup(self.arms, self.names, self.axis, self.outcome_labels, *self.outcomes.values())
-
-    def show_baseline(self, scene):
-        scene.play(FadeOut(self.follow_heading), FadeIn(self.combined_heading),
-                   *(FadeIn(m) for m in (*self.paths.values(), *self.starts.values(), self.baseline_labels)),
-                   run_time=0.66)
-        # Endpoints remain on top when the connecting segment is very short.
-        scene.bring_to_front(*self.outcomes.values(), *self.starts.values())
-
-    def translate(self, scene, keys, duration, *alongside):
-        copies, labels, movements = [], [], []
-        for key in keys:
-            person = next(person for person in self.people if person.id == key)
-            residual = self.row.observed[key] - person.baseline
-            path = VGroup(self.paths[key].copy(), self.starts[key].copy(), self.outcomes[key].copy())
-            dx = RESIDUAL_ZERO - absolute_x(person.baseline)
-            copies.append(path)
-            movements.append(path.animate.shift(dx * RIGHT))
-            side = 1 if residual >= 0 else -1
-            x = RESIDUAL_ZERO + float(residual) * UNITS_PER_G_DL
-            labels.append(label(fmt(residual, 1, signed=True), x + side * 0.16, self.ys[key],
-                                32, TREATMENT if key in self.row.treated else RAW,
+    def move_paths(self, scene, group):
+        paths, moves, labels = [], [], []
+        for key in group:
+            path = VGroup(self.paths[key].copy(), self.starts[key].copy(), self.ends[key].copy())
+            delta = ZERO - self.starts[key].get_center()[0]
+            paths.append(path)
+            moves.append(path.animate.shift(delta * RIGHT))
+            value = self.residuals[key]
+            side = 1 if value >= 0 else -1
+            labels.append(label(fmt(value, 1, signed=True), residual_x(value) + 0.15 * side,
+                                self.ys[key], 31, TREATMENT if key in self.row.treated else RAW,
                                 align="left" if side == 1 else "right"))
-        scene.add(*copies)
-        scene.play(*movements, *alongside, run_time=duration)
-        scene.show(*labels, duration=0.23)
+        scene.add(*paths)
+        scene.play(*moves, run_time=1.08)
+        scene.show(*labels, duration=0.20)
 
 
-def mean_column(x, title, means, difference, color):
-    return VGroup(label(title, x, 2.13, 28, color),
-                  *(label(fmt(value, 2), x, y, 43, color, bold=True)
-                    for value, y in zip(means, (1.43, 0.57))),
-                  label(fmt(difference, 2, signed=True), x, -0.64, 40, color, bold=True))
+def mean_column(title, x, values, color):
+    return VGroup(label(title, x, 2.06, 28, color),
+                  *(label(fmt(v, 2), x, y, 42, color, bold=True)
+                    for v, y in zip(values, (1.25, 0.43))))
 
 
 class ClinicalIntuition(NarratedScene):
     number = "01"
 
     def chapter(self):
-        panel = Measurements()
-        row = panel.row
-        context = context_label(WORKED_EXAMPLE)
-        self.add(context, panel_dividers(), panel.observed(), panel.follow_heading)
-        table = VGroup(label("Arm means", 0.56, 2.74, 36, INK, align="left", bold=True),
-                       label("■  Transfusion", 0.55, 1.43, 27, TREATMENT, align="left"),
-                       label("●  Usual care", 0.55, 0.57, 27, CONTROL, align="left"),
-                       line(0.57, 0.01, 6.14, 0.01),
-                       label("Difference", 0.55, -0.64, 31, MUTED, align="left"))
-        observed = mean_column(5.57, "Follow-up", row.outcome_means, row.u, RAW)
-        question = label(self.timeline["title"], 0, -2.04, 33, INK, bold=True)
-        self.add(table, observed, question)
-        self.mark("precision-purpose")
-        self.mark("observed-followup")
+        data = Measurements()
+        row = data.row
+        arm_names = ("■  Transfusion", "●  Usual care")
+        colors = TREATMENT, CONTROL
+        left_groups = VGroup(*(label(name, LEFT_EDGE, y, 27, color, bold=True, align="left")
+                               for name, y, color in zip(arm_names, ARM_Y, colors)))
+        ids = VGroup(*(label(key, -6.13, y, 32, INK, bold=True) for key, y in data.ys.items()))
+        axis = DifferenceAxis(6.8, 9.55, (7, 8, 9), -1.32,
+                              left=absolute_x(6.8), right=absolute_x(9.55))
+        baseline_key = VGroup(forecast_point(-6.18, 2.77),
+                              label("Baseline", -5.95, 2.77, 31, FORECAST, align="left"))
+        followup_key = VGroup(observed_point(True, -3.61, 2.77), observed_point(False, -3.34, 2.77),
+                              label("Follow-up", -3.13, 2.77, 31, RAW, align="left"))
+        table = VGroup(label("Arm means", 0.42, 2.76, 34, INK, bold=True, align="left"),
+                       *(label(name, 0.42, y, 27, color, align="left")
+                         for name, y, color in zip(arm_names, (1.25, 0.43), colors)))
+        baseline = mean_column("Baseline", 3.73, row.score_means, FORECAST)
+        measured = mean_column("Follow-up", 5.59, row.outcome_means, RAW)
+        example = label("Worked example · Four-patient transfusion trial", LEFT_EDGE, -2.09,
+                        31, MUTED, align="left")
+        chapter_heading = heading(self.timeline["title"])
+        self.add(chapter_heading, example, line(-0.05, 2.89, -0.05, -1.77),
+                 left_groups, ids, axis, baseline_key, *data.starts.values(), data.start_labels,
+                 table, baseline)
+        self.mark("equal-baseline-question")
+        self.mark("equal-baseline-means")
 
-        self.at("followup", 3)
-        bedside = label("Where did they start?", 0, -2.04, 36, INK, bold=True)
-        self.swap(question, bedside, duration=0.35)
-        self.at("baseline", offset=-0.37)
-        self.play(FadeOut(bedside), run_time=0.34)
-        self.at("baseline")
-        panel.show_baseline(self)
-        baseline = mean_column(3.78, "Baseline", row.score_means, row.d, FORECAST)
-        self.show(baseline, duration=0.33)
-        self.mark("baseline-and-followup")
-        self.at("forecast", 1)
-        self.play(Transform(baseline[0], label("Forecast", 3.78, 2.13, 28, FORECAST)), run_time=0.35)
-        self.mark("forecast-fixed-before-draw")
+        self.at("observed")
+        self.show(followup_key, *data.paths.values(), *data.ends.values(), data.end_labels, measured)
+        self.bring_to_front(*data.starts.values(), *data.ends.values())
+        self.mark("observed-arm-means")
+        contrast = VGroup(label("Transfusion minus usual care", LEFT_EDGE, -2.09, 30, MUTED, align="left"),
+                          label(f"{fmt(row.u, 2, signed=True)} g/dL", 0.35, -2.08, 36, INK,
+                                bold=True, align="left"))
+        self.remove(example)
+        self.show(contrast, duration=0.29)
+        self.mark("raw-plus-one")
 
-        self.at("distance")
-        axis = DifferenceAxis(-1.20, 1.20, (-1, -0.5, 0, 0.5, 1), -1.32,
-                              left=RESIDUAL_ZERO - 1.20 * UNITS_PER_G_DL,
-                              right=RESIDUAL_ZERO + 1.20 * UNITS_PER_G_DL)
-        heading = label("Follow-up minus forecast", 0.56, 2.74, 34, INK, align="left", bold=True)
-        zero_line = VGroup(*(line(RESIDUAL_ZERO, bottom, RESIDUAL_ZERO, top, FORECAST, 2.5,
-                                  dashed=True) for bottom, top in ((-1.31, 0.13), (0.67, 1.96))))
-        row_names = VGroup(*(label(person.id, 0.62, panel.ys[person.id], 32, MUTED, bold=True)
-                             for person in panel.people))
-        raw = label(f"Observed arm difference  {fmt(row.u, 2, signed=True)}", LEFT_EDGE, -2.10,
-                    31, RAW, align="left")
-        self.play(FadeOut(table), FadeOut(observed), FadeOut(baseline),
-                  FadeIn(axis), FadeIn(zero_line), FadeIn(row_names), FadeIn(heading), FadeIn(raw),
-                  run_time=0.52)
-        self.at("distance", 1)
-        method = context_label("Covariate adjustment · Transfusion · Hemoglobin (g/dL)")
-        self.remove(context)
-        self.add(method)
-        panel.translate(self, row.treated[:1], 1.00)
-        self.mark("covariate-adjustment-named")
-        self.mark("first-patient-recentered")
+        self.at("forecast")
+        table[0].become(label("Usual-care forecast", 0.42, 2.76, 32, FORECAST, bold=True, align="left"))
+        baseline[0].become(label("Forecast", 3.73, 2.06, 28, FORECAST))
+        self.mark("prespecified-forecast")
 
-        tr_mean, ctrl_mean = row.residual_means
-        self.at("treated")
-        panel.translate(self, row.treated[1:], 0.85)
-        tmean = label(f"■  Transfusion mean  {fmt(tr_mean, 2, signed=True)}", 0.55, 2.19,
-                      29, TREATMENT, align="left", bold=True)
-        self.show(tmean, duration=0.28)
-        self.mark("treated-recentered")
-
-        self.at("control")
-        panel.translate(self, row.control, 1.03)
-        self.mark("control-recentered")
+        right_names = VGroup(*(label(key, 0.39, y, 31, MUTED, bold=True) for key, y in data.ys.items()))
+        residual_panel = VGroup(
+            label("Follow-up minus forecast", 0.37, 2.77, 32, INK, bold=True, align="left"),
+            DifferenceAxis(-1.25, 1.25, (-1, 0, 1), -1.32, left=residual_x(-1.25), right=residual_x(1.25)),
+            *(line(ZERO, low, ZERO, high, FORECAST, 2, dashed=True)
+              for low, high in ((-1.30, 0.12), (0.66, 1.95))),
+            right_names,
+        )
+        self.at("recenter")
+        method = label("Covariate adjustment", LEFT_EDGE, 3.54, 34, INK, bold=True, align="left")
+        chapter_heading[0].become(method)
+        self.play(FadeOut(table), FadeOut(baseline), FadeOut(measured), run_time=0.16)
+        self.show(residual_panel, duration=0.20)
+        for index, group in enumerate(data.groups):
+            self.at("recenter", index, offset=0.38 if index == 0 else 0)
+            data.move_paths(self, group)
+            symbol = "■" if index == 0 else "●"
+            mean = label(f"{symbol}  Arm mean  {fmt(row.residual_means[index], 2, signed=True)}",
+                         0.38, ARM_Y[index], 27, colors[index], bold=True, align="left")
+            self.show(mean, duration=0.20)
+            self.mark(("treated-residuals", "control-residuals")[index])
         self.mark("both-arms-recentered")
-        self.at("control", 1)
-        cmean = label(f"●  Usual care mean  {fmt(ctrl_mean, 2, signed=True)}", 0.55, 0.40,
-                      29, CONTROL, align="left", bold=True)
-        self.show(cmean, duration=0.27)
-        self.mark("residual-arm-means")
 
-        self.at("adjusted")
-        answer = label(f"Adjusted difference  {fmt(row.v, 2, signed=True)}", 0.55, -2.10,
-                       34, ADJUSTED, align="left", bold=True)
-        self.play(Indicate(tmean, scale_factor=1.02, color=TREATMENT),
-                  Indicate(cmean, scale_factor=1.02, color=RAW), run_time=0.60)
-        self.show(answer, duration=0.30)
-        self.mark("adjusted-contrast")
-
-
-def gap_point(axis, row, value_y):
-    x = axis.x(row.d)
-    return VGroup(forecast_point(x, axis.y),
-                  label("".join(row.treated) + " treated", x, value_y + 0.45, 29, MUTED),
-                  label(fmt(row.d, 1, signed=True), x, value_y, 41, FORECAST, bold=True))
+        self.at("spread")
+        raw_bars, adjusted_bars, raw_labels, adjusted_labels = [], [], [], []
+        for i, group in enumerate(data.groups):
+            raw = [row.observed[key] for key in group]
+            adjusted = [data.residuals[key] for key in group]
+            y = sum(data.ys[key] for key in group) / len(group)
+            raw_bars.append(range_bar(raw, absolute_x, y, RAW))
+            adjusted_bars.append(range_bar(adjusted, residual_x, y, ADJUSTED))
+            raw_labels.append(label(f"Range {fmt(max(raw) - min(raw))}", -0.36, ARM_Y[i], 24,
+                                    RAW, align="right"))
+            adjusted_labels.append(label(f"Range {fmt(max(adjusted) - min(adjusted))}", RIGHT_EDGE,
+                                         ARM_Y[i], 24, ADJUSTED, align="right"))
+        self.show(*raw_bars, *raw_labels, duration=0.28)
+        self.play(*(TransformFromCopy(start, end) for start, end in zip(raw_bars, adjusted_bars)),
+                  *(FadeIn(item) for item in adjusted_labels), run_time=0.82)
+        self.mark("within-arm-spread-contracts")
+        self.at("spread", 1)
+        self.show(label("Same estimate", RIGHT_EDGE, -2.08, 28, ADJUSTED, bold=True, align="right"),
+                  duration=0.34)
+        self.mark("unchanged-plus-one")
 
 
 class FixedForecasts(NarratedScene):
     number = "02"
 
     def chapter(self):
-        panel = Measurements()
-        pairs = pair_allocations(enumerate_assignments(panel.people))
-        first, reverse = pairs[0]
-        context = context_label(self.timeline["title"])
-        self.add(context, panel_dividers(), panel.observed(), panel.combined_heading, *panel.paths.values(),
-                 *panel.starts.values(), panel.baseline_labels)
-        self.bring_to_front(*panel.outcomes.values(), *panel.starts.values())
-        gap_heading = label("Forecast gap", 0.55, 2.74, 36, INK, align="left", bold=True)
-        self.add(gap_heading)
-        self.mark("bias-question")
-        self.at("fixed", 1)
-        fixed = label("Fixed forecasts", LEFT_EDGE, 2.74, 34, FORECAST, align="left", bold=True)
-        self.play(FadeOut(panel.combined_heading), FadeIn(fixed), FadeOut(panel.outcome_labels),
-                  *(FadeOut(m) for m in (*panel.outcomes.values(), *panel.paths.values())), run_time=0.60)
-        self.mark("fixed-forecasts")
+        people = trial()
+        opening = evaluate(people, "AD")
+        pairs = pair_allocations(enumerate_assignments(people))
+        ab, cd = pairs[0]
+        arms = (ArmPanel("Transfusion", -3.26, 1.60, treated=True),
+                ArmPanel("Usual care", 3.26, 1.60, treated=False))
+        first_slots = assignment_slots(arms, opening)
+        cards = {person.id: PatientCard(person, *first_slots[person.id][:2], width=2.32) for person in people}
+        tag = label("Opening draw · AD treated", RIGHT_EDGE, 2.80, 28, MUTED, align="right")
+        def means(row):
+            return VGroup(*(label(f"Mean {fmt(value, 2)}", x, 2.13, 27, FORECAST, align="right")
+                            for value, x in zip(row.score_means, (-0.56, 5.96))))
 
-        self.at("first")
-        axis = DifferenceAxis(-1.40, 1.40, (-1, 0, 1), 0.89, left=0.83, right=5.98)
-        left_gap, right_gap = gap_point(axis, first, 1.50), gap_point(axis, reverse, 1.50)
-        self.show(axis, left_gap, duration=0.43)
+        group_means = means(opening)
+        self.add(heading(self.timeline["title"]), tag, *arms, *cards.values(), group_means,
+                 label("Fixed baseline forecasts", LEFT_EDGE, 2.80, 31, FORECAST, bold=True, align="left"))
+        self.mark("allocation-switch-question")
+
+        def exchange(row, description):
+            slots = assignment_slots(arms, row)
+            tag.become(label(description, RIGHT_EDGE, 2.80, 28, MUTED, align="right"))
+            self.remove(group_means)
+            self.play(*(card.animate(path_arc=0.48).move_to(slots[key]) for key, card in cards.items()
+                        if abs(card.get_x() - slots[key][0]) > 0.001), run_time=0.72)
+            group_means.become(means(row))
+            self.add(group_means)
+
+        axis = DifferenceAxis(-1.40, 1.40, (-1, 0, 1), -0.86, left=-3.82, right=3.82)
+        gap_title = label("Forecast gap · transfusion minus usual care", 0, 0.42, 30, MUTED)
+        def gap(row):
+            return VGroup(forecast_point(axis.x(row.d), axis.y),
+                          label(f"{''.join(row.treated)}    {fmt(row.d, 1, signed=True)}",
+                                axis.x(row.d), -0.24, 35, FORECAST, bold=True))
+
+        self.at("draw", 1)
+        exchange(ab, "Different draw · AB treated")
+        self.mark("different-ab-draw")
+        left, right = gap(ab), gap(cd)
+        self.show(gap_title, axis, left, duration=0.34)
         self.mark("forecast-gap-minus-one")
         self.at("reverse")
-        upper, lower = panel.arms
-        self.play(upper.animate.shift((0.40 - 2.19) * p(0, 1)),
-                  lower.animate.shift((2.19 - 0.40) * p(0, 1)), run_time=0.83)
-        self.show(right_gap, duration=0.35)
+        exchange(cd, "Reversed draw · CD treated")
+        self.show(right, duration=0.29)
         self.mark("forecast-gap-plus-one")
 
-        self.at("pairs")
-        copies = [left_gap[0].copy(), right_gap[0].copy()]
+        self.at("cancel")
+        midpoint = forecast_point(axis.x(0), axis.y)
+        copies = [left[0].copy(), right[0].copy()]
         self.add(*copies)
-        self.play(*(m.animate.move_to(p(axis.x(0), axis.y)) for m in copies), run_time=0.65)
+        self.play(*(point.animate.move_to(midpoint.get_center()) for point in copies), run_time=0.63)
         self.remove(*copies)
-        zero_point = forecast_point(axis.x(0), axis.y)
-        zero = label("0", axis.x(0), 1.48, 43, FORECAST, bold=True)
-        self.add(zero_point)
-        self.show(zero, duration=0.23)
+        self.add(midpoint)
+        self.show(label("Mean  0", axis.x(0), -0.23, 30, FORECAST, bold=True), duration=0.20)
         self.mark("paired-midpoint-zero")
-        other_rows = VGroup()
-        for (a, b), y in zip(pairs[1:], (-0.19, -0.93)):
-            other_rows.add(label(f"{''.join(a.treated)}    {fmt(a.d, 1, signed=True)}", 1.04, y,
-                                 31, INK, align="left"),
-                           label(f"{''.join(b.treated)}    {fmt(b.d, 1, signed=True)}", 4.15, y,
-                                 31, INK, align="left"))
-        self.show(other_rows, duration=0.36)
-        self.mark("other-pairs-cancel")
-        self.at("arbitrary")
-        fixed_rule = label("Fixed forecasts and multiplier", LEFT_EDGE, -2.07,
-                           30, FORECAST, align="left")
-        avg = label("Mean forecast gap", 3.38, -1.87, 31, MUTED)
-        zero_avg = label("0", 5.70, -1.87, 40, FORECAST, bold=True)
-        self.show(fixed_rule, avg, duration=0.34)
-        self.play(TransformFromCopy(zero, zero_avg), run_time=0.42)
-        self.mark("fixed-scores-zero-average")
-
-        self.at("mean")
-        means = label("Mean over assignments", 0.55, 2.74, 34, INK, align="left", bold=True)
-        observed = label("Observed arm difference", 0.55, 1.93, 31, MUTED, align="left")
-        target = label("True cohort effect", 0.55, 1.24, 36, TRUTH, align="left", bold=True)
-        correction = label("Average correction", 0.55, 0.18, 31, MUTED, align="left")
-        small_zero = label("0", 5.56, 0.18, 43, FORECAST, bold=True)
-        self.play(*(FadeOut(m) for m in (axis, panel.axis, left_gap, right_gap, zero_point, zero, other_rows, avg)),
-                  Transform(gap_heading, means), FadeIn(observed), FadeIn(correction),
-                  Transform(zero_avg, small_zero), run_time=0.55)
-        self.at("mean", 1)
-        self.show(target, duration=0.34)
+        others = VGroup(*(label(f"{''.join(a.treated)}  {fmt(a.d, 1, signed=True)}      "
+                                f"{''.join(b.treated)}  {fmt(b.d, 1, signed=True)}",
+                                x, -1.66, 28, MUTED) for (a, b), x in zip(pairs[1:], (-3.32, 3.32))))
+        self.show(others, duration=0.33)
+        self.mark("all-pairs-cancel")
+        self.at("preserve")
+        raw = label("Raw estimate averages to the cohort effect.", 0, -2.13, 30, TRUTH, bold=True)
+        self.show(raw, duration=0.35)
         self.mark("raw-difference-target")
-        self.at("subtract")
-        assumption = label("All four outcomes observed", LEFT_EDGE, -1.47, 29, MUTED, align="left")
-        adjusted = label("Adjusted arm difference", 0.55, -0.88, 31, MUTED, align="left")
-        final = label("Same average effect", 0.55, -1.57, 38, TRUTH, align="left", bold=True)
-        self.play(FadeIn(assumption), FadeIn(adjusted), TransformFromCopy(target, final), run_time=0.58)
+        self.at("preserve", 1)
+        adjusted = label("Zero average correction · same mean cohort effect", 0, -2.13, 30,
+                         TRUTH, bold=True)
+        self.remove(raw)
+        self.show(adjusted, duration=0.39)
         self.mark("same-mean-after-subtraction")

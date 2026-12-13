@@ -1,27 +1,27 @@
 [
   {
     "id": "01",
-    "title": "Can the same patients give a more precise estimate?",
+    "title": "Can precision improve when both groups start alike?",
     "scene": "CA01"
   },
   {
     "id": "02",
-    "title": "Could a bad forecast bias the comparison?",
+    "title": "Why can we subtract a forecast gap?",
     "scene": "CA02"
   },
   {
     "id": "03",
-    "title": "If the average stays right, what gets more precise?",
+    "title": "How much do the six estimates vary?",
     "scene": "CA03"
   },
   {
     "id": "04",
-    "title": "How many more patients would we need for that precision?",
+    "title": "How does explained variance change precision?",
     "scene": "CA04"
   },
   {
     "id": "05",
-    "title": "Could mean hemoglobin rise by 1 g/dL?",
+    "title": "Could either analysis rule out a 1 g/dL rise?",
     "scene": "CA05"
   }
 ]

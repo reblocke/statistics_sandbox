@@ -1,58 +1,63 @@
 {
-  "title": "Can the same patients give a more precise estimate?",
+  "title": "Can precision improve when both groups start alike?",
   "beats": [
     {
-      "id": "followup",
-      "hold": 0.05,
+      "id": "balanced",
+      "hold": 0.24,
       "cues": [
-        "Can we estimate a treatment effect more precisely",
-        "with the patients we’ve already randomized?",
-        "Take a four-patient transfusion trial.",
-        "The groups finish with nearly identical hemoglobin."
+        {
+          "spoken": "Randomize four patients to transfusion or usual care. If both arms start at the same mean, can we still gain precision?",
+          "caption": "Randomize 4 to transfusion or usual care. Same baseline means. More precision?"
+        }
       ]
     },
     {
-      "id": "baseline",
+      "id": "observed",
+      "hold": 0.38,
       "cues": [
-        "Where did they start?",
-        "By chance, the transfusion group started lower."
-      ],
-      "hold": 0.55
+        {
+          "spoken": "The mean hemoglobin is one gram per deciliter higher in the transfusion arm.",
+          "caption": "Mean follow-up hemoglobin is 1 g/dL higher with transfusion."
+        }
+      ]
     },
     {
       "id": "forecast",
+      "hold": 0.3,
       "cues": [
-        "Before randomization, we chose baseline hemoglobin",
-        "to forecast follow-up under usual care."
+        {
+          "spoken": "Before the draw, we set each patient's forecast under usual care to their baseline value.",
+          "caption": "Before the draw, we set each usual-care forecast to baseline."
+        }
       ]
     },
     {
-      "id": "distance",
+      "id": "recenter",
+      "hold": 0.55,
       "cues": [
-        "Set each patient's forecast to zero.",
-        "This is covariate adjustment.",
-        "Read how far above or below forecast each patient finished."
+        {
+          "spoken": "Set each forecast to zero. Keep how far above or below it the patient finished. This is covariate adjustment.",
+          "caption": "Covariate adjustment keeps how far above or below forecast each patient finished."
+        },
+        {
+          "spoken": "Do the same for usual care. One finishes below forecast, one above.",
+          "caption": "In usual care, one falls below forecast and one above."
+        }
       ]
     },
     {
-      "id": "treated",
+      "id": "spread",
+      "hold": 0.75,
       "cues": [
-        "The transfusion patients finished well above forecast, on average."
+        {
+          "spoken": "Now the two adjusted values in each arm lie closer together.",
+          "caption": "The two adjusted values in each arm lie closer together."
+        },
+        {
+          "spoken": "The treatment difference stays at one gram per deciliter.",
+          "caption": "The treatment difference stays at +1 g/dL."
+        }
       ]
-    },
-    {
-      "id": "control",
-      "cues": [
-        "With usual care, one finished above forecast and one below.",
-        "Their mean was near zero."
-      ]
-    },
-    {
-      "id": "adjusted",
-      "cues": [
-        "The adjusted difference is plus nine tenths of a gram per deciliter."
-      ],
-      "hold": 1.20
     }
   ]
 }

@@ -53,6 +53,13 @@ class SpeechAuditTests(unittest.TestCase):
         self.model.assert_not_called()
         self.assertEqual(prior_report.read_text(), "Previous successful audit")
 
+    def test_asr_uses_the_verbatim_voice_when_a_caption_has_numeric_shorthand(self):
+        spoken = "The forecast difference is minus one gram per deciliter."
+        self.write_receipt(self.work, beats=[{"cues": [{"text": spoken, "caption": "Forecast difference: −1 g/dL."}]}])
+        with patch.object(build, "probe", return_value=self.metadata):
+            chapter, = audit.audit_inputs(["02"], wav=False)
+        self.assertEqual(chapter.authored, spoken)
+
     @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "ffmpeg tools are unavailable")
     def test_delivered_audio_uses_second_marker_when_first_receipt_is_absent(self):
         self.write_receipt(self.work)

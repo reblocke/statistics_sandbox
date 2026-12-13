@@ -3,11 +3,14 @@
 from fractions import Fraction
 from functools import partial
 
-from manim import Create, DecimalNumber, FadeIn, FadeOut, RIGHT, Text, Transform, UpdateFromAlphaFunc, VGroup
+from manim import (
+    Create, DecimalNumber, FadeIn, FadeOut, Rectangle, RIGHT, Text, Transform,
+    TransformFromCopy, UpdateFromAlphaFunc, VGroup,
+)
 
 from covariate_adjustment.statistics import efficiency_examples, hemoglobin_intervals, mortality_example
 from covariate_adjustment.style import (
-    ADJUSTED, BORDER, CONTROL, FORECAST, INK, LEFT_EDGE, MUTED, RAW, RIGHT_EDGE,
+    ADJUSTED, BG, BORDER, CONTROL, FORECAST, INK, LEFT_EDGE, MUTED, RAW, RIGHT_EDGE,
     TREATMENT, TRUTH, DifferenceAxis, NarratedScene, arrow, fmt, label, line, marker, p,
 )
 
@@ -47,10 +50,10 @@ class MortalityRisk(NarratedScene):
         example = next(e for e in efficiency_examples() if e.r_squared == Fraction(1, 2))
         planning = section(self.timeline["title"])
         assumptions = VGroup(
-            label("Balanced randomization   ·   Continuous outcome   ·   Common additive effect",
-                  LEFT_EDGE, 2.76, 26, MUTED, align="left"),
-            label("Appropriately scaled baseline forecast", LEFT_EDGE, 2.25, 29,
-                  FORECAST, align="left"),
+            label("Separate planning model   ·   Equal allocation   ·   Continuous outcome",
+                  LEFT_EDGE, 2.82, 26, MUTED, align="left"),
+            label("Common additive effect   ·   Appropriately scaled baseline forecast",
+                  LEFT_EDGE, 2.42, 26, MUTED, align="left"),
         )
         self.add(planning, assumptions)
         self.at("size")
@@ -70,27 +73,60 @@ class MortalityRisk(NarratedScene):
         self.show(headings, axis, unadjusted, adjusted)
         self.mark("both-trials-at-reference")
 
-        left, right, y = 0.62, 4.7, 1.55
-        explained_end = left + (right - left) * float(example.r_squared)
-        variance = VGroup(
-            label("Within-arm outcome variance explained", LEFT_EDGE, y, 26, MUTED, align="left"),
-            line(left, y, right, y, CONTROL, 9), line(left, y, explained_end, y, FORECAST, 9),
-            label(f"{fmt(100 * example.r_squared, 0)}%", 5.83, y, 32, FORECAST, bold=True),
-        )
-        self.at("variance")
-        self.show(variance)
-        self.mark("half-within-arm-variance")
+        # Both variance rows use fractions of their respective unadjusted variances.
+        # Their bar lengths therefore compare proportions at fixed N.
+        left, right, source_y, destination_y = -0.59, 6.04, 1.89, 1.36
+        split = left + (right - left) * float(example.r_squared)
+        gap = 0.055
 
+        def band(start, end, y, color):
+            return Rectangle(width=end - start, height=0.40, stroke_width=0,
+                             fill_color=color, fill_opacity=1).move_to(p((start + end) / 2, y))
+
+        source_label = label("Within-arm outcome variance", LEFT_EDGE, source_y,
+                             26, MUTED, align="left")
+        whole = band(left, right, source_y, CONTROL)
+        whole_value = label("100%", (left + right) / 2, source_y, 24, BG, bold=True)
+        self.at("variance")
+        self.show(source_label, whole, whole_value)
+        self.mark("within-arm-outcome-variance")
+
+        predicted = band(left, split, source_y, CONTROL)
+        residual = band(split, right, source_y, CONTROL)
+        predicted_label = label(f"Predicted  {fmt(100 * example.r_squared, 0)}%",
+                                (left + split) / 2 - gap, source_y, 24, BG, bold=True)
+        residual_label = label(f"Residual  {fmt(100 * example.variance_ratio, 0)}%",
+                               (split + right) / 2 + gap, source_y, 24, BG, bold=True)
+        self.at("variance", 1)
+        self.remove(whole, whole_value)
+        self.add(predicted, residual)
+        self.play(predicted.animate.shift(p(-gap, 0)).set_fill(FORECAST),
+                  residual.animate.shift(p(gap, 0)).set_fill(ADJUSTED), run_time=0.70)
+        self.show(predicted_label, residual_label, duration=0.22)
+        self.mark("half-within-arm-variance")
+        partition = VGroup(source_label, predicted, residual, predicted_label, residual_label)
+
+        destination_label = label(f"Estimate variance at N = {example.adjusted_n:,}",
+                                  LEFT_EDGE, destination_y, 25, MUTED, align="left")
+        destination_track = Rectangle(width=right - left, height=0.40, stroke_color=BORDER,
+                                      stroke_width=2).move_to(p((left + right) / 2, destination_y))
+        residual_end = left + (right - split)
+        remaining = band(left, residual_end, destination_y, ADJUSTED)
+        remaining_value = label(f"{fmt(100 * example.variance_ratio, 0)}% of original",
+                                (left + residual_end) / 2, destination_y, 24, BG, bold=True)
         self.at("precision")
-        variance_ratio = label(f"Effect-estimate variance ratio   {fmt(example.variance_ratio, 2)}",
-                               RIGHT_EDGE, 2.25, 25, INK, align="right")
-        se_ratio = label(f"SE ratio   √{fmt(example.variance_ratio, 2)} ≈ {fmt(example.se_ratio, 2)}",
-                         RIGHT_EDGE, 2.25, 25, ADJUSTED, align="right")
-        self.show(variance_ratio)
+        self.show(destination_label, destination_track, duration=0.22)
+        self.play(TransformFromCopy(residual, remaining), run_time=0.83)
+        self.show(remaining_value, duration=0.20)
+        self.mark("residual-to-estimate-variance")
+
+        root = label(f"SE   √{fmt(example.variance_ratio, 2)} ≈ {fmt(example.se_ratio, 2)}",
+                     (residual_end + right) / 2, destination_y, 24, ADJUSTED, bold=True)
         self.at("precision", 1)
-        self.swap(variance_ratio, se_ratio, duration=0.27)
+        self.play(FadeOut(destination_track), FadeIn(root), run_time=0.23)
         self.play(UpdateFromAlphaFunc(adjusted, lambda row, a:
-                                     row.set_se(1 + a * (example.se_ratio - 1))), run_time=1.80)
+                                     row.set_se(1 + a * (example.se_ratio - 1))), run_time=1.38)
+        fixed_n_variance = VGroup(destination_label, remaining, remaining_value, root)
         target_x = axis.x(example.se_ratio)
         target = line(target_x, axis.y + 0.07, target_x, 0.40, ADJUSTED, 2.2, dashed=True)
         self.show(target, duration=0.22)
@@ -107,48 +143,26 @@ class MortalityRisk(NarratedScene):
             row.set_se(example.unadjusted_se_at(n))
 
         self.at("enroll")
-        self.play(FadeOut(se_ratio), run_time=0.20)
+        self.play(FadeOut(fixed_n_variance), run_time=0.20)
+        self.at("enroll", 1)
         self.play(UpdateFromAlphaFunc(unadjusted, enroll), run_time=1.50)
         self.mark("unadjusted-enrollment-grows")
-        self.at("enroll", 1)
         self.mark("equal-precision-sample-sizes")
-        sizes = VGroup(planning, assumptions, axis, headings, unadjusted, adjusted, variance, target)
+        sizes = VGroup(planning, assumptions, axis, headings, unadjusted, adjusted, partition, target)
 
         case = mortality_example()
         self.at("prognosis")
         clinical = section("Separate hypothetical sepsis trial   /   Death by day 28")
-        risk_title = label("What could we use as a baseline forecast when the outcome is death?",
-                           0, 2.38, 30, INK, bold=True)
-        if risk_title.width > 12.60:
-            risk_title.scale_to_fit_width(12.60)
-        self.swap(sizes, VGroup(clinical, risk_title))
-        self.mark("death-baseline-question")
-        self.at("prognosis", 1)
-        fixed = label("Clinician or model before randomization   ·   Two illustrative patients",
-                      0, 1.66, 27, FORECAST)
-        risk_axis = DifferenceAxis(0, 100, (0, 25, 50, 75, 100), -1.16, left=-0.96, right=5.50)
-        risk_axis.add(label("Predicted 28-day mortality (%)", (risk_axis.left + risk_axis.right) / 2,
-                            -1.99, 30, MUTED))
-        self.show(fixed, risk_axis)
+        risk_title = label("Forecast each patient’s risk of death under usual care",
+                           0, 2.02, 34, INK, bold=True)
+        fixed = label("Clinician or model   ·   Before randomization", 0, 1.24, 29, FORECAST)
+        self.remove(sizes)
+        self.add(clinical)
+        self.show(risk_title, fixed)
         self.mark("usual-care-forecasts-fixed")
-        profiles = VGroup()
-        for index, ((presentation, probability), row_y) in enumerate(zip(case.illustrative_forecasts, (0.68, -0.22))):
-            self.at("prognosis", index + 2)
-            x = risk_axis.x(probability * 100)
-            guide = line(risk_axis.left, row_y, risk_axis.right, row_y, BORDER, 2.5)
-            profile = VGroup(
-                label(presentation, LEFT_EDGE, row_y, 29, INK, align="left"),
-                guide, line(risk_axis.left, row_y, x, row_y, FORECAST, 5),
-                marker("forecast", x, row_y, 0.105),
-                label(f"{fmt(probability * 100, 0)}%", x, row_y + 0.32, 32, FORECAST, bold=True),
-            )
-            self.show(profile[0], guide, duration=0.25)
-            self.play(Create(profile[2]), FadeIn(profile[3:]), run_time=0.65)
-            self.mark(("low-illustrative-risk", "high-illustrative-risk")[index])
-            profiles.add(profile)
 
         self.at("arms")
-        self.play(FadeOut(VGroup(risk_title, fixed, risk_axis, profiles)), run_time=0.32)
+        self.play(FadeOut(VGroup(risk_title, fixed)), run_time=0.27)
         headings = VGroup(
             label("Randomized cohort", LEFT_EDGE, 2.60, 37, INK, align="left", bold=True),
             label("Deaths per 100 patients", RIGHT_EDGE, 2.60, 29, MUTED, align="right"),
@@ -192,17 +206,14 @@ class MortalityRisk(NarratedScene):
         self.mark("adjusted-risk-difference")
 
         self.at("plan")
-        timing = label("Prespecify forecasts and analysis", LEFT_EDGE, -0.76, 29, FORECAST, align="left")
-        self.play(FadeOut(VGroup(ax, forecast_end, observed_end, change)), FadeIn(timing),
-                  run_time=0.46)
-        self.mark("prespecified-forecasts")
-        self.at("plan", 1)
-        self.show(label("Target the risk difference in all randomized patients",
-                        LEFT_EDGE, -1.32, 29, INK, align="left"))
+        target_risk = label("Prespecify the 28-day risk difference in all randomized patients",
+                            LEFT_EDGE, -0.84, 29, INK, align="left")
+        self.play(FadeOut(VGroup(ax, forecast_end, observed_end, change)), FadeIn(target_risk),
+                  run_time=0.43)
         self.mark("prespecified-marginal-risk")
-        self.at("plan", 2)
-        self.show(label("Use a confidence interval for this estimator and design",
-                        LEFT_EDGE, -1.88, 29, INK, align="left"))
+        self.at("plan", 1)
+        self.show(label("Use a confidence interval for this estimator and trial design",
+                        LEFT_EDGE, -1.49, 29, INK, align="left"))
         self.mark("estimator-specific-interval")
 
 
@@ -238,7 +249,8 @@ class ClinicalInterpretation(NarratedScene):
                   threshold_x, 1.76, 27, TRUTH, bold=True),
         )
         self.at("question", 1)
-        self.show(threshold)
+        question = label(self.timeline["title"], LEFT_EDGE, 2.16, 26, INK, align="left")
+        self.show(question, threshold)
         self.mark("prespecified-hemoglobin-rise")
 
         zero = axis.x(case.estimate)
@@ -293,5 +305,6 @@ class ClinicalInterpretation(NarratedScene):
         self.at("read", 1)
         compatible = label("Smaller rises, zero and falls remain compatible", LEFT_EDGE, 2.16,
                            27, INK, align="left")
+        self.remove(question)
         self.show(compatible)
         self.mark("smaller-rises-zero-and-falls")

@@ -1,44 +1,73 @@
 {
-  "title": "Could mean hemoglobin rise by 1 g/dL?",
+  "title": "Could either analysis rule out a 1 g/dL rise?",
   "beats": [
     {
       "id": "trial",
       "cues": [
-        "A separate hypothetical trial compares liberal and restrictive transfusion."
-      ]
+        {
+          "spoken": "In a new trial, suppose we compare liberal and restrictive transfusion.",
+          "caption": "A new trial compares liberal vs restrictive transfusion."
+        }
+      ],
+      "hold": 0.3
     },
     {
       "id": "question",
       "cues": [
-        "Could the more liberal strategy raise mean hemoglobin at twenty-four hours",
-        "by at least one gram per deciliter?"
-      ]
+        {
+          "spoken": "The outcome is mean hemoglobin at twenty-four hours, liberal minus restrictive.",
+          "caption": "Mean 24-hour hemoglobin, liberal minus restrictive."
+        },
+        {
+          "spoken": "Could either analysis rule out the prespecified rise of one gram per deciliter?",
+          "caption": "Could either rule out the prespecified 1 g/dL rise?"
+        }
+      ],
+      "hold": 0.3
     },
     {
       "id": "zero",
       "cues": [
-        "Both estimates are zero."
-      ]
+        {
+          "spoken": "Both estimates sit at zero. We need the upper limit to answer the question about a rise.",
+          "caption": "Both estimates are 0. The upper limit answers the question about a rise."
+        }
+      ],
+      "hold": 0.3
     },
     {
       "id": "wide",
       "cues": [
-        "The unadjusted ninety-five percent interval includes the prespecified rise."
-      ]
+        {
+          "spoken": "The unadjusted two-sided ninety-five percent interval runs from minus one point two to plus one point two.",
+          "caption": "The unadjusted two-sided 95% interval is −1.20 to +1.20 g/dL."
+        }
+      ],
+      "hold": 0.3
     },
     {
       "id": "narrow",
       "cues": [
-        "With adjustment, the upper limit falls to zero point eight five."
-      ]
+        {
+          "spoken": "With adjustment, the endpoints are minus point eight five and plus point eight five.",
+          "caption": "The adjusted limits are −0.85 and +0.85 g/dL."
+        }
+      ],
+      "hold": 0.3
     },
     {
       "id": "read",
-      "hold": 1.2,
       "cues": [
-        "That excludes a rise of one gram per deciliter or more.",
-        "Smaller rises, zero and falls remain compatible with the data."
-      ]
+        {
+          "spoken": "The wide interval still crosses one. Only the adjusted analysis rules out a rise that large.",
+          "caption": "Only the adjusted interval excludes the 1 g/dL rise."
+        },
+        {
+          "spoken": "A smaller rise, zero or a fall can still fit these data.",
+          "caption": "Smaller rises, zero and falls remain compatible."
+        }
+      ],
+      "hold": 1.0
     }
   ]
 }

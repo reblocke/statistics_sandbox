@@ -1,61 +1,71 @@
 {
-  "title": "If the average stays right, what gets more precise?",
+  "title": "How much do the six estimates vary?",
   "beats": [
     {
-      "id": "precision",
+      "id": "world",
+      "hold": 0.22,
       "cues": [
-        "If the average stays right, what gets more precise?"
+        {
+          "spoken": "Here we can see both outcomes for each made-up patient.",
+          "caption": "Both outcomes are known for each made-up patient."
+        },
+        {
+          "spoken": "Transfusion adds one gram per deciliter for all four.",
+          "caption": "Transfusion adds 1 g/dL for all 4."
+        },
+        {
+          "spoken": "In a real trial we see only the one for the treatment assigned.",
+          "caption": "Real trials show only the assigned treatment's outcome."
+        }
       ]
     },
     {
-      "id": "world",
-      "cues": [
-        "We know both outcomes for each invented patient.",
-        "Transfusion adds one gram per deciliter in all four.",
-        "In a real trial, we see only the outcome under the assigned treatment."
-      ],
-      "hold": 0.78
-    },
-    {
       "id": "pairs",
+      "hold": 0.32,
       "cues": [
-        "Each dot shows the estimate for one equally likely treated pair.",
-        "Read its error from the true effect, here at plus one."
-      ],
-      "hold": 0.9
+        {
+          "spoken": "One dot is one raw estimate. Each of the six draws is equally likely.",
+          "caption": "Each dot is a raw estimate from 1 of 6 equally likely draws."
+        }
+      ]
     },
     {
-      "id": "parts",
+      "id": "raw",
+      "hold": 0.28,
       "cues": [
-        "Gray shows the error left after subtracting the forecast gap once.",
-        "The amber arrow adds that gap to reach the unadjusted estimate."
-      ],
-      "hold": 1.7
+        {
+          "spoken": "The standard deviation of all six is the exact standard error. Here it's point six five grams per deciliter.",
+          "caption": "The SD of all 6 estimates is the exact standard error, 0.65 g/dL."
+        }
+      ]
     },
     {
-      "id": "once",
+      "id": "adjust",
+      "hold": 0.47,
       "cues": [
-        "Watch A and C as we subtract the gap once.",
-        "Their dot crosses the truth and ends farther away.",
-        "Across all six, the standard deviation shrinks. The mean stays put."
-      ],
-      "hold": 1.9
+        {
+          "spoken": "Subtract each draw's forecast gap. A and D stay put.",
+          "caption": "Subtract each draw's forecast gap. AD stays put."
+        },
+        {
+          "spoken": "A and C actually move farther from the true effect.",
+          "caption": "AC moves farther from the true effect."
+        }
+      ]
     },
     {
-      "id": "triple",
+      "id": "se",
+      "hold": 0.74,
       "cues": [
-        "A different fixed rule subtracts the gap three times. The arrows reverse.",
-        "The estimates spread farther apart than before adjustment."
-      ],
-      "hold": 1.65
-    },
-    {
-      "id": "again",
-      "cues": [
-        "Subtract once, and the dots draw together.",
-        "Precision depends on how well the correction tracks the error."
-      ],
-      "hold": 0.85
+        {
+          "spoken": "Yet across all six, the standard error falls to point one eight grams per deciliter.",
+          "caption": "Across all 6, the standard error falls to 0.18 g/dL."
+        },
+        {
+          "spoken": "Baseline helped us predict follow-up, so the same patients give a more precise estimate.",
+          "caption": "Baseline predicted follow-up, improving precision in the same patients."
+        }
+      ]
     }
   ]
 }
