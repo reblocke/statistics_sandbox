@@ -1,0 +1,12 @@
+{
+  "filename": "first-three.captioned.mp4",
+  "movie_sha256": "528ba710e9758b6bb2335aa465a2463d92858099123c8b54fb77fc36af70d6db",
+  "frames": 4976,
+  "media_seconds": 165.866667,
+  "sound": "aac",
+  "chapters": 3,
+  "decode_elapsed_seconds": 165.37,
+  "ordered_samples": 56,
+  "sample_period_seconds": 3,
+  "playback_rate": 1
+}

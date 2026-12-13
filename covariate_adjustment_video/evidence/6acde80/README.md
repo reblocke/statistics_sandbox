@@ -1,6 +1,6 @@
 # Evidence for the December 12, 2026 film
 
-This archive records the review of the 8:05.700 film at source commit `6acde80ddbdaa8684331957ebda7a0406d3e073a`. The two MP4 hashes identify the exact pictures and narration reviewed. The AAC payload hash identifies the encoded audio common to both editions. [Release record](release.json) · [Original delivery checksums](delivery.sha256) · [Verification report](../../VERIFICATION.md)
+This archive records the review of the 8:05.700 film at source commit `6acde80ddbdaa8684331957ebda7a0406d3e073a`. The two MP4 hashes identify the exact pictures and narration reviewed. The AAC payload hash identifies the encoded audio common to both editions. [Release record](release.json) · [Original delivery checksums](delivery.sha256) · [Verification report](../../VERIFICATION-8m05.md)
 
 The original installed delivery contained each file named in `delivery.sha256`. The archived transcript, chapter index in JSON, SRT and WebVTT are byte-for-byte copies. The portable copies of the machine report, picture scan and sample index express media filenames relative to the build directory. The checksum for `verification.json` in the original delivery manifest applies to the original serialization. Run `shasum -a 256 -c evidence.sha256` from this directory to check the archived files themselves. [Machine report](verification-portable.json) · [Picture scan](sequence-scan.json) · [Picture sample index](picture-samples.json)
 

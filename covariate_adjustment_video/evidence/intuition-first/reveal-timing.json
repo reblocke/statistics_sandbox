@@ -1,0 +1,508 @@
+[
+  {
+    "chapter": "01",
+    "reveal": "observed-followup",
+    "cue": "Mean follow-up hemoglobin was slightly lower in the transfusion group.",
+    "cue_seconds": [
+      0.12,
+      5.075
+    ],
+    "settled_seconds": 0.0,
+    "decoded_frame_seconds": 0.0
+  },
+  {
+    "chapter": "01",
+    "reveal": "baseline-and-followup",
+    "cue": "By chance, patients assigned to transfusion had started much lower.",
+    "cue_seconds": [
+      10.28,
+      15.385
+    ],
+    "settled_seconds": 11.267,
+    "decoded_frame_seconds": 11.367
+  },
+  {
+    "chapter": "01",
+    "reveal": "forecast-fixed-before-draw",
+    "cue": "to forecast follow-up under usual care.",
+    "cue_seconds": [
+      20.195,
+      23.33
+    ],
+    "settled_seconds": 20.567,
+    "decoded_frame_seconds": 20.667
+  },
+  {
+    "chapter": "01",
+    "reveal": "first-patient-recentered",
+    "cue": "Above forecast is positive, and below is negative.",
+    "cue_seconds": [
+      28.915,
+      32.6
+    ],
+    "settled_seconds": 30.133,
+    "decoded_frame_seconds": 30.233
+  },
+  {
+    "chapter": "01",
+    "reveal": "treated-recentered",
+    "cue": "Transfusion patients averaged zero point nine five above forecast.",
+    "cue_seconds": [
+      32.995,
+      38.07
+    ],
+    "settled_seconds": 34.4,
+    "decoded_frame_seconds": 34.5
+  },
+  {
+    "chapter": "01",
+    "reveal": "control-recentered",
+    "cue": "Of the other two, one finished above forecast and one below.",
+    "cue_seconds": [
+      38.465,
+      43.0
+    ],
+    "settled_seconds": 39.733,
+    "decoded_frame_seconds": 39.833
+  },
+  {
+    "chapter": "01",
+    "reveal": "both-arms-recentered",
+    "cue": "Of the other two, one finished above forecast and one below.",
+    "cue_seconds": [
+      38.465,
+      43.0
+    ],
+    "settled_seconds": 39.733,
+    "decoded_frame_seconds": 39.833
+  },
+  {
+    "chapter": "01",
+    "reveal": "residual-arm-means",
+    "cue": "Their mean was just zero point zero five above.",
+    "cue_seconds": [
+      43.095,
+      46.55
+    ],
+    "settled_seconds": 43.4,
+    "decoded_frame_seconds": 43.5
+  },
+  {
+    "chapter": "01",
+    "reveal": "adjusted-contrast",
+    "cue": "The difference is plus nine tenths of a gram per deciliter.",
+    "cue_seconds": [
+      46.945,
+      50.83
+    ],
+    "settled_seconds": 47.833,
+    "decoded_frame_seconds": 47.933
+  },
+  {
+    "chapter": "02",
+    "reveal": "fixed-forecasts",
+    "cue": "Could a bad forecast bias the answer? Hide the outcomes.",
+    "cue_seconds": [
+      55.253,
+      59.748
+    ],
+    "settled_seconds": 55.866,
+    "decoded_frame_seconds": 55.967
+  },
+  {
+    "chapter": "02",
+    "reveal": "forecast-gap-minus-one",
+    "cue": "With A and B treated, the gap is minus one.",
+    "cue_seconds": [
+      60.143,
+      63.598
+    ],
+    "settled_seconds": 60.566,
+    "decoded_frame_seconds": 60.667
+  },
+  {
+    "chapter": "02",
+    "reveal": "forecast-gap-plus-one",
+    "cue": "Reverse their assignments. The forecast gap becomes plus one.",
+    "cue_seconds": [
+      63.993,
+      68.778
+    ],
+    "settled_seconds": 65.2,
+    "decoded_frame_seconds": 65.3
+  },
+  {
+    "chapter": "02",
+    "reveal": "paired-midpoint-zero",
+    "cue": "Both draws are equally likely. The other pairs cancel too.",
+    "cue_seconds": [
+      69.173,
+      73.588
+    ],
+    "settled_seconds": 70.066,
+    "decoded_frame_seconds": 70.167
+  },
+  {
+    "chapter": "02",
+    "reveal": "other-pairs-cancel",
+    "cue": "Both draws are equally likely. The other pairs cancel too.",
+    "cue_seconds": [
+      69.173,
+      73.588
+    ],
+    "settled_seconds": 70.433,
+    "decoded_frame_seconds": 70.533
+  },
+  {
+    "chapter": "02",
+    "reveal": "fixed-scores-zero-average",
+    "cue": "Even arbitrary fixed scores give a group difference averaging zero.",
+    "cue_seconds": [
+      73.983,
+      78.718
+    ],
+    "settled_seconds": 74.8,
+    "decoded_frame_seconds": 74.9
+  },
+  {
+    "chapter": "02",
+    "reveal": "raw-difference-target",
+    "cue": "in these four patients.",
+    "cue_seconds": [
+      84.578,
+      86.243
+    ],
+    "settled_seconds": 84.933,
+    "decoded_frame_seconds": 85.033
+  },
+  {
+    "chapter": "02",
+    "reveal": "same-mean-after-subtraction",
+    "cue": "Subtracting a fixed multiple of a zero-average gap preserves that mean.",
+    "cue_seconds": [
+      86.638,
+      91.803
+    ],
+    "settled_seconds": 87.233,
+    "decoded_frame_seconds": 87.333
+  },
+  {
+    "chapter": "03",
+    "reveal": "potential-outcomes-both-values",
+    "cue": "For each invented patient, we can fill in both possible outcomes.",
+    "cue_seconds": [
+      92.32,
+      97.375
+    ],
+    "settled_seconds": 92.8,
+    "decoded_frame_seconds": 92.9
+  },
+  {
+    "chapter": "03",
+    "reveal": "potential-outcomes-true-effect",
+    "cue": "For all four, transfusion raises hemoglobin by one gram per deciliter.",
+    "cue_seconds": [
+      97.47,
+      103.275
+    ],
+    "settled_seconds": 97.933,
+    "decoded_frame_seconds": 98.033
+  },
+  {
+    "chapter": "03",
+    "reveal": "one-outcome-observed-per-patient",
+    "cue": "In a real trial, we observe only the outcome under each patient's assignment.",
+    "cue_seconds": [
+      103.37,
+      108.815
+    ],
+    "settled_seconds": 103.967,
+    "decoded_frame_seconds": 104.067
+  },
+  {
+    "chapter": "03",
+    "reveal": "six-equally-weighted-assignments",
+    "cue": "Each dot shows the estimate for one equally likely treated pair.",
+    "cue_seconds": [
+      109.69,
+      114.205
+    ],
+    "settled_seconds": 110.433,
+    "decoded_frame_seconds": 110.533
+  },
+  {
+    "chapter": "03",
+    "reveal": "common-mean-reference",
+    "cue": "Read its error from the true effect, here at plus one.",
+    "cue_seconds": [
+      114.3,
+      118.225
+    ],
+    "settled_seconds": 114.867,
+    "decoded_frame_seconds": 114.967
+  },
+  {
+    "chapter": "03",
+    "reveal": "fixed-remaining-error",
+    "cue": "Gray shows the error left after subtracting the forecast gap once.",
+    "cue_seconds": [
+      119.22,
+      124.085
+    ],
+    "settled_seconds": 119.7,
+    "decoded_frame_seconds": 119.8
+  },
+  {
+    "chapter": "03",
+    "reveal": "signed-forecast-arrows",
+    "cue": "The amber arrow adds that gap to reach the unadjusted estimate.",
+    "cue_seconds": [
+      124.18,
+      128.345
+    ],
+    "settled_seconds": 124.633,
+    "decoded_frame_seconds": 124.733
+  },
+  {
+    "chapter": "03",
+    "reveal": "onefold-standard-deviation",
+    "cue": "Watch A and C as we subtract the gap once.",
+    "cue_seconds": [
+      130.14,
+      133.375
+    ],
+    "settled_seconds": 133.167,
+    "decoded_frame_seconds": 133.267
+  },
+  {
+    "chapter": "03",
+    "reveal": "ac-absolute-error-grows",
+    "cue": "Their dot crosses the truth and ends farther away.",
+    "cue_seconds": [
+      133.47,
+      136.865
+    ],
+    "settled_seconds": 133.9,
+    "decoded_frame_seconds": 134.0
+  },
+  {
+    "chapter": "03",
+    "reveal": "six-draws-contract",
+    "cue": "Across all six, the standard deviation shrinks. The mean stays put.",
+    "cue_seconds": [
+      136.96,
+      142.735
+    ],
+    "settled_seconds": 137.533,
+    "decoded_frame_seconds": 137.633
+  },
+  {
+    "chapter": "03",
+    "reveal": "triple-direction-reversal",
+    "cue": "A different fixed rule subtracts the gap three times. The arrows reverse.",
+    "cue_seconds": [
+      144.73,
+      150.155
+    ],
+    "settled_seconds": 147.767,
+    "decoded_frame_seconds": 147.867
+  },
+  {
+    "chapter": "03",
+    "reveal": "triple-standard-deviation",
+    "cue": "The estimates spread farther apart than before adjustment.",
+    "cue_seconds": [
+      150.25,
+      154.025
+    ],
+    "settled_seconds": 150.6,
+    "decoded_frame_seconds": 150.7
+  },
+  {
+    "chapter": "03",
+    "reveal": "onefold-restored",
+    "cue": "Return to one subtraction, and the dots draw back together.",
+    "cue_seconds": [
+      155.77,
+      160.225
+    ],
+    "settled_seconds": 158.467,
+    "decoded_frame_seconds": 158.567
+  },
+  {
+    "chapter": "04",
+    "reveal": "half-within-arm-variance",
+    "cue": "Suppose baseline information explains half the variation within each arm.",
+    "cue_seconds": [
+      171.64,
+      177.135
+    ],
+    "settled_seconds": 173.167,
+    "decoded_frame_seconds": 173.267
+  },
+  {
+    "chapter": "04",
+    "reveal": "equal-precision-sample-sizes",
+    "cue": "can be about as precise as an unadjusted trial of two thousand.",
+    "cue_seconds": [
+      182.505,
+      187.06
+    ],
+    "settled_seconds": 183.667,
+    "decoded_frame_seconds": 183.767
+  },
+  {
+    "chapter": "04",
+    "reveal": "usual-care-forecasts-fixed",
+    "cue": "Before assignment, ask the enrolling clinician for a forecast under usual care.",
+    "cue_seconds": [
+      191.955,
+      196.67
+    ],
+    "settled_seconds": 192.433,
+    "decoded_frame_seconds": 192.533
+  },
+  {
+    "chapter": "04",
+    "reveal": "low-illustrative-risk",
+    "cue": "One patient has a single failing organ.",
+    "cue_seconds": [
+      196.765,
+      199.59
+    ],
+    "settled_seconds": 197.7,
+    "decoded_frame_seconds": 197.8
+  },
+  {
+    "chapter": "04",
+    "reveal": "high-illustrative-risk",
+    "cue": "Another has frailty and several failing organs.",
+    "cue_seconds": [
+      199.685,
+      202.84
+    ],
+    "settled_seconds": 200.633,
+    "decoded_frame_seconds": 200.733
+  },
+  {
+    "chapter": "04",
+    "reveal": "forecast-risk-difference",
+    "cue": "By chance, patients assigned to treatment had higher predicted mortality.",
+    "cue_seconds": [
+      207.375,
+      212.97
+    ],
+    "settled_seconds": 208.633,
+    "decoded_frame_seconds": 208.733
+  },
+  {
+    "chapter": "04",
+    "reveal": "observed-risk-difference",
+    "cue": "Yet slightly fewer of them died.",
+    "cue_seconds": [
+      213.065,
+      215.26
+    ],
+    "settled_seconds": 213.533,
+    "decoded_frame_seconds": 213.633
+  },
+  {
+    "chapter": "04",
+    "reveal": "forecast-to-observed-arrow",
+    "cue": "The gap between those contrasts now points toward lower mortality.",
+    "cue_seconds": [
+      215.655,
+      220.41
+    ],
+    "settled_seconds": 216.833,
+    "decoded_frame_seconds": 216.933
+  },
+  {
+    "chapter": "04",
+    "reveal": "adjusted-risk-difference",
+    "cue": "The adjusted estimate is six fewer deaths per hundred patients.",
+    "cue_seconds": [
+      220.505,
+      224.85
+    ],
+    "settled_seconds": 221.2,
+    "decoded_frame_seconds": 221.3
+  },
+  {
+    "chapter": "05",
+    "reveal": "prespecified-marginal-risk",
+    "cue": "across all randomized patients, using an interval",
+    "cue_seconds": [
+      230.962,
+      234.977
+    ],
+    "settled_seconds": 231.434,
+    "decoded_frame_seconds": 231.533
+  },
+  {
+    "chapter": "05",
+    "reveal": "estimator-specific-interval",
+    "cue": "suited to the estimator and the trial design.",
+    "cue_seconds": [
+      235.017,
+      238.232
+    ],
+    "settled_seconds": 235.5,
+    "decoded_frame_seconds": 235.6
+  },
+  {
+    "chapter": "05",
+    "reveal": "both-mortality-estimates-zero",
+    "cue": "Here is a separate mortality trial. Both estimates sit at zero.",
+    "cue_seconds": [
+      238.627,
+      243.632
+    ],
+    "settled_seconds": 241.334,
+    "decoded_frame_seconds": 241.433
+  },
+  {
+    "chapter": "05",
+    "reveal": "clinical-thresholds",
+    "cue": "Before the trial, clinicians chose five more or fewer deaths per hundred",
+    "cue_seconds": [
+      244.027,
+      249.442
+    ],
+    "settled_seconds": 244.834,
+    "decoded_frame_seconds": 244.933
+  },
+  {
+    "chapter": "05",
+    "reveal": "wide-interval-crosses-thresholds",
+    "cue": "The ordinary randomized comparison leaves both possibilities open.",
+    "cue_seconds": [
+      251.932,
+      257.037
+    ],
+    "settled_seconds": 252.934,
+    "decoded_frame_seconds": 253.033
+  },
+  {
+    "chapter": "05",
+    "reveal": "interval-contracts-inside-thresholds",
+    "cue": "Use the baseline forecasts and watch the interval contract.",
+    "cue_seconds": [
+      257.432,
+      261.507
+    ],
+    "settled_seconds": 259.667,
+    "decoded_frame_seconds": 259.767
+  },
+  {
+    "chapter": "05",
+    "reveal": "small-effects-and-zero-remain",
+    "cue": "Smaller effects in either direction and zero are still compatible.",
+    "cue_seconds": [
+      266.832,
+      271.397
+    ],
+    "settled_seconds": 267.3,
+    "decoded_frame_seconds": 267.4
+  }
+]
