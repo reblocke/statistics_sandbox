@@ -4,7 +4,7 @@
     {
       "id": "followup",
       "cues": [
-        "The transfusion arm finished a tenth of a gram lower than usual care."
+        "Mean follow-up hemoglobin was slightly lower in the transfusion group."
       ]
     },
     {
@@ -17,7 +17,7 @@
     {
       "id": "baseline",
       "cues": [
-        "By chance, the transfusion group started a full gram lower."
+        "By chance, patients assigned to transfusion had started much lower."
       ]
     },
     {

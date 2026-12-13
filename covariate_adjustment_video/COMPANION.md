@@ -21,6 +21,14 @@ Random assignment identifies the comparison of treatment strategies. With a fixe
 
 The six moving dots are six estimates from the same four hypothetical patients. Write the observed difference as the true average effect plus the difference in forecasts plus the remaining error. A correction of size *w* leaves the remaining error and (1 − *w*) times the forecast difference. Those two components can point in opposite directions. The adjusted AC estimate moves farther from the truth even though the six estimates as a group have a smaller standard deviation. The film can draw the truth line because the example specifies both potential outcomes for each patient. The calculation of each estimate uses only observed outcomes and fixed forecasts.
 
+The mean and standard deviation (SD) of the six equally likely estimates are shown below. All entries are in g/dL. In the AC draw, the onefold correction increases the distance from +1.0 even as the SD falls.
+
+| Amount of the forecast gap subtracted | Mean estimate | SD across assignments | Estimate when A and C are treated |
+|---|---:|---:|---:|
+| None | +1.00 | 0.65 | +0.8 |
+| Once | +1.00 | 0.18 | +1.3 |
+| Three times | +1.00 | 1.33 | +2.3 |
+
 ## How would this work in a mortality trial?
 
 Record usual-care risk forecasts using information available before treatment assignment. The film’s 10% and 70% forecasts illustrate two clinical presentations. The hypothetical 100-patient treatment and control arms have mean forecasts of 35% and 30% and observed mortality of 29% and 30%. The target is the difference in 28-day mortality risk across all randomized patients. The fixed-score estimate subtracts the five-percentage-point forecast gap from the observed difference of −1 percentage point.

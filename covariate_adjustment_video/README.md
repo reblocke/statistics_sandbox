@@ -4,7 +4,7 @@ Four randomized patients finish a transfusion trial with nearly identical mean h
 
 ## Watch the film
 
-The five sequences run **4:32.667**. [Clean movie](build/deliverables/covariate-adjustment.mp4) · [Movie with burned captions](build/deliverables/covariate-adjustment.captioned.mp4) · [Transcript](evidence/intuition-first/transcript.md) · [Chapter times](evidence/intuition-first/chapters.md) · [SRT](evidence/intuition-first/covariate-adjustment.srt) · [WebVTT](evidence/intuition-first/covariate-adjustment.vtt)
+The five sequences run **4:33.300**. [Clean movie](build/deliverables/covariate-adjustment.mp4) · [Movie with burned captions](build/deliverables/covariate-adjustment.captioned.mp4) · [Transcript](evidence/intuition-first/transcript.md) · [Chapter times](evidence/intuition-first/chapters.md) · [SRT](evidence/intuition-first/covariate-adjustment.srt) · [WebVTT](evidence/intuition-first/covariate-adjustment.vtt)
 
 The companion explains the fixed-score result, its boundary for trial-fitted models and the illustrative 1,000-versus-2,000 sample-size comparison. The physician pilot includes three open-ended teach-back questions and a facilitator’s key. [Statistical companion](COMPANION.md) · [Physician pilot](LEARNER-PILOT.md)
 
