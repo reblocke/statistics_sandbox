@@ -1,8 +1,8 @@
 # Noninferiority: testing what matters
 
-A clinician reading a fictional abstract encounters two findings together. The new treatment met the trial's five-point noninferiority margin, and its estimated one-year mortality was two percentage points higher than standard care. The film asks what loss the data exclude and what a patient would gain by switching.
+Why would five extra deaths per 100 be the right loss to rule out? A fictional trial estimates two more deaths per 100 at one year with the new treatment. Its 95% confidence interval spans 0.5 to 3.5 more. A reader can compare any margin with that interval. Using the result to justify a switch also requires evidence about the proposed gain and a reason to accept the loss.
 
-The six chapters run 5:50. The viewer reads the trial interval, weighs an assumed toxicity benefit, tests a historical preservation rule in two worlds and sees how enrollment affects precision. The closing chapter rewrites the abstract. [Captioned film](build/deliverables/noninferiority-margin.captioned.mp4) · [Clean film](build/deliverables/noninferiority-margin.mp4) · [Transcript](build/deliverables/transcript.md) · [Verification report](VERIFICATION.md) · [Master specification](tickets/00-master.md)
+The film runs 5:17. Three demonstrations move a margin across fixed data, change untreated mortality in two hypothetical worlds, and increase enrollment under fixed planning assumptions. The last two chapters consider when a threshold would matter and rewrite the trial abstract. [Captioned film](build/deliverables/noninferiority-margin.captioned.mp4) · [Clean film](build/deliverables/noninferiority-margin.mp4) · [Transcript](build/deliverables/transcript.md) · [Verification report](VERIFICATION.md) · [Master specification](tickets/00-master.md)
 
 ## Local build
 
@@ -30,8 +30,8 @@ The supplied narration uses the local macOS Samantha voice used in the companion
 ## Inputs and outputs
 
 - `src/noninferiority_margin/fixtures.py` defines the opening observed result, exact hypothetical risks, and separate planning assumptions. `calculations.py` uses proportions for binomial variance and explicitly converts to percentage points. Graphics use the calculated values. The authored narration states the corresponding rounded values in spoken form.
-- `chapters.json` sets the order. `narration/NN.json` contains the spoken phrases and question holds. The builder measures the spoken sentences and uses the same sample clock for scene cues, chapter start times, captions and the transcript. The chapter IDs in viewing order are 03, 06, 04, 07, 05 and 10. Replacing speech triggers timing and render regeneration. Standalone assembly and verification check that the authored narration still matches its measured timing receipt.
-- `build/preview/` contains the individually narrated 480p chapters. `build/video/final/` contains six 1080p picture tracks. The corresponding WAVs, frame-exact timing receipts, reveal timecodes, QA samples and production logs are under `build/audio/`, `build/timing/`, `build/marks/`, `build/review/` and `build/logs/`.
+- `chapters.json` sets the order. `narration/NN.json` contains the spoken phrases and question holds. The builder measures the spoken sentences and uses the same sample clock for scene cues, chapter start times, captions and the transcript. The chapter IDs in viewing order are 03, 04, 05, 06 and 10. Replacing speech triggers timing and render regeneration. Standalone assembly and verification check that the authored narration still matches its measured timing receipt.
+- `build/preview/` contains the individually narrated 480p chapters. `build/video/final/` contains the 1080p picture tracks for the five current chapters. The corresponding WAVs, frame-exact timing receipts, reveal timecodes, QA samples and production logs are under `build/audio/`, `build/timing/`, `build/marks/`, `build/review/` and `build/logs/`.
 - `build/deliverables/` contains clean and captioned 1080p MP4s, SRT and VTT captions, a transcript, chapter boundaries, an overview sheet, all five chapter cuts, review evidence and SHA-256 checksums. Generated media is ignored by Git.
 
 The assembly receipt records each chapter's render settings and picture hash in viewing order. Both `assemble` and `verify` check the chapter pictures, measured timing and WAVs. After editing a scene, changing a font or replacing a picture, run `build --decode` to render and verify the complete edition. This command also upgrades older render stamps and assembly receipts.
@@ -42,7 +42,7 @@ A frame scan of `*.captioned.mp4` finds the clean `*.mp4` sibling automatically.
 
 ## Method notes
 
-The opening estimate of +2 pp and its 95% interval of +0.5 to +3.5 pp are constructed at the estimator level under a normal model. A one-sided test at .025 uses a strict upper-limit comparison. In the synthetic historical worlds, the risks are exact and the 50% preservation rule is a comparison of point values. The clinical utility calculation uses stipulated additive preferences and counts each outcome once. When the toxicity gain is estimated, inference for net benefit must carry the joint uncertainty.
+The opening estimate of +2 pp and its 95% interval of +0.5 to +3.5 pp are constructed at the estimator level under a normal model. A one-sided test at .025 uses a strict upper-limit comparison. In the synthetic historical worlds, the risks are exact and the 50% preservation rule is a comparison of point values. The patient example asks what benefit could justify switching and whether the trial measured it. The supplementary utility calculations retain the earlier hypothetical preference example.
 
 The planning example assumes 10% mortality in both arms, balanced enrollment and a fixed variance proxy of .18. Quadrupling enrollment halves both the anticipated interval half-width and the margin that gives 90% power under equal mortality. The observed width can differ from the planning value.
 

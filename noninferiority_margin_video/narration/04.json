@@ -4,41 +4,38 @@
     {
       "id": "world_a",
       "cues": [
-        "Imagine two worlds where we know the risks exactly.",
-        "In the first, twenty in a hundred die without treatment.",
-        "Ten die with standard care and twelve with the new treatment.",
-        "Standard care saves ten lives per hundred compared with no treatment.",
-        "The new treatment saves eight."
+        "Suppose we know the risks exactly.",
+        "Without treatment, twenty percent die. With standard care, ten percent die.",
+        "With the new treatment, twelve percent die.",
+        "Standard care prevents ten per hundred. The new treatment prevents eight."
       ]
     },
     {
       "id": "rule",
       "cues": [
-        "Suppose a rule requires preserving half the historical benefit.",
-        "The rule starts with the benefit of standard care over no treatment.",
-        "It would permit a loss of five percentage points.",
-        "Switching means two additional deaths per hundred in this example.",
-        "It also prevents fifteen serious nonfatal toxicities per hundred.",
-        "The switch meets the rule."
+        "A rule preserving half allows a five-point loss.",
+        "Switching means two more deaths per hundred.",
+        "It also means fifteen fewer serious nonfatal toxicities per hundred.",
+        "The switch meets this rule."
       ]
     },
     {
       "id": "change",
       "cues": [
-        "In the second world, thirteen in a hundred die without treatment.",
-        "All outcomes with the active treatments and preferences stay the same.",
-        "Would switching still meet the preservation rule?"
+        "Now thirteen percent die without treatment.",
+        "Active outcomes and preferences stay fixed.",
+        "Would this same switch still meet the rule?"
       ],
       "hold": 2.5
     },
     {
       "id": "compare",
       "cues": [
-        "Standard care now saves three lives per hundred.",
-        "The new treatment saves one.",
-        "Preserving half permits a loss of one and a half points.",
-        "The same loss of two points now exceeds what the rule allows.",
-        "The verdict changes. The trade-off between treatments stays the same."
+        "The new treatment now preserves one of three lives saved.",
+        "The rule now allows one and a half points.",
+        "The same two-point loss fails.",
+        "Why would untreated risk change the choice between these treatments?",
+        "If going untreated is a real option, that comparison matters."
       ]
     }
   ]

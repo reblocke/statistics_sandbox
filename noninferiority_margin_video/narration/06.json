@@ -1,39 +1,35 @@
 {
-  "title": "What would make the loss acceptable?",
+  "title": "When a margin earns its place",
   "beats": [
     {
-      "id": "benefit",
+      "id": "tradeoff",
       "cues": [
-        "Suppose the new treatment prevents fifteen serious nonfatal toxicities per hundred.",
-        "How would a patient weigh that benefit against a higher risk of death?"
-      ]
-    },
-    {
-      "id": "preference",
-      "cues": [
-        "For this patient, avoiding five toxicities matters as much as preventing one death.",
-        "The fifteen avoided toxicities form three groups of five.",
-        "For this patient, three extra deaths per hundred would balance the benefit.",
-        "Would every value in the trial's interval favor switching?"
-      ],
-      "hold": 2.5
-    },
-    {
-      "id": "decision",
-      "cues": [
-        "The trial estimate of two additional deaths falls below three.",
-        "At that estimate, the assumed toxicity benefit makes switching worthwhile.",
-        "But the interval includes mortality increases on both sides of three.",
-        "For this patient, the overall benefit of switching is still uncertain."
+        "How much extra risk of death would this patient accept for fewer toxicities?",
+        "A severe reaction in the past might shape that choice.",
+        "Before the trial, explain whose preferences the margin represents."
       ]
     },
     {
       "id": "evidence",
       "cues": [
-        "The five-point margin still governs the trial's noninferiority claim.",
-        "Another patient might weigh the same outcomes differently.",
-        "And the reduction in toxicity was an assumption in this example.",
-        "If the trial estimates both outcomes, account for uncertainty in both."
+        "If fewer toxicities are the reason to switch, measure that benefit."
+      ]
+    },
+    {
+      "id": "access",
+      "cues": [
+        "Now consider someone who cannot take standard treatment.",
+        "Their choice might be the new drug or no treatment.",
+        "A regulator can ask whether the new drug still saves lives."
+      ]
+    },
+    {
+      "id": "basis",
+      "cues": [
+        "Does the standard treatment’s historical benefit still apply today?",
+        "Could this trial detect a difference if there were one?",
+        "Regulators must justify how much benefit to preserve and assess safety.",
+        "Offering another option leaves the switching decision open."
       ]
     }
   ]

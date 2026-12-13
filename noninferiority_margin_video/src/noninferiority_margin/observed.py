@@ -1,11 +1,11 @@
-"""Read the protocol margin and the mortality estimate from the same trial."""
+"""Compare three mortality margins against one fixed estimate and interval."""
 
-from manim import VGroup
+from manim import FadeIn, FadeOut, Transform, VGroup
 
-from .fixtures import OBSERVED, PRESPECIFIED_EXAMPLE_MARGIN
+from .fixtures import ILLUSTRATIVE_MARGINS, OBSERVED, PRESPECIFIED_EXAMPLE_MARGIN
 from .style import (
     AMBER, BG, GUIDE, MUTED, NarratedScene, fmt, header, label, limit_line,
-    line, mortality_axis, observed_glyph, panel, prompt,
+    line, mortality_axis, observed_glyph, panel, plain_result, prompt, region,
 )
 
 TRIAL = "Fictional trial  ·  1-year mortality"
@@ -32,6 +32,14 @@ def protocol_marker(axis):
     )
 
 
+def moving_margin(axis, value):
+    shade, _, number = region(axis, value)
+    x = axis.x(value)
+    # The opaque annotation backgrounds protect the fixed CI text as this guide crosses it.
+    boundary = line(x, axis.y, x, 1.00, AMBER, 5.5, dashed=True)
+    return shade, boundary, number
+
+
 def abstract_excerpt(conclusion, detail=None):
     card = VGroup(
         panel(0, 1.70, 12.24, .84),
@@ -48,35 +56,65 @@ def abstract_excerpt(conclusion, detail=None):
 class MovableNull(NarratedScene):
     def chapter(self):
         axis, zero, ci = trial_display()
-        abstract = abstract_excerpt(ORIGINAL_CONCLUSION)
-        self.add(header("What did the trial rule out?", TRIAL), axis, zero, ci,
-                 protocol_marker(axis), abstract)
-        self.mark("opening-result-and-protocol")
+        count = label(f"Estimated {fmt(OBSERVED.estimate)} more deaths per 100", 0, 1.65, 46, bold=True)
+        self.add(header("Why test this margin?", TRIAL), axis, zero, ci, count)
+        self.mark("fixed-trial-interval")
 
-        self.at("abstract", 1)
-        count = label(f"Estimated {fmt(OBSERVED.estimate)} more deaths per 100 patients",
-                      0, -2.02, 43, bold=True)
-        self.show(count)
-        self.mark("estimated-deaths-per-hundred")
+        self.at("question", 1)
+        protocol = PRESPECIFIED_EXAMPLE_MARGIN
+        why = prompt(f"Why put the cutoff at {fmt(protocol)} extra deaths per 100?")
+        self.show(why)
+        self.mark("why-five-extra-deaths")
+        self.at("question", 2)
+        chosen = label(f"Prespecified mortality margin   {fmt(protocol, signed=True)} pp",
+                       0, 1.65, 42, bold=True)
+        self.swap(count, chosen)
 
-        low, high = OBSERVED.interval.lower, OBSERVED.interval.upper
-        self.at("protocol", 0)
-        margin = PRESPECIFIED_EXAMPLE_MARGIN
-        result = abstract_excerpt("Noninferiority criterion met",
-                                  f"Upper limit {fmt(high, 1, signed=True)} pp is below {fmt(margin, signed=True)} pp")
-        self.swap(abstract, result)
-        self.mark("prespecified-margin-met")
+        self.at("margins", 0)
+        first, middle, last = ILLUSTRATIVE_MARGINS
+        comparisons = label(f"Prespecified   {fmt(protocol, signed=True)} pp      ·      "
+                            f"Illustrative   {fmt(first, signed=True)} and {fmt(last, signed=True)} pp",
+                            0, 1.65, 40)
+        guide = label("Shading marks increases at or above the margin", 0, -2.04, 42, MUTED)
+        shade, boundary, value_label = moving_margin(axis, first)
+        self.play(FadeOut(chosen), FadeOut(why), FadeIn(comparisons), FadeIn(guide),
+                  FadeIn(shade), FadeIn(boundary), FadeIn(value_label), run_time=.45)
+        self.mark(f"margin-{first}-settled")
+        for index, (old, new) in enumerate(((first, middle), (middle, last)), 1):
+            self.at("margins", index)
+            self.hide(value_label, seconds=.15)
+            target_shade, target_boundary, value_label = moving_margin(axis, new)
+            self.mark(f"margin-{old}-to-{new}-start")
+            self.play(Transform(shade, target_shade), Transform(boundary, target_boundary), run_time=.90)
+            self.mark(f"margin-{old}-to-{new}-end")
+            self.show(value_label, seconds=.20)
+            self.mark(f"margin-{new}-settled")
 
-        self.at("interval", 0)
-        interval = label(f"95% CI from {fmt(low, 1)} to {fmt(high, 1)} more deaths per 100",
-                         0, -2.02, 42)
-        self.swap(count, interval)
-        self.at("interval", 1)
-        direction = label("The entire interval favors standard care for survival",
-                          0, -2.02, 43, bold=True)
-        self.swap(interval, direction)
-        self.mark("interval-above-zero")
+        self.at("margins", 3)
+        prediction = prompt("Which increases can the trial rule out?")
+        self.swap(guide, prediction)
+        self.advance(self.beats["margins"]["cues"][-1]["speech_end"], "prediction pause")
+        self.mark("prediction-hold-start")
+        self.at("verdict", 0)
+        self.mark("prediction-hold-end")
+        decisions = VGroup()
+        for x, margin in zip((-4.13, 0, 4.13), ILLUSTRATIVE_MARGINS, strict=True):
+            origin = "protocol" if margin == protocol else "illustrative"
+            verdict = "Excluded" if OBSERVED.meets_ni(margin) else "Still compatible"
+            decisions.add(plain_result(f"{fmt(margin, signed=True)} pp  ·  {origin}", verdict,
+                                       x, 1.57, width=3.84))
+        self.play(FadeOut(shade), FadeOut(boundary), FadeOut(value_label), FadeOut(comparisons),
+                  FadeOut(prediction), FadeIn(decisions), run_time=.42)
+        self.mark("margin-verdicts")
 
-        self.at("judgment", 2)
-        self.swap(direction, prompt("What benefit would justify a mortality increase?"))
+        self.at("verdict", 1)
+        equal = label("At 0 pp, both treatments have the same mortality", 0, 1.65, 41)
+        self.swap(decisions, equal)
+        self.mark("zero-means-equal-mortality")
+        self.at("reason", 0)
+        benefit = prompt("What benefit would make a loss worth accepting?")
+        self.show(benefit)
+        self.at("reason", 1)
+        criterion = label("A margin above the upper limit meets the test criterion", 0, 1.65, 41)
+        self.swap(equal, criterion)
         self.mark("clinical-reason-for-a-loss")

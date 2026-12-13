@@ -16,6 +16,15 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 from build import BUILD, CHAPTERS, FPS, NAME, OUT
 
 
+OVERVIEW_MARKS = {
+    "03": "margin-5-settled",
+    "04": "opposite-rule-verdicts",
+    "05": "n-4000-width-and-reverse-margin",
+    "06": "availability-and-switching",
+    "10": "whole-interval-claims",
+}
+
+
 def load(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
@@ -117,7 +126,9 @@ def review_chapter(video, start, chapter, quality, output):
     marks = load(BUILD / "marks" / f"{chapter}-{height}p.json")
     points = review_points(timing, marks)
     halfway = timing["duration"] / 2
-    representative = min(marks or [{"time": halfway}], key=lambda item: abs(item["time"] - halfway))
+    # The overview should show readable values after the reveal has settled.
+    focus = [mark for mark in marks if mark["name"] == OVERVIEW_MARKS.get(chapter)]
+    representative = min(focus or marks or [{"time": halfway}], key=lambda item: abs(item["time"] - halfway))
     pick = min(points, key=lambda item: abs(item[0] - (representative["time"] + 0.07) * FPS))[0]
     batch, receipt = [], []
     for number, actual, labels, image in frames(video, start, points, quality):

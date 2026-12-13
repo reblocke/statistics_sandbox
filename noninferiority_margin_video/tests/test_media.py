@@ -48,8 +48,8 @@ class CaptionTests(unittest.TestCase):
         self.assertTrue(build.subtitle(cues, "vtt").startswith("WEBVTT\n\n00:00:00.100"))
         self.assertIn("00:00:01.766 --> 00:00:02.767", build.subtitle(cues, "vtt"))
 
-    def test_manifest_uses_the_six_chapters_in_viewing_order(self):
-        self.assertEqual(build.CHAPTERS, ("03", "06", "04", "07", "05", "10"))
+    def test_manifest_uses_the_five_chapters_in_viewing_order(self):
+        self.assertEqual(build.CHAPTERS, ("03", "04", "05", "06", "10"))
         self.assertEqual([scene["scene"] for scene in build.manifest()], [f"NI{c}" for c in build.CHAPTERS])
 
 

@@ -1,13 +1,8 @@
 [
   {
     "id": "03",
-    "title": "What did the trial rule out?",
+    "title": "Why test this margin?",
     "scene": "NI03"
-  },
-  {
-    "id": "06",
-    "title": "What would make the loss acceptable?",
-    "scene": "NI06"
   },
   {
     "id": "04",
@@ -15,14 +10,14 @@
     "scene": "NI04"
   },
   {
-    "id": "07",
-    "title": "Why historical efficacy can matter",
-    "scene": "NI07"
+    "id": "05",
+    "title": "What can enrollment justify?",
+    "scene": "NI05"
   },
   {
-    "id": "05",
-    "title": "What can enrollment tell us?",
-    "scene": "NI05"
+    "id": "06",
+    "title": "When a margin earns its place",
+    "scene": "NI06"
   },
   {
     "id": "10",

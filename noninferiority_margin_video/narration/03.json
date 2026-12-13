@@ -1,33 +1,38 @@
 {
-  "title": "What did the trial rule out?",
+  "title": "Why test this margin?",
   "beats": [
     {
-      "id": "abstract",
+      "id": "question",
       "cues": [
-        "The authors call the new treatment noninferior to standard care.",
-        "They estimate two more deaths per hundred patients within a year."
+        "At one year, we estimate two more deaths per hundred on the new treatment.",
+        "Why would five extra deaths per hundred be the right cutoff for this trial?",
+        "The protocol set that noninferiority margin in advance.",
+        "The ninety-five percent interval runs from half a point to three and a half."
       ]
     },
     {
-      "id": "protocol",
+      "id": "margins",
       "cues": [
-        "The upper limit is three and a half, below the protocol margin of five.",
-        "That is why the trial met its prespecified criterion."
+        "Keep the interval fixed. Start with a margin of three.",
+        "Move to the protocol's five.",
+        "Now try eight. Three and eight are here for comparison.",
+        "Which increases can the trial rule out?"
+      ],
+      "hold": 2.4
+    },
+    {
+      "id": "verdict",
+      "cues": [
+        "An increase of three is still compatible. Five and eight exceed the upper limit.",
+        "At zero, mortality is equal. Every value in this interval favors standard care."
       ]
     },
     {
-      "id": "interval",
+      "id": "reason",
       "cues": [
-        "The ninety-five percent confidence interval starts half a point above zero.",
-        "Every value in that interval favors standard care for survival."
-      ]
-    },
-    {
-      "id": "judgment",
-      "cues": [
-        "An increase smaller than five points could still matter to a patient.",
-        "Choosing five as the cutoff takes a separate judgment.",
-        "What benefit would make a smaller loss worth accepting?"
+        "A margin can matter if patients would accept that loss for another benefit.",
+        "The matching interval gives the test result for any margin, narrow or wide.",
+        "Running the test adds no clinical reason for choosing that boundary."
       ]
     }
   ]

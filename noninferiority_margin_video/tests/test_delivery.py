@@ -216,6 +216,18 @@ class DeliveryTests(unittest.TestCase):
             self.assertTrue(path.is_file(), path)
         self.assertEqual(len(build.read_json(self.out / "verification.json")["decoded"]), 2)
 
+    def test_retired_standalone_clip_stays_in_the_prior_preview(self):
+        self.full_build()
+        prior = self.out.resolve()
+        shutil.copy2(prior / "NI03.mp4", prior / "NI07.mp4")
+        build.write_text(prior / "review-note.txt", "Independent review note.\n")
+        self.full_build()
+        self.assertNotEqual(prior, self.out.resolve())
+        self.assertTrue((prior / "NI07.mp4").is_file())
+        self.assertFalse((self.out / "NI07.mp4").exists())
+        self.assertTrue((self.out / "NI03.mp4").is_file())
+        self.assertTrue((self.out / "review-note.txt").is_file())
+
     def full_build(self):
         argv = ["ni", "build", "--quality", "preview", "--jobs", "1", "--voice", self.args.voice,
                 "--tempo", str(self.args.tempo), "--recordings", str(self.args.recordings), "--decode"]

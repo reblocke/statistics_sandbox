@@ -1048,7 +1048,7 @@ def publish_edition(quality, edition):
             shutil.rmtree(legacy)
 
 
-def carry_delivery_extras(previous, candidate):
+def carry_delivery_extras(previous, candidate, quality):
     """Keep independent files and reuse picture-review evidence only for identical exports."""
     if not previous.is_dir():
         return
@@ -1059,6 +1059,10 @@ def carry_delivery_extras(previous, candidate):
     for path in previous.iterdir():
         if path.name in primary or path.name in {"verification.json", "SHA256SUMS"}:
             continue
+        if quality == "preview":
+            chapter_clip = re.fullmatch(r"NI([0-9]{2})\.mp4", path.name)
+            if chapter_clip and chapter_clip[1] not in CHAPTERS:
+                continue
         if path.name in review_files and not same_delivery:
             continue
         destination = candidate / path.name
@@ -1111,7 +1115,7 @@ def assemble_locked(quality, *, verify_output, decode, include_previews=False):
             "finalized_captions_sha256": sha256(files / f"{NAME}.srt"),
         }
         write_json(edition / "receipt.json", metadata)
-        carry_delivery_extras(output_for(quality), files)
+        carry_delivery_extras(output_for(quality), files, quality)
         if verify_output:
             verify_files(files, quality, receipts, metadata, decode=decode)
         check_assembly_inputs(receipts, quality, metadata)

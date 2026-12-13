@@ -14,13 +14,14 @@ from review_frames import frames, load, review_path
 
 CI_VALUES = (0.5, 2.0, 3.5)
 CI_LANDMARKS = {
-    "03": ("opening-result-and-protocol", "interval-above-zero", "prespecified-margin-met"),
-    "06": ("assumed-benefit-and-protocol", "patient-threshold-plus-protocol",
-           "threshold-prediction", "gain-or-loss-compatible"),
-    "10": ("original-abstract", "estimate-led-abstract", "five-outside-three-inside",
-           "toxicity-evidence-question"),
+    "03": ("fixed-trial-interval", "margin-3-settled", "margin-5-settled",
+           "margin-8-settled", "margin-verdicts"),
+    "10": ("original-abstract", "estimate-led-abstract", "whole-interval-claims",
+           "meaningful-boundary"),
 }
-CHECKS = tuple(chapter for chapter in CHAPTERS if chapter in CI_LANDMARKS or chapter in {"04", "05", "07"})
+MARGIN_MOVES = ((3, 5), (5, 8))
+MARGIN_LANDMARKS = {f"margin-{value}-settled": value for value in (3, 5, 8)}
+CHECKS = tuple(chapter for chapter in CHAPTERS if chapter in CI_LANDMARKS or chapter in {"04", "05"})
 # Tolerances are in 480p-equivalent pixels. Detection works at native resolution.
 POSITION_TOLERANCE = 3.2
 MOTION_TOLERANCE = 1.6
@@ -40,12 +41,18 @@ PLANNING_DISTANCES = {
 def sample_points(chapter, marks):
     if chapter in CI_LANDMARKS:
         points = [(name, marks[name] + 2 / FPS) for name in CI_LANDMARKS[chapter]]
-        if chapter == "06":
-            reveal = marks["patient-threshold-plus-protocol"]
-            points.append(("patient threshold entering", reveal - 0.18))
-    elif chapter == "07":
-        points = [(name, marks[name] + 2 / FPS)
-                  for name in ("world-b-third-option", "new-versus-untreated", "retention-and-safety")]
+        if chapter == "03":
+            for first, last in MARGIN_MOVES:
+                name = f"margin-{first}-to-{last}"
+                start, end = marks[f"{name}-start"], marks[f"{name}-end"]
+                if end - start < 4 / FPS:
+                    raise ValueError(f"{name}: too short to observe distinct motion frames")
+                points.extend((f"{name}-motion-{i}", start + part * (end - start))
+                              for i, part in enumerate((.25, .50, .75), 1))
+            start, end = marks["prediction-hold-start"], marks["prediction-hold-end"]
+            if start >= end:
+                raise ValueError("Invalid prediction hold markers")
+            points.append(("margin-prediction-hold", (start + end) / 2))
     elif chapter == "05":
         transition = marks["enrollment-change"]
         points = [
@@ -64,7 +71,10 @@ def sample_points(chapter, marks):
             ("world B", b + 2 / FPS),
             ("world B prediction", marks["world-b-question"] + 2 / FPS),
         ]
-    return sorted((round(timestamp * FPS), [name]) for name, timestamp in points)
+    by_frame = {}
+    for name, timestamp in points:
+        by_frame.setdefault(round(timestamp * FPS), []).append(name)
+    return sorted(by_frame.items())
 
 
 def x_pixel(x, width, height):
@@ -75,14 +85,27 @@ def y_pixel(y, height):
     return height / 2 - y * height / 8
 
 
+def mortality_x(value, width, height):
+    # Independent expected placement on the printed [−4, +9] axis.
+    return x_pixel(-5.9 + (value + 4) * 11.8 / 13, width, height)
+
+
+def horizontal_span(ink, name, *, max_gap=0):
+    columns = np.flatnonzero(ink.any(axis=0))
+    if not columns.size:
+        raise ValueError(f"no horizontal line detected for {name}")
+    splits = np.flatnonzero(np.diff(columns) > max_gap + 1) + 1
+    run = max(np.split(columns, splits), key=lambda values: values[-1] - values[0])
+    return int(run[0]), int(run[-1] + 1)
+
+
 def ci_marks(rgb):
     height, width = rgb.shape[:2]
     y = round(y_pixel(0.19, height))
     rx, ry = round(6 * height / 480), round(10 * height / 480)
     marks = []
     for effect in CI_VALUES:
-        # Independent expected placement on the printed [−4, +9] linear axis.
-        x = round(x_pixel(-5.9 + (effect + 4) * 11.8 / 13, width, height))
+        x = round(mortality_x(effect, width, height))
         patch = rgb[y - ry:y + ry + 1, x - rx:x + rx + 1]
         white = (patch.min(axis=2) > 165) & (np.ptp(patch, axis=2) < 45)
         rows, columns = np.nonzero(white)
@@ -92,21 +115,47 @@ def ci_marks(rgb):
     return np.array(marks)
 
 
-def threshold_guides(rgb):
-    """Count amber and teal pixels where the two threshold lines cross the lower plot."""
+def mortality_axis_marks(rgb):
     height, width = rgb.shape[:2]
-    top, bottom = round(y_pixel(-.46, height)), round(y_pixel(-.68, height))
+    center = round(y_pixel(-.70, height))
     radius = max(2, round(3 * height / 480))
-    counts = []
-    for value in (5, 3):
-        x = round(x_pixel(-5.9 + (value + 4) * 11.8 / 13, width, height))
-        r, g, b = rgb[top:bottom, x-radius:x+radius+1].transpose(2, 0, 1)
-        if value == 5:
-            ink = (r > 150) & (g > 105) & (r - b > 55) & (g - b > 28)
-        else:
-            ink = (g > 125) & (b > 110) & (g - r > 42)
-        counts.append(int(ink.sum()))
-    return counts
+    top = center - radius
+    patch = rgb[top:center + radius + 1]
+    r, g, b = patch.transpose(2, 0, 1)
+    ink = (r > 90) & (g > 105) & (b > 115) & (np.ptp(patch, axis=2) < 55)
+    # The amber guide can obscure a few neutral pixels where it crosses the axis.
+    left, stop = horizontal_span(ink, "mortality axis", max_gap=round(2 * height / 480))
+    counts = ink[:, left:stop].sum(axis=1)
+    axis_y = top + np.average(np.arange(len(counts)), weights=counts)
+
+    # The low portion of the dashed zero guide is clear of labels.
+    x = round(mortality_x(0, width, height))
+    top, bottom = round(y_pixel(-.38, height)), round(y_pixel(-.58, height))
+    patch = rgb[top:bottom, x - radius:x + radius + 1]
+    r, g, b = patch.transpose(2, 0, 1)
+    guide = (r > 80) & (g > 95) & (b > 105) & (np.ptp(patch, axis=2) < 52)
+    _, columns = np.nonzero(guide)
+    if len(columns) < 2:
+        raise ValueError("zero guide missing from the mortality axis")
+    zero_x = x - radius + columns.mean()
+    return np.array([(left, axis_y), (stop - 1, axis_y), (zero_x, axis_y)])
+
+
+def margin_position(rgb):
+    """Read the dashed amber guide below the interval, away from the numeric labels."""
+    height, width = rgb.shape[:2]
+    top, bottom = round(y_pixel(-.38, height)), round(y_pixel(-.66, height))
+    r, g, b = rgb[top:bottom].transpose(2, 0, 1)
+    counts = ((r > 135) & (g > 95) & (r - b > 45) & (g - b > 20)).sum(axis=0)
+    columns = np.flatnonzero(counts >= max(2, counts.max() * .30))
+    if not len(columns):
+        raise ValueError("no amber margin guide in the plot")
+    if np.ptp(columns) * 480 / height > 4:
+        raise ValueError("more than one amber guide appears in the plot")
+    xpos = np.average(columns, weights=counts[columns])
+    left = mortality_x(-4, width, height)
+    pp = -4 + (xpos - left) * 13 / (mortality_x(9, width, height) - left)
+    return float(xpos), float(pp)
 
 
 def bar_edges(rgb):
@@ -149,12 +198,7 @@ def planning_spans(rgb):
             ink = (patch.min(axis=2) > 165) & (np.ptp(patch, axis=2) < 45)
         else:
             ink = (r > 90) & (g > 105) & (b > 115) & (np.ptp(patch, axis=2) < 55)
-        covered = ink.any(axis=0)
-        edges = np.flatnonzero(np.diff(np.r_[False, covered, False]))
-        runs = edges.reshape(-1, 2)
-        if not len(runs):
-            raise ValueError(f"no horizontal line detected for {name}")
-        left, stop = max(runs, key=lambda run: run[1] - run[0])
+        left, stop = horizontal_span(ink, name)
         if (stop - left) * 480 / height < 45:
             raise ValueError(f"horizontal line missing or broken for {name}")
         spans.append((left, stop - 1))
@@ -198,23 +242,27 @@ def inspect_frame(chapter, rgb, name, reference, errors):
     height, width = rgb.shape[:2]
     factor = 480 / height
     if chapter in CI_LANDMARKS:
-        observed = ci_marks(rgb)
-        y = y_pixel(0.19, height)
+        ci = ci_marks(rgb)
+        axis = mortality_axis_marks(rgb)
+        observed = np.vstack((ci, axis))
         expected = np.array([
-            (x_pixel(-5.9 + (value + 4) * 11.8 / 13, width, height), y) for value in CI_VALUES
+            (mortality_x(value, width, height), y_pixel(y, height))
+            for values, y in ((CI_VALUES, .19), ((-4, 9, 0), -.70))
+            for value in values
         ])
-        fields = {"white_ci_centres_xy_px": observed.round(2).tolist()}
-        protocol, patient = threshold_guides(rgb)
-        fields["guide_pixels_at_5_and_3_pp"] = [protocol, patient]
-        if protocol < 2:
-            errors.append(f"{name}: five-point protocol line is missing")
-        if name != "patient threshold entering":
-            expect_patient = name in {
-                "patient-threshold-plus-protocol", "threshold-prediction", "gain-or-loss-compatible",
-                "five-outside-three-inside", "toxicity-evidence-question",
-            }
-            if (patient >= 2) != expect_patient:
-                errors.append(f"{name}: patient line has unexpected visibility at three points")
+        fields = {"white_ci_centres_xy_px": ci.round(2).tolist(),
+                  "mortality_axis_left_right_zero_xy_px": axis.round(2).tolist()}
+        if chapter == "03" and (name in MARGIN_LANDMARKS or "-motion-" in name
+                                or name == "margin-prediction-hold"):
+            xpos, pp = margin_position(rgb)
+            target = MARGIN_LANDMARKS.get(name, 8 if name == "margin-prediction-hold" else None)
+            fields.update({"amber_guide_x_px": round(xpos, 3), "decoded_margin_pp": round(pp, 4),
+                           "expected_margin_pp": target})
+            if target is not None:
+                deviation = abs(xpos - mortality_x(target, width, height)) * factor
+                fields["margin_position_error_480p_px"] = round(deviation, 3)
+                if deviation > POSITION_TOLERANCE:
+                    errors.append(f"{name}: margin at {pp:+.3f} pp, expected {target:+g} pp")
         fixed = slice(None)
     else:
         observed = bar_edges(rgb)
@@ -250,6 +298,25 @@ def inspect_frame(chapter, rgb, name, reference, errors):
     return observed, fields
 
 
+def check_margin_motion(samples, errors):
+    at = {sample["landmark"]: sample["decoded_margin_pp"]
+          for sample in samples if "decoded_margin_pp" in sample}
+    tolerance_pp = MOTION_TOLERANCE / (60 * 11.8 / 13)
+    for start, end in MARGIN_MOVES:
+        motion = f"margin-{start}-to-{end}-motion"
+        names = [f"margin-{start}-settled", *(f"{motion}-{i}" for i in (1, 2, 3)),
+                 f"margin-{end}-settled"]
+        if any(name not in at for name in names):
+            errors.append(f"Could not check margin in motion from +{start} to +{end} pp")
+            continue
+        sequence = np.array([at[name] for name in names])
+        if not np.any((sequence[1:-1] > start + tolerance_pp) & (sequence[1:-1] < end - tolerance_pp)):
+            errors.append(f"No decoded intermediate margin from +{start} to +{end} pp")
+        if (np.any(np.diff(sequence) < -tolerance_pp) or
+                (sequence[1:-1] < start - tolerance_pp).any() or (sequence[1:-1] > end + tolerance_pp).any()):
+            errors.append(f"Margin reversed direction or overshot from +{start} to +{end} pp")
+
+
 def inspect_chapter(chapter, video, start, quality):
     height = 480 if quality == "preview" else 1080
     receipt = BUILD / "marks" / f"{chapter}-{height}p.json"
@@ -257,24 +324,26 @@ def inspect_chapter(chapter, video, start, quality):
     samples, errors, untreated_tops, planning_ends = [], [], [], []
     reference = None
     for number, timestamp, labels, picture in frames(video, start, sample_points(chapter, marks), quality):
-        name = labels[0]
-        record = {
-            "landmark": name, "local_s": round(number / FPS, 3),
-            "video_s": round(timestamp, 3),
-        }
-        try:
-            observed, fields = inspect_frame(chapter, np.asarray(picture, dtype=np.int16),
-                                             name, reference, errors)
-            record.update(fields)
-            if reference is None:
-                reference = observed
-            if chapter == "04":
-                untreated_tops.append(float(observed[0, 2]) * 480 / height)
-            elif chapter == "05":
-                planning_ends.append(observed[:2, 1] * 480 / height)
-        except ValueError as error:
-            errors.append(f"{name}: {error}")
-        samples.append(record)
+        rgb = np.asarray(picture, dtype=np.int16)
+        for name in labels:
+            record = {
+                "landmark": name, "local_s": round(number / FPS, 3),
+                "video_s": round(timestamp, 3),
+            }
+            try:
+                observed, fields = inspect_frame(chapter, rgb, name, reference, errors)
+                record.update(fields)
+                if reference is None:
+                    reference = observed
+                if chapter == "04":
+                    untreated_tops.append(float(observed[0, 2]) * 480 / height)
+                elif chapter == "05":
+                    planning_ends.append(observed[:2, 1] * 480 / height)
+            except ValueError as error:
+                errors.append(f"{name}: {error}")
+            samples.append(record)
+    if chapter == "03":
+        check_margin_motion(samples, errors)
     if chapter == "04" and len(untreated_tops) == len(samples):
         before, *during, after, _ = untreated_tops
         shift = after - before
@@ -328,7 +397,7 @@ def main():
         try:
             results.append(inspect_chapter(chapter, video, starts[chapter], args.quality))
         except (OSError, KeyError, ValueError) as error:
-            results.append({"chapter": chapter, "video": str(video), "errors": [str(error)]})
+            results.append({"chapter": chapter, "video": review_path(video), "errors": [str(error)]})
     passed = all(not row["errors"] for row in results)
     print(json.dumps({"passed": passed, "quality": args.quality,
                       "position_tolerance_480p_px": POSITION_TOLERANCE,

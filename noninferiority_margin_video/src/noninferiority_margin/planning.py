@@ -1,8 +1,8 @@
 """Compare power and precision under a single change in enrollment."""
 
-from manim import FadeIn, FadeOut, Transform, VGroup
+from manim import Transform, VGroup
 
-from .calculations import PP, TARGET_POWER
+from .calculations import ALPHA, PP, TARGET_POWER
 from .fixtures import PLANNING, PLANNING_EQUAL_EFFECT, PLANNING_N, PLANNING_SIZES
 from .style import AMBER, GUIDE, INK, MUTED, NarratedScene, bracket, fmt, header, label, lerp_position, line
 
@@ -61,7 +61,7 @@ def old_endpoint(value, y):
 
 class Feasibility(NarratedScene):
     def chapter(self):
-        self.add(header("What can enrollment tell us?", DESIGN))
+        self.add(header("What can enrollment justify?", DESIGN))
         axis = design_axis()
         descriptions = VGroup(
             label(f"Margin for {TARGET_POWER:.0%} power", SPAN[0], 1.50, 42,
@@ -75,19 +75,20 @@ class Feasibility(NarratedScene):
         self.mark("design-thousand-half-width")
 
         self.at("power", 1)
-        assumed = label("Power shown for equal true mortality", 0, -1.95, 35, MUTED)
+        assumed = label(
+            f"Equal true efficacy  ·  one-sided α = {ALPHA:.3f}  ·  Normal approximation",
+            0, -1.95, 35, MUTED, width=11.90,
+        )
         self.show(assumed)
         self.mark("reverse-margin-thousand")
 
         self.at("change", 0)
         next_margin, next_width, next_margin_value, next_width_value = distance_marks(large)
         next_n = enrollment(large)
-        self.play(
-            Transform(margin, next_margin), Transform(width, next_width),
-            FadeOut(margin_value), FadeOut(width_value), FadeOut(group_n), FadeIn(next_n),
-            run_time=1.04,
-        )
+        self.hide(margin_value, width_value, group_n, seconds=.20)
+        self.play(Transform(margin, next_margin), Transform(width, next_width), run_time=1.04)
         self.mark("enrollment-change")
+        self.show(next_n, seconds=.26)
 
         old_width = old_endpoint(PLANNING.half_width(small), WIDTH_Y)
         self.at("change", 1)
@@ -96,10 +97,16 @@ class Feasibility(NarratedScene):
         self.at("change", 2)
         self.show(next_margin_value, old_margin)
         self.mark(f"n-{large}-width-and-reverse-margin")
+        self.at("change", 3)
+        preferences = label("Whose preferences changed?", 0, -1.95, 43, bold=True)
+        self.swap(assumed, preferences)
 
+        self.at("objective", 0)
+        budget = label("Recruitment limits attainable precision", 0, -1.95, 39, bold=True)
+        self.swap(preferences, budget)
         self.at("objective", 1)
         rationale = label("The acceptable loss needs a clinical reason", 0, -1.95, 39, bold=True)
-        self.swap(assumed, rationale)
+        self.swap(budget, rationale)
         self.mark("enrollment-does-not-justify-loss")
 
         self.at("objective", 2)
@@ -117,6 +124,6 @@ class Feasibility(NarratedScene):
         )
         self.show(achievable)
         self.mark("report-feasible-precision")
-        self.at("objective", 4)
+        self.at("objective", 5)
         self.show(label("Actual interval width can differ", 0, -1.70, 42, bold=True))
         self.mark("realized-width-can-differ")

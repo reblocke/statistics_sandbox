@@ -2,19 +2,36 @@
   "title": "What should the abstract say?",
   "beats": [
     {
-      "id": "abstract",
+      "id": "label",
       "cues": [
-        "We estimated two more deaths per hundred at one year with the new treatment.",
-        "The interval ranged from half a point higher to three and a half points higher."
+        "The abstract says the new treatment was noninferior.",
+        "A reader might take that as a reason to switch."
       ]
     },
     {
-      "id": "conclusion",
+      "id": "estimate",
       "cues": [
-        "An increase of five points falls outside that interval.",
-        "Three remains compatible with the data.",
-        "Did the trial show that the new treatment reduced serious nonfatal toxicity?"
+        "We estimated two more deaths per hundred at one year with the new treatment.",
+        "The confidence interval runs from half a point to three and a half points higher.",
+        "Every value in that interval favors standard care for survival."
       ]
+    },
+    {
+      "id": "claim",
+      "cues": [
+        "An increase of five falls outside the interval.",
+        "An increase of three remains compatible with the data.",
+        "Whether that loss is acceptable depends on what patients gain in return."
+      ]
+    },
+    {
+      "id": "closing",
+      "cues": [
+        "If a threshold matters to that decision, explain why and test it.",
+        "Report the estimate and its uncertainty either way.",
+        "A hypothesis test cannot make an arbitrary boundary meaningful."
+      ],
+      "hold": 1.1
     }
   ]
 }

@@ -1,41 +1,41 @@
 {
-  "title": "What can enrollment tell us?",
+  "title": "What can enrollment justify?",
   "beats": [
     {
       "id": "planning",
       "cues": [
-        "Suppose we are planning a separate trial.",
-        "We expect a thousand per arm and ten percent mortality in both groups.",
-        "Expect about two and a half points on each side of the estimate.",
-        "That distance is the half-width of the confidence interval."
+        "Imagine a separate trial with a thousand people per arm.",
+        "Anticipate ten percent mortality in each group.",
+        "Expect a little over two and a half points on each side of the estimate.",
+        "That distance is the anticipated confidence interval half-width."
       ]
     },
     {
       "id": "power",
       "cues": [
-        "Noninferiority power is the chance of meeting the margin criterion.",
-        "Here we assume both treatments truly have the same mortality.",
-        "A margin a little over four points gives about ninety percent power."
+        "Superiority trials often plan for a benefit and test against no difference.",
+        "Here we assume equal efficacy and ask how often we'd rule out a given loss.",
+        "A margin just over four points gives about ninety percent power."
       ]
     },
     {
       "id": "change",
       "cues": [
-        "Raise enrollment to four thousand per arm and keep the risks fixed.",
-        "The interval now reaches about one and a third points on each side.",
-        "A margin just over two points now gives the same power.",
-        "Four times the enrollment halves both distances under these assumptions.",
-        "Have patients changed what they are willing to give up?"
+        "Raise enrollment to four thousand per arm with the same assumed risks.",
+        "Now the interval extends about one and a third points on each side.",
+        "A margin just over two points gives the same power.",
+        "Whose preferences changed when recruitment rose?"
       ]
     },
     {
       "id": "objective",
       "cues": [
-        "With more patients, we can estimate the same difference more precisely.",
-        "A clinical reason still has to justify any loss we would accept.",
-        "Without that reason, plan for a useful interval width.",
-        "Explain why that precision would matter and report what you can achieve.",
-        "The width in the actual trial can differ from what you anticipate."
+        "The budget limits attainable precision.",
+        "Working backward ties the loss we allow to the research budget.",
+        "If no margin is clinically justified, choose a useful interval width.",
+        "Report the precision this budget can achieve under your assumptions.",
+        "Explain what uncertainty that would narrow.",
+        "The actual interval width can differ."
       ]
     }
   ]
