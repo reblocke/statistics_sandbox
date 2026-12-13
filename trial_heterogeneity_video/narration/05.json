@@ -1,42 +1,38 @@
 {
-  "title": "What can explain the spread?",
+  "title": "What needs explaining?",
   "beats": [
     {
       "id": "1",
       "cues": [
-        "Here the diamonds mark the underlying effects.",
-        "The dots mark trial estimates. Each line shows the estimation error.",
-        "Shift the underlying effects and keep each error the same.",
-        "The estimates spread farther apart."
+        "In this example, diamonds mark underlying effects.",
+        "Dots mark trial estimates.",
+        "Move the diamonds, keeping each estimation error fixed.",
+        "Real trials reveal estimates and intervals."
       ]
     },
     {
       "id": "2",
       "cues": [
-        "Real trials give us estimates and intervals.",
-        "The underlying effects remain unknown.",
-        "Check that trials address comparable treatment questions.",
-        "Are their estimates and standard errors credible?",
-        "What spread did we observe?",
-        "What spread would sampling alone produce?",
-        "How unusual is the observed spread given that uncertainty?"
+        "Excess spread could reflect bias or underestimated uncertainty.",
+        "Could illness severity or treatment timing change the effect?",
+        "Independent evidence can support either, even when a common effect fits."
       ]
     },
     {
       "id": "3",
       "cues": [
-        "Excess spread can reflect different effects, bias,",
-        "or underestimated uncertainty. The cause remains open.",
-        "Independent biological evidence can motivate hypotheses.",
-        "An effect shared by these trials can still differ elsewhere."
-      ]
+        "What spread did we observe?",
+        "What spread would sampling predict?",
+        "What, if anything, still needs explaining?"
+      ],
+      "hold": 0.65
     },
     {
       "id": "4",
       "cues": [
         "Establish the phenomenon before explaining it."
       ],
-      "hold": 2.9
+      "hold": 1.6
     }
   ]
 }

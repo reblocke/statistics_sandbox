@@ -1,11 +1,11 @@
 """A controlled shift in underlying effects and a clinical appraisal framework."""
 
-from manim import Create, FadeIn, VGroup
+from manim import Create, FadeIn, Transform, VGroup
 
 from trial_heterogeneity.model import constructed_worlds
 from trial_heterogeneity.style import (
     AMBER, COMMON, EFFECT_CAPTION, INK, LEFT, MUTED, RAW, RIGHT,
-    NarratedScene, ci_path, diamond, dot, label, mortality_axis, point, rule,
+    NarratedScene, ci_path, diamond, dot, header, label, mortality_axis, point, rule,
 )
 
 
@@ -66,13 +66,12 @@ class TH05(NarratedScene):
         self.add(*rows)
         self.play(*(row.animate.shift(point(dx, 0)) for row, dx in zip(rows, shifts)),
                   run_time=1.17)
-        self.at(1, 3)
-        shift_label = label("Different underlying effects  ·  Same estimation errors",
+        shift_label = label("Underlying effects move  ·  Estimation errors stay fixed",
                             0, -2.03, 42, INK, bold=True, max_width=12.2)
         self.show(shift_label)
         self.mark("shift-effects-without-changing-errors")
 
-        self.at(2)
+        self.at(1, 3)
         for row in rows:
             self.remove(row)
             self.add(*row)
@@ -84,30 +83,44 @@ class TH05(NarratedScene):
         self.show(intervals.set_z_index(-1), visible, duration=.37)
         self.mark("observed-estimates-and-intervals")
 
-        self.at(2, 2)
+        self.at(2)
         self.hide(*self.body(), duration=.27)
-        premise = label("Comparable treatment questions", LEFT+.17, 1.99, 40, MUTED, align="left")
-        self.show(premise, duration=.36)
-        self.at(2, 3)
-        uncertainty = label("Credible estimates and standard errors",
-                            LEFT+.17, 1.45, 40, MUTED, align="left")
-        separator = rule(LEFT+.12, 1.06, RIGHT-.12, 1.06)
-        self.show(uncertainty, separator, duration=.39)
+        self.play(Transform(self.heading, header(self.timeline["title"], "Reading the clinical evidence")),
+                  run_time=.30)
+        other = VGroup(
+            label("Possible sources of excess spread", LEFT+.18, 1.85, 40, MUTED, align="left"),
+            label("Bias or underestimated uncertainty", LEFT+.18, 1.16, 49, INK, align="left",
+                  max_width=12.00),
+        )
+        clinical = VGroup(
+            rule(LEFT+.14, .52, RIGHT-.14, .52),
+            label("Clinical hypotheses", LEFT+.18, .13, 40, MUTED, align="left"),
+            label("Illness severity or treatment timing", LEFT+.18, -.59, 49, INK,
+                  align="left", max_width=12.00),
+        )
+        self.show(other)
+        self.at(2, 1)
+        self.show(clinical)
+        self.at(2, 2)
+        self.show(label("What independent evidence supports either explanation?", LEFT+.18, -1.75,
+                        40, AMBER, align="left", bold=True, max_width=12.00))
+        self.mark("return-to-the-opening-hypotheses")
+
+        self.at(3)
+        self.hide(*self.body(), duration=.24)
+        premise = label("Comparable treatment questions and credible standard errors",
+                        LEFT+.18, 1.91, 38, MUTED, align="left", max_width=12.12)
+        self.show(premise, duration=.24)
         for cue, text, y in (
-            (4, "What spread did we observe?", .63),
-            (5, "What spread would sampling alone produce?", -.20),
-            (6, "How unusual is the observed spread?", -1.03),
+            (0, "What spread did we observe?", .99),
+            (1, "What spread would sampling predict?", .02),
+            (2, "What, if anything, still needs explaining?", -.95),
         ):
-            self.at(2, cue)
+            if cue:
+                self.at(3, cue)
             self.show(label(text, LEFT+.17, y, 49, INK, align="left",
                             bold=True, max_width=12.0), duration=.41)
         self.mark("three-clinical-appraisal-questions")
-
-        self.at(3, 1)
-        caveat = label("Excess spread leaves the cause open", LEFT+.17, -1.95, 42,
-                       AMBER, align="left", bold=True)
-        self.show(caveat)
-        self.mark("the-cause-remains-open")
 
         self.at(4)
         final = label("Establish the phenomenon\nbefore explaining it", 0, .32, 84, INK,

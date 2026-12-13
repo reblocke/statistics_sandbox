@@ -1,34 +1,42 @@
 {
-  "title": "Compare the effects directly",
+  "title": "What should replication look like?",
   "beats": [
     {
       "id": "1",
       "cues": [
-        "Both of these trials are called nonsignificant.",
-        "Trial C estimates a four-and-a-half-point reduction in mortality.",
-        "Trial D estimates an increase of the same size.",
-        "Their intervals overlap. How far apart are the estimates?"
+        "Suppose treatment truly lowers mortality by five percentage points.",
+        "Repeat the protocol at the same sample size.",
+        "Each run enrolls new patients and randomizes them independently.",
+        "This dot is the estimate from one whole trial.",
+        "Where will the next dot land?"
       ],
-      "hold": 1.7
+      "hold": 2.3
     },
     {
       "id": "2",
       "cues": [
-        "Subtract C from D. The difference is nine percentage points.",
-        "On this axis, zero means that the two effects are equal.",
-        "The interval for a difference uses both trials' standard errors.",
-        "For these independent trials it runs from about two to sixteen points."
+        "Run it a second time. Then run fourteen more trials.",
+        "Some overstate the benefit. Others understate it.",
+        "Over many repetitions the estimates trace out this distribution.",
+        "Its standard deviation is the standard error of one estimate."
       ]
     },
     {
       "id": "3",
       "cues": [
-        "Put the opening pair on this same comparison axis.",
-        "B minus A is zero, with an interval from minus seven to plus seven points.",
-        "Several points of difference in either direction fit the first pair.",
-        "For C and D, equal effects are hard to reconcile with the data."
+        "Look at the first trial's ninety-five percent confidence interval.",
+        "It extends about two standard errors on either side of the dot.",
+        "Its width tells us how much estimates should fluctuate."
       ],
-      "hold": 1.2
+      "hold": 0.65
+    },
+    {
+      "id": "4",
+      "cues": [
+        "With eighty percent power in each of two independent trials,",
+        "exactly one result is significant in thirty-two percent of pairs."
+      ],
+      "hold": 1.6
     }
   ]
 }

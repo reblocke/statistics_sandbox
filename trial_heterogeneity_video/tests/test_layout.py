@@ -5,10 +5,16 @@ import unittest
 from trial_heterogeneity.forest_chapters import panel_compare, tail_readout, vote_summary
 from trial_heterogeneity.model import TRIALS
 from trial_heterogeneity.pairs import ROWS, comparison_row, comparison_scale, decision, p_value
-from trial_heterogeneity.style import RAW
+from trial_heterogeneity.style import RAW, header
 
 
 class LayoutTests(unittest.TestCase):
+    def test_opening_title_clears_its_context_and_divider(self):
+        context, title, divider = header("Do these trials disagree?",
+                                         "Hypothetical sepsis trials  ·  Groups as randomized")
+        self.assertGreater(context.get_bottom()[1] - title.get_top()[1], .05)
+        self.assertGreater(title.get_bottom()[1] - divider.get_top()[1], .05)
+
     def test_q_tail_percentages_clear_their_labels(self):
         for name, decimals in (("A", 1), ("B", 5)):
             with self.subTest(collection=name):

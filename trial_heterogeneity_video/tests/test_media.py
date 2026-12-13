@@ -37,6 +37,10 @@ class CaptionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build.wrap("Z" * 60)
 
+    def test_caption_breaks_between_two_complete_sentences_that_fit(self):
+        self.assertEqual(build.wrap("Trial A reported a significant result. Trial B did not."),
+                         ["Trial A reported a significant result.", "Trial B did not."])
+
     def test_time_rounding_carries_to_the_next_minute(self):
         self.assertEqual(build.timestamp(59.9998), "00:01:00.000")
         self.assertEqual(build.timestamp(60.017, ","), "00:01:00,017")
@@ -76,6 +80,16 @@ class AudioTests(unittest.TestCase):
 
 
 class CacheTests(unittest.TestCase):
+    def test_each_scene_implementation_is_in_its_render_inputs(self):
+        import inspect
+        from trial_heterogeneity import scenes
+
+        for chapter in build.manifest():
+            scene = getattr(scenes, chapter["scene"])
+            self.assertEqual(scene.number, chapter["id"])
+            implementation = Path(inspect.getfile(scene.chapter)).name
+            self.assertIn(implementation, build.CHAPTER_PICTURE_FILES[chapter["id"]])
+
     def test_picture_cache_tracks_relevant_sources_fixture_and_audio_clock(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)

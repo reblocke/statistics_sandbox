@@ -65,6 +65,15 @@ def estimator_draws():
                  for _ in range(SAMPLING["count"]))
 
 
+def common_effect_replications():
+    """Independent five-trial collections drawn at one fixed underlying effect."""
+    spec = FIXTURE["collection_simulation"]
+    se = FIXTURE["collection_se"]
+    rng = Random(spec["seed"])
+    return tuple(tuple(Estimate(rng.gauss(spec["truth"], se), se) for _ in range(spec["trials"]))
+                 for _ in range(spec["count"]))
+
+
 def density_histogram(values, low, high, width):
     """Bin every draw on a fixed display scale and return edges and densities."""
     bins = round((high - low) / width)

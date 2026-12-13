@@ -1,6 +1,6 @@
 # Conflicting trials or conflicting interpretations?
 
-A five-chapter, approximately 5:40 narrated Manim film for clinical trialists. Two hypothetical sepsis trials open with the same estimated reduction in 28-day mortality. Three counterexamples show how to compare the trial effects directly and judge whether their spread is unusual for estimates of this precision.
+A five-chapter narrated Manim film for clinical trialists, running about five and a half minutes. Two hypothetical sepsis trials report different verdicts. How far apart are their estimates of the effect on 28-day mortality? The opening puts that question alongside its converse. The film then shows how much variation repeated trials would produce with one underlying effect, and asks what evidence would justify a clinical explanation.
 
 ## Build and inspect
 
@@ -15,6 +15,7 @@ Run these commands from this directory. The pinned Python environment uses Pytho
 | Assemble the preview | `uv run --locked --offline python scripts/build.py assemble --quality preview` |
 | Render, assemble, verify and fully decode both 1080p exports | `uv run --locked --offline python scripts/build.py build --jobs 2 --decode` |
 | Check the existing exports | `uv run --locked --offline python scripts/build.py verify --decode` |
+| Check text clearance at every marked reveal | `uv run --locked --offline python scripts/check_layout.py` |
 | Make timecoded strips and scan every final frame | `uv run --locked --offline python scripts/review_frames.py --quality final --scan` |
 | Refresh file hashes after review | `uv run --locked --offline python scripts/build.py checksums` |
 
@@ -30,7 +31,7 @@ The render cache checks each chapter’s inputs and MP4 checksum. Assembly recor
 - [Numerical fixtures](src/trial_heterogeneity/fixtures.json) and [statistical functions](src/trial_heterogeneity/model.py) define the examples independently of Manim.
 - `build/deliverables/` contains the clean and burned-caption MP4s, SRT, WebVTT, transcript, chapter index and verification files. Videos are local, ignored Git artifacts. `TH_BUILD_DIR` selects another output directory.
 - `build/preview/` contains the narrated chapter previews. `build/video/final/` contains the standalone final picture tracks. `build/review/final/` contains the transition strips and frame index.
-- The short cut consolidates the original ten scene tickets into five chapters. Its three counterexamples use the original fixtures. The probability tree, per-row arithmetic and extended recap were cut in the pacing revision. [Original specification](tickets/00-master.md) · [Short-cut verification report](QA.md)
+- The five chapters cover the ten original scene tickets. Both pairs of trial verdicts appear in the opening. Nearly two minutes go to the five-trial dispersion example and its simulated reference distribution. [Original specification](tickets/00-master.md) · [Verification report](QA.md)
 
 ## Statistical interpretation
 
@@ -38,4 +39,4 @@ Negative values mean lower mortality with assignment to treatment. All effects a
 
 The repeated-trial example shows the first 16 estimator draws from a fixed normal model using seed `20261211`. The standard error measures the spread of repeated estimates. One study’s normal-theory 95% confidence interval extends 1.96 standard errors on either side of its estimate. With 80% power in each of two independent trials, the probability that exactly one rejects is 32%.
 
-The two five-trial collections share a fitted mean, trial and pooled precision, and significance counts. Under a comparable common effect, independent normal estimates and known sampling variances, Cochran’s Q follows a chi-square distribution with four degrees of freedom. Its upper-tail area describes how often this model produces at least the observed dispersion. Explaining excess dispersion requires separate evidence about the trials, their methods or their populations.
+The two five-trial collections share a fitted mean, trial and pooled precision, and significance counts. To show how much dispersion this model predicts, the film generates 2,000 collections of five independent normal estimates at a true risk difference of −5 percentage points and a known trial SE of 2.5 points (seed `20261212`). Each collection gets its own fitted mean and contributes one Q value to a density histogram. The overlaid chi-square curve has four degrees of freedom. Its exact upper-tail areas at the two observed Q values are 52.49% and 0.00381%. A rare spread under this model warrants investigating the trials’ methods, precision and populations. Attributing it to a particular cause requires additional evidence.

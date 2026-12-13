@@ -1,6 +1,8 @@
 # TH-00 — Master implementation ticket: Conflicting trials or conflicting interpretations?
 
-Status: specification / not implemented. Audience: acute-care clinicians, critical care fellows, trialists. Goal: one continuous original Manim-style narrated educational video, with subtitles matching narration. Ten chapters, nominal 10:40 (target 10–12 minutes, not an artificial duration target). Use the same question-first, geometric visual approach as the covariate-adjustment explainer. Complete only when the actual video and verification artifacts exist.
+This is the original ten-chapter planning specification. The five-chapter revision maps the ten tickets to finished scenes and records the six acceptance gates in the [verification report](../QA.md).
+
+Audience: acute-care clinicians, critical care fellows, trialists. Goal: one continuous original Manim-style narrated educational video, with subtitles matching narration. Ten chapters, nominal 10:40 (target 10–12 minutes, not an artificial duration target). Use the same question-first, geometric visual approach as the covariate-adjustment explainer. Complete only when the actual video and verification artifacts exist.
 
 ## Core argument and strict scope
 

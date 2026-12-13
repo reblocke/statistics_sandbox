@@ -1,35 +1,33 @@
 {
-  "title": "How far should estimates vary?",
+  "title": "How different are the effects?",
   "beats": [
     {
       "id": "1",
       "cues": [
-        "Imagine repeating a trial with the same design.",
-        "Each run enrolls new patients and randomizes independently.",
-        "The true effect stays at a reduction of five percentage points.",
-        "Each dot is one trial estimate.",
-        "Some overstate the benefit and others understate it.",
-        "How far might the dots spread?"
+        "Return to trials C and D. Each trial compared its estimate with zero.",
+        "To compare the two effects, where should the arrow start?",
+        "Start at C and measure across to D. The gap is nine percentage points."
       ],
-      "hold": 1.4
+      "pauses": {
+        "2": 2.9
+      }
     },
     {
       "id": "2",
       "cues": [
-        "The curve models where estimates land across repeated trials.",
-        "Their standard deviation is the standard error of one estimate.",
-        "Now look at the ninety-five percent confidence interval for one trial.",
-        "It extends about two standard errors on either side of its estimate."
-      ]
+        "On the difference scale, zero means equal effects.",
+        "For independent trials, the interval uses both standard errors.",
+        "It runs from about two to sixteen points. Equality fits these data poorly."
+      ],
+      "hold": 1.5
     },
     {
       "id": "3",
       "cues": [
-        "With eighty percent power in each of two independent copies,",
-        "exactly one rejects the no-effect hypothesis",
-        "in thirty-two percent of pairs."
+        "For the opening pair, B minus A is zero.",
+        "Differences from about minus seven to plus seven points fit those data."
       ],
-      "hold": 1.0
+      "hold": 2.05
     }
   ]
 }

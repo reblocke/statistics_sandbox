@@ -36,8 +36,8 @@ SIZES = {"preview": (854, 480), "final": (1920, 1080)}
 SHARED_PICTURE_FILES = ("__init__.py", "scenes.py", "style.py", "model.py", "fixtures.json")
 CHAPTER_PICTURE_FILES = {
     "01": ("pairs.py",),
-    "02": ("pairs.py",),
-    "03": ("sampling_chapters.py",),
+    "02": ("sampling_chapters.py",),
+    "03": ("pairs.py",),
     "04": ("forest_chapters.py",),
     "05": ("closing.py",),
 }
@@ -117,7 +117,7 @@ QUANTITY = re.compile(
 
 
 def wrap(text):
-    """Balance lines while keeping quantities, units and trial labels together."""
+    """Keep sentences, quantities and trial labels together when they fit."""
     if len(text) <= MAX_LINE:
         return [text]
     protected = [group.span() for group in QUANTITY.finditer(text)]
@@ -129,8 +129,9 @@ def wrap(text):
             continue
         if any(start < len(left) < end for start, end in protected):
             continue
-        punctuation = left.endswith((",", ".", "?", "!"))
-        score = abs(len(left) - len(right)) - (7 if punctuation else 0)
+        sentence_end = left.endswith((".", "?", "!"))
+        balance = abs(len(left) - len(right)) - (7 if left.endswith(",") else 0)
+        score = (not sentence_end, balance)
         candidates.append((score, left, right))
     if not candidates:
         raise ValueError(f"Caption needs an authored phrase break at {MAX_LINE} characters: {text}")

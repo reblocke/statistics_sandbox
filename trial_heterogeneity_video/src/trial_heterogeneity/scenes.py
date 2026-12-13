@@ -1,7 +1,7 @@
 """Individually renderable Manim entry points in film order."""
 
-from trial_heterogeneity.pairs import TH01 as _TH01, TH02 as _TH02
-from trial_heterogeneity.sampling_chapters import TH03 as _TH03
+from trial_heterogeneity.pairs import TH01 as _TH01, TH03 as _TH03
+from trial_heterogeneity.sampling_chapters import TH02 as _TH02
 from trial_heterogeneity.forest_chapters import TH04 as _TH04
 from trial_heterogeneity.closing import TH05 as _TH05
 

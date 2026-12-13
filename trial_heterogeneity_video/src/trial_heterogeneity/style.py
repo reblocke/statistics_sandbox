@@ -94,7 +94,7 @@ def diamond(x, y, color=COMMON, size=0.10):
 def header(title, context):
     return VGroup(
         label(context, LEFT, 3.57, 33, MUTED, align="left"),
-        label(title, LEFT, 3.02, 55, INK, bold=True, align="left", max_width=RIGHT-LEFT),
+        label(title, LEFT, 2.92, 55, INK, bold=True, align="left", max_width=RIGHT-LEFT),
         rule(LEFT, 2.49, RIGHT, 2.49),
     )
 

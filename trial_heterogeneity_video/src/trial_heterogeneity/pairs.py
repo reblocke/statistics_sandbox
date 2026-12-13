@@ -1,12 +1,12 @@
 """Two trial pairs on risk-difference and between-trial contrast scales."""
 
-from manim import Create, Rectangle, Transform, VGroup, linear
+from manim import Create, Transform, VGroup, linear
 
-from trial_heterogeneity.model import AXES, FIXTURE, TRIALS, Estimate, Z
+from trial_heterogeneity.model import ALPHA, AXES, FIXTURE, TRIALS, Estimate, Z
 from trial_heterogeneity.style import (
     AMBER, CONTRAST_CAPTION, CONTRAST_TICKS, EFFECT_CAPTION, INK, LEFT, MUTED,
     NULL, RAW, RIGHT, DifferenceAxis, ForestPlot, ForestRow, NarratedScene,
-    ci_path, fmt, interval_text, label, mortality_axis, point, prompt, rule,
+    arrow, ci_path, fmt, interval_text, label, mortality_axis, panel, prompt, rule,
 )
 
 
@@ -31,9 +31,12 @@ def study_view(names):
     return plot, frame, values
 
 
+def verdict_text(study):
+    return "Significant" if study.rejects else "Nonsignificant"
+
+
 def decision(study, y):
-    wording = "Significant" if study.rejects else "Nonsignificant"
-    return label(wording, READOUT_LEFT, y, 38, INK, align="left", bold=True,
+    return label(verdict_text(study), READOUT_LEFT, y, 38, INK, align="left", bold=True,
                  max_width=RIGHT-READOUT_LEFT)
 
 
@@ -64,88 +67,133 @@ def comparison_row(axis, first, second, y, color):
     return name, row, value, interval
 
 
+def headline_cards(names):
+    cards = VGroup()
+    for name, x in zip(names, (-3.16, 3.16)):
+        card = panel(x, .94, 5.85, 1.88)
+        title = label(f"Trial {name}", x, 1.36, 39, MUTED)
+        result = label(verdict_text(TRIALS[name]), x, .66, 50, INK, bold=True, max_width=5.30)
+        cards.add(VGroup(card, title, result))
+    return cards
+
+
 class TH01(NarratedScene):
     number = "01"
 
     def chapter(self):
-        self.title("Two hypothetical sepsis trials")
+        self.title("Hypothetical sepsis trials  ·  Groups as randomized")
+        self.add(headline_cards("AB"))
+        self.mark("different-verdicts-before-estimates")
+        self.at(1, 2)
+        hypotheses = label("Could illness severity or treatment timing differ?", 0, -.66,
+                           42, MUTED, max_width=11.90)
+        self.show(hypotheses)
+        self.at(1, 3)
+        self.show(prompt("How far apart are the estimates?"))
+        self.mark("predict-the-opening-gap")
+
+        self.at(2)
+        self.hide(*self.body(), duration=.27)
         plot, frame, values = study_view("AB")
         a, b = plot.trials
-        matched_x = plot.axis.x(a.value)
-        guide = rule(matched_x, ROWS[1]-.14, matched_x, ROWS[0]-.12, AMBER,
+        guide_x = plot.axis.x(a.value)
+        guide = rule(guide_x, ROWS[1]-.14, guide_x, ROWS[0]-.12, AMBER,
                      2.7, dash=.10).set_z_index(-1)
-        self.add(frame, guide, plot.ids, values, *(row.estimate_dot for row in plot.rows))
+        self.show(frame, plot.ids, guide, values, *(row.estimate_dot for row in plot.rows), duration=.40)
         self.mark("two-estimates-at-minus-five")
 
-        self.at(2)
-        moving = ci_path(plot.axis, a, ROWS[1])
-        key = label("95% confidence intervals", 0, -2.03, 40, MUTED)
-        self.play(Create(plot.rows[0].interval), Create(moving), run_time=.69)
-        self.show(key, duration=.28)
         self.at(2, 1)
-        decision_a = decision(a, ROWS[0])
+        moving = ci_path(plot.axis, a, ROWS[1])
         initial_b = decision(a, ROWS[1])
-        self.show(decision_a, initial_b, p_value(a, ROWS[0]), duration=.42)
-        self.mark("starting-precision")
-
-        # At the unrounded boundary the strict two-sided rule stops rejecting.
+        cutoff = label(f"Cutoff   p < {ALPHA:.2f}", READOUT_LEFT, 2.06, 35, MUTED,
+                       align="left", max_width=RIGHT-READOUT_LEFT)
+        replay = label("95% intervals with the same starting precision", 0, -2.03, 40, MUTED)
+        self.show(replay, cutoff, decision(a, ROWS[0]), initial_b, p_value(a, ROWS[0]), duration=.25)
+        self.draw(plot.rows[0].interval, moving, duration=.52)
+        self.mark("matched-precision-in-replay")
         self.at(2, 2)
-        boundary = Estimate(b.value, abs(b.value)/Z)
+        widening = label("Widening B’s 95% interval", 0, -2.03, 40, MUTED)
+        self.swap(replay, widening, duration=.28)
         near = Estimate(b.value, FIXTURE["threshold"]["before"])
-        self.play(Transform(moving, ci_path(plot.axis, near, ROWS[1])),
-                  rate_func=linear, run_time=1.64)
-        self.at(2, 3)
-        self.play(Transform(moving, ci_path(plot.axis, boundary, ROWS[1])),
-                  rate_func=linear, run_time=.48)
+        boundary = Estimate(b.value, abs(b.value)/Z)
+        self.play(Transform(moving, ci_path(plot.axis, near, ROWS[1])), rate_func=linear, run_time=1.18)
+        self.play(Transform(moving, ci_path(plot.axis, boundary, ROWS[1])), rate_func=linear, run_time=.28)
         self.remove(initial_b)
         self.add(decision(b, ROWS[1]))
-        self.play(Transform(moving, plot.rows[1].interval), rate_func=linear, run_time=1.18)
-        self.show(p_value(b, ROWS[1]), duration=.28)
+        self.play(Transform(moving, plot.rows[1].interval), rate_func=linear, run_time=.73)
+        self.show(p_value(b, ROWS[1]), duration=.22)
         self.mark("one-interval-crosses-zero")
+        self.at(2, 3)
+        result = label(f"Both estimates   {fmt(a.value)} pp", 0, -2.03, 44, AMBER, bold=True)
+        self.swap(widening, result)
 
         self.at(3)
-        result = label(f"Both estimates   {fmt(a.value)} pp", 0, -2.03, 44, AMBER, bold=True)
-        self.swap(key, result)
-        self.mark("different-decisions-identical-estimates")
+        self.hide(*self.body(), duration=.26)
+        self.show(headline_cards("CD"), duration=.35)
+        self.mark("matching-verdicts-before-estimates")
+        self.at(3, 1)
+        self.show(prompt("How close are these two estimates?"))
+        self.mark("predict-the-second-gap")
+        self.at(3, 2)
+        self.hide(*self.body(), duration=.25)
+        plot, frame, values = study_view("CD")
+        c, d = plot.trials
+        self.show(frame, cutoff, plot.ids, plot.rows[0], values[0], decision(c, ROWS[0]),
+                  p_value(c, ROWS[0]), duration=.39)
+        self.at(3, 3)
+        self.show(plot.rows[1], values[1], decision(d, ROWS[1]), p_value(d, ROWS[1]), duration=.47)
+        gap = d.minus(c).value
+        gap_note = label(f"Gap between the estimates   {fmt(gap)} pp", 0, -2.03, 43, AMBER, bold=True)
+        self.show(gap_note, duration=.35)
+        self.mark("opposite-estimates-nine-points-apart")
+        self.at(3, 4)
+        self.swap(gap_note, prompt("How much could estimates differ by chance?"))
+        self.mark("question-for-replication")
 
 
-class TH02(NarratedScene):
-    number = "02"
+class TH03(NarratedScene):
+    number = "03"
 
     def chapter(self):
-        self.title("Two further synthetic trials")
+        self.title("A direct comparison of independent sepsis trials")
         plot, frame, values = study_view("CD")
-        verdicts = VGroup(*(decision(study, y) for study, y in zip(plot.trials, ROWS)),
-                          *(p_value(study, y) for study, y in zip(plot.trials, ROWS)))
-        self.add(frame, plot.ids, plot.rows, values, verdicts)
-        self.mark("matching-decisions-opposite-estimates")
-
-        self.at(1, 3)
-        left = plot.axis.x(TRIALS["D"].interval[0])
-        right = plot.axis.x(TRIALS["C"].interval[1])
-        top, bottom = ROWS[0]+.09, ROWS[1]-.09
-        overlap = Rectangle(width=right-left, height=top-bottom, fill_color=NULL,
-                            fill_opacity=.31, stroke_width=0).move_to(
-                                point((left+right)/2, (top+bottom)/2))
-        question = prompt("How far apart are the estimates?")
-        self.show(overlap.set_z_index(-1), question, duration=.38)
-        self.mark("overlapping-study-intervals")
+        c, d = plot.trials
+        zero, c_x, d_x = (plot.axis.x(value) for value in (0, c.value, d.value))
+        c_y, d_y = (y-.22 for y in ROWS)
+        compare_c = arrow(zero, c_y, c_x, c_y, RAW)
+        compare_d = arrow(zero, d_y, d_x, d_y, AMBER)
+        self.add(frame, plot.ids, values, *(row.estimate_dot for row in plot.rows))
+        self.draw(compare_c, compare_d, duration=.70)
+        self.mark("each-estimate-referenced-to-zero")
+        self.at(1, 1)
+        question = prompt("Where should the comparison start?")
+        self.show(question)
+        self.mark("predict-the-reference")
+        self.at(1, 2)
+        projection = rule(c_x, ROWS[0]-.10, c_x, d_y, AMBER, 2.3, dash=.10)
+        self.hide(question, compare_c, duration=.32)
+        self.play(Create(projection), Transform(compare_d, arrow(c_x, d_y, d_x, d_y, AMBER)),
+                  rate_func=linear, run_time=1.32)
+        difference = d.minus(c)
+        gap = label(f"D − C   {fmt(difference.value, signed=True)} pp", 0, -2.03, 44, AMBER, bold=True)
+        self.show(gap, duration=.28)
+        self.mark("arrow-from-C-to-D")
 
         self.at(2)
-        self.hide(*self.body(), duration=.24)
+        self.hide(*self.body(), duration=.26)
         axis, guide, headings = comparison_scale()
         cd_name, cd, cd_value, cd_ci = comparison_row(axis, "C", "D", ROWS[1], AMBER)
-        self.show(axis, guide, headings, cd_name, cd.estimate_dot, cd_value, duration=.40)
-        self.mark("nine-point-direct-difference")
-        self.at(2, 2)
-        self.draw(cd.interval, duration=.65)
-        self.show(cd_ci, duration=.30)
+        self.show(axis, guide, headings, cd_name, cd.estimate_dot, cd_value, duration=.43)
+        self.mark("zero-is-equality-on-the-contrast-axis")
+        self.at(2, 1)
+        self.draw(cd.interval, duration=.62)
+        self.show(cd_ci, duration=.26)
         self.mark("direct-CD-interval")
 
         self.at(3)
         ab_name, ab, ab_value, ab_ci = comparison_row(axis, "A", "B", ROWS[0], RAW)
-        self.show(ab_name, ab.estimate_dot, ab_value, duration=.42)
+        self.show(ab_name, ab.estimate_dot, ab_value, duration=.39)
         self.at(3, 1)
-        self.draw(ab.interval, duration=.56)
-        self.show(ab_ci, duration=.28)
+        self.draw(ab.interval, duration=.54)
+        self.show(ab_ci, duration=.31)
         self.mark("both-direct-intervals-on-one-scale")

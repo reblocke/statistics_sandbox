@@ -1,31 +1,41 @@
 {
-  "title": "Did these two trials disagree?",
+  "title": "Do these trials disagree?",
   "beats": [
     {
       "id": "1",
       "cues": [
-        "Both trials estimate five fewer deaths per hundred with treatment.",
-        "Each compared twenty-eight-day mortality in the groups as randomized.",
-        "Why might only one result be called significant?"
-      ]
+        "Two trials tested one sepsis treatment and counted deaths by day twenty-eight.",
+        "Trial A reported a significant result. Trial B did not.",
+        "Were patients sicker in one trial? Did treatment start earlier?",
+        "How far apart would you expect their estimates to be?"
+      ],
+      "hold": 3.0
     },
     {
       "id": "2",
       "cues": [
-        "Start with the same ninety-five percent confidence interval around each dot.",
-        "Both intervals stop short of zero.",
-        "Now give the second estimate less precision.",
-        "Its interval widens across zero while the dot stays still."
-      ]
+        "With treatment, both trials estimate five fewer deaths per hundred.",
+        "Give B the same precision as A.",
+        "Now widen its interval to its reported width.",
+        "Its dot stays still as the interval crosses zero and the label changes."
+      ],
+      "pauses": {"1": 1.1},
+      "hold": 1.2
     },
     {
       "id": "3",
       "cues": [
-        "Trial A meets the five percent cutoff. Trial B does not.",
-        "Each test compared one trial's effect with zero.",
-        "What if two trials receive the same label?"
+        "Now consider trials C and D. Both report nonsignificant results.",
+        "Would you expect their estimates to be close?",
+        "C estimates four and a half fewer deaths per hundred.",
+        "D estimates four and a half more. The gap is nine percentage points.",
+        "How much could estimates differ by chance?"
       ],
-      "hold": 1.58
+      "pauses": {
+        "2": 2.9,
+        "4": 0.95
+      },
+      "hold": 0.85
     }
   ]
 }

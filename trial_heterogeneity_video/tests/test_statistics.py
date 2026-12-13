@@ -5,7 +5,7 @@ import unittest
 
 from trial_heterogeneity.model import (
     ALPHA, AXES, COLLECTIONS, FIXTURE, SAMPLING, SAMPLING_SE, TRIALS, Z, Estimate,
-    chi_square_density, chi_square_tail, constructed_worlds, density_histogram,
+    chi_square_density, chi_square_tail, common_effect_replications, constructed_worlds, density_histogram,
     estimator_draws, fit_common_effect, pair_probabilities, rejection_probabilities,
     standardized_distance, vote_counts,
 )
@@ -123,6 +123,39 @@ class RepeatedTrials(unittest.TestCase):
 
 
 class CommonEffectExamples(unittest.TestCase):
+    def test_repeated_collections_refit_every_common_mean(self):
+        draws = common_effect_replications()
+        self.assertEqual(FIXTURE["collection_simulation"]["seed"], 20261212)
+        self.assertEqual(len(draws), 2000)
+        self.assertEqual(draws, common_effect_replications())
+        qs = []
+        means = []
+        for trials in draws:
+            self.assertEqual(len(trials), 5)
+            self.assertTrue(all(trial.se == 2.5 for trial in trials))
+            fit = fit_common_effect(trials)
+            mean = math.fsum(trial.value for trial in trials) / len(trials)
+            self.assertAlmostEqual(fit.estimate.value, mean)
+            self.assertAlmostEqual(fit.q, sum((trial.value-mean)**2 for trial in trials) / 2.5**2)
+            self.assertEqual(fit.df, 4)
+            means.append(mean)
+            qs.append(fit.q)
+        self.assertEqual([round(v, 6) for v in means[:2]], [-3.629973, -7.249575])
+        self.assertEqual([round(v, 6) for v in qs[:2]], [4.393414, 3.049319])
+        edges, heights = density_histogram(qs, *AXES["q"], FIXTURE["collection_simulation"]["bin_width"])
+        self.assertAlmostEqual(sum(h*(b-a) for h, a, b in zip(heights, edges, edges[1:])), 1)
+        self.assertAlmostEqual(sum(qs)/len(qs), 3.9589591498)
+
+    def test_forest_motion_holds_votes_fit_and_precision_constant(self):
+        a, b = COLLECTIONS["A"], COLLECTIONS["B"]
+        for fraction in (0, .25, .50, .75, 1):
+            trials = [Estimate(left.value + fraction * (right.value-left.value), left.se)
+                      for left, right in zip(a, b)]
+            fit = fit_common_effect(trials)
+            self.assertEqual(vote_counts(trials), (3, 2, 0))
+            self.assertAlmostEqual(fit.estimate.value, -5)
+            self.assertAlmostEqual(fit.estimate.se, 2.5/math.sqrt(5))
+
     def test_same_votes_mean_and_precision(self):
         cases = {
             "A": ((-8, -6, -5, -4, -2), (1.44, .16, 0, .16, 1.44), 3.2, .5249309468),
