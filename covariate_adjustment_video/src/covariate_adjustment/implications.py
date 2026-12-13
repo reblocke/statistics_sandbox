@@ -104,7 +104,6 @@ class MortalityRisk(NarratedScene):
                   residual.animate.shift(p(gap, 0)).set_fill(ADJUSTED), run_time=0.70)
         self.show(predicted_label, residual_label, duration=0.22)
         self.mark("half-within-arm-variance")
-        partition = VGroup(source_label, predicted, residual, predicted_label, residual_label)
 
         destination_label = label(f"Estimate variance at N = {example.adjusted_n:,}",
                                   LEFT_EDGE, destination_y, 25, MUTED, align="left")
@@ -148,7 +147,6 @@ class MortalityRisk(NarratedScene):
         self.play(UpdateFromAlphaFunc(unadjusted, enroll), run_time=1.50)
         self.mark("unadjusted-enrollment-grows")
         self.mark("equal-precision-sample-sizes")
-        sizes = VGroup(planning, assumptions, axis, headings, unadjusted, adjusted, partition, target)
 
         case = mortality_example()
         self.at("prognosis")
@@ -156,7 +154,7 @@ class MortalityRisk(NarratedScene):
         risk_title = label("Forecast each patient’s risk of death under usual care",
                            0, 2.02, 34, INK, bold=True)
         fixed = label("Clinician or model   ·   Before randomization", 0, 1.24, 29, FORECAST)
-        self.remove(sizes)
+        self.clear()
         self.add(clinical)
         self.show(risk_title, fixed)
         self.mark("usual-care-forecasts-fixed")

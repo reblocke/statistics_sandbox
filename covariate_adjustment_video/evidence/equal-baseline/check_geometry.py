@@ -163,6 +163,29 @@ def audit_enrollment(source):
     return result
 
 
+def audit_sepsis(source):
+    path, height, start, _, marks, _ = source
+    stages = ("usual-care-forecasts-fixed", "observed-risk-difference", "estimator-specific-interval")
+    selected = {geometry.frame_at(marks[name]) + 2: name for name in stages}
+    results = {}
+    for n, image in geometry.frames_at(path, height, start, selected):
+        name = selected[n]
+        # The old “Unadjusted” SE row label occupies a blank region in all three new states.
+        crop = geometry.unit_box(image, -5.48, .09, 1.55, .22)
+        bright = int(np.count_nonzero(crop[:, :, 1] > 100))
+        geometry.require(bright == 0, f"The previous trial's SE row remains behind the sepsis case at {name}.")
+        row = {"film_frame": start+n, "previous_se_row_pixels": bright}
+        if name == "observed-risk-difference":
+            row["printed_percentages"] = {}
+            monochrome = np.broadcast_to(image[:, :, 1:2], image.shape)
+            for treatment, usual, y, label in ((35, 30, 1.35, "forecast"), (29, 30, .62, "observed")):
+                for expected, x, arm in ((treatment, -.72, "treated"), (usual, 2.18, "control")):
+                    row["printed_percentages"][f"{label}_{arm}"] = geometry.ocr_label(
+                        monochrome, x, y, 1.48, .58, kind="neutral", expected=f"{expected}%", numeric=False)
+        results[name] = row
+    return results
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("build_directory", type=Path)
@@ -176,7 +199,8 @@ def main():
     result = {"picture": str(clinical[0].name), "movie_sha256": geometry.sha(clinical[0]),
               "opening": audit_opening(source("01")), "six_draws": audit_randomization(source("03")),
               "partition": audit_partition(clinical),
-              "enrollment": audit_enrollment(clinical), "closing": geometry.audit_intervals(source("05"))}
+              "enrollment": audit_enrollment(clinical), "sepsis": audit_sepsis(clinical),
+              "closing": geometry.audit_intervals(source("05"))}
     args.output.write_text(json.dumps(result, indent=2) + "\n")
     print(f"Decoded picture measurements verified in {args.output}")
 
