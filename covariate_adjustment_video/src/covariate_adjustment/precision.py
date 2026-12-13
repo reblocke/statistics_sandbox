@@ -172,9 +172,11 @@ class PredictableError(NarratedScene):
                                   plot.y[opening_index] + 0.05, 29, RAW, align="right", bold=True)
         plot_title = label("Spread across assignments", LEFT_EDGE, 3.50, 32, INK, align="left", bold=True)
         self.at("pairs")
-        self.play(FadeOut(title), FadeOut(table), FadeOut(draw_note),
+        self.play(FadeOut(table), FadeOut(draw_note),
                   *(FadeOut(cell) for cell in observed), run_time=0.28)
-        self.play(FadeIn(plot_title), FadeIn(plot.guides), FadeIn(plot.dots), FadeIn(plot.dot_key),
+        self.remove(title)
+        self.add(plot_title)
+        self.play(FadeIn(plot.guides), FadeIn(plot.dots), FadeIn(plot.dot_key),
                   FadeIn(plot.slider), FadeIn(plot.knob), FadeIn(opening_dot_value), run_time=0.45)
         self.mark("six-equally-weighted-assignments")
         self.at("pairs", 1)
