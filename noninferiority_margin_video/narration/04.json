@@ -1,0 +1,35 @@
+{
+  "title": "Can historical benefit justify the loss?",
+  "beats": [
+    {
+      "id": "world",
+      "cues": [
+        "One rule keeps half the survival benefit of standard care.",
+        "Suppose twenty percent die untreated, ten with standard care.",
+        "Twelve percent die on the new treatment.",
+        "The rule allows five points."
+      ]
+    },
+    {
+      "id": "change",
+      "cues": [
+        "Now only untreated mortality changes, to thirteen percent.",
+        "Would you choose differently?"
+      ],
+      "hold": 2.4
+    },
+    {
+      "id": "consequence",
+      "cues": [
+        "The allowance falls to one and a half points. The same switch fails.",
+        "You still save four visits per person, with two more deaths per hundred."
+      ]
+    },
+    {
+      "id": "availability",
+      "cues": [
+        "History matters when the alternative is no treatment."
+      ]
+    }
+  ]
+}

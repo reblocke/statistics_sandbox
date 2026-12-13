@@ -1,0 +1,27 @@
+{
+  "title": "What would make switching worthwhile?",
+  "beats": [
+    {
+      "id": "choices",
+      "cues": [
+        "Four fewer visits may be worth a little less pain relief.",
+        "Ordinary conveniences seldom justify giving up a chance to live."
+      ]
+    },
+    {
+      "id": "report",
+      "cues": [
+        "Both trials met their margins.",
+        "Noninferiority is a poor default for replacing effective care."
+      ]
+    },
+    {
+      "id": "closing",
+      "cues": [
+        "Report what patients gain, what they stand to lose, and the uncertainty.",
+        "Use a margin when you can explain why that loss is worth accepting."
+      ],
+      "hold": 1
+    }
+  ]
+}

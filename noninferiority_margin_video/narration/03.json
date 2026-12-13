@@ -1,0 +1,37 @@
+{
+  "title": "What if the outcome were death?",
+  "beats": [
+    {
+      "id": "trial",
+      "cues": [
+        "Consider a separate trial in serious illness.",
+        "The new treatment saves the same four visits. Now the outcome is death.",
+        "At one year, we estimate two more deaths per hundred."
+      ]
+    },
+    {
+      "id": "stakes",
+      "cues": [
+        "Three extra deaths per hundred also fit the data.",
+        "The trial rules out five.",
+        "Would four fewer trips justify the mortality risk that remains?"
+      ],
+      "hold": 2.4
+    },
+    {
+      "id": "margins",
+      "cues": [
+        "A three-point margin fails.",
+        "The protocol's five-point margin passes.",
+        "Eight passes too."
+      ]
+    },
+    {
+      "id": "reason",
+      "cues": [
+        "The whole interval favors standard care for survival.",
+        "Moving the line gives no reason to accept more deaths."
+      ]
+    }
+  ]
+}

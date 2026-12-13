@@ -1,0 +1,34 @@
+{
+  "title": "Would you make four fewer trips?",
+  "beats": [
+    {
+      "id": "visits",
+      "cues": [
+        "Would four fewer visits be worth a higher chance of knee pain at four weeks?",
+        "Standard care takes six visits. The new course takes two."
+      ]
+    },
+    {
+      "id": "panel",
+      "cues": [
+        "Imagine a patient panel setting a limit before the trial.",
+        "For four fewer trips, they'd accept fewer than five extra people per hundred",
+        "still bothered by knee pain at four weeks."
+      ]
+    },
+    {
+      "id": "result",
+      "cues": [
+        "We estimate two more per hundred still in pain.",
+        "The upper limit of three and a half meets their five-point noninferiority margin."
+      ]
+    },
+    {
+      "id": "equal",
+      "cues": [
+        "Suppose standard care also takes two visits.",
+        "The test still passes. Why accept more pain now?"
+      ]
+    }
+  ]
+}

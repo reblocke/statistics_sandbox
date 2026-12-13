@@ -1,0 +1,34 @@
+{
+  "title": "Can enrollment justify the loss?",
+  "beats": [
+    {
+      "id": "budget",
+      "cues": [
+        "Could recruitment tell us what loss to accept?",
+        "At a thousand per arm, ninety percent power takes a margin over four points.",
+        "At four thousand, it takes just over two."
+      ]
+    },
+    {
+      "id": "harm",
+      "cues": [
+        "Why should a smaller study make extra deaths easier to accept?"
+      ]
+    },
+    {
+      "id": "precision",
+      "cues": [
+        "Enrollment does tell us how precisely we can estimate the difference.",
+        "At a thousand per arm, expect an interval extending",
+        "two point six points either side of the estimate.",
+        "At four thousand, that distance halves."
+      ]
+    },
+    {
+      "id": "worth",
+      "cues": [
+        "Would that precision answer the clinical question?"
+      ]
+    }
+  ]
+}

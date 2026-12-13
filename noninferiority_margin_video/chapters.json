@@ -1,0 +1,27 @@
+[
+  {
+    "id": "06",
+    "title": "Would you make four fewer trips?",
+    "scene": "NI06"
+  },
+  {
+    "id": "03",
+    "title": "What if the outcome were death?",
+    "scene": "NI03"
+  },
+  {
+    "id": "04",
+    "title": "Can historical benefit justify the loss?",
+    "scene": "NI04"
+  },
+  {
+    "id": "05",
+    "title": "Can enrollment justify the loss?",
+    "scene": "NI05"
+  },
+  {
+    "id": "10",
+    "title": "What would make switching worthwhile?",
+    "scene": "NI10"
+  }
+]
