@@ -25,6 +25,18 @@ Sandbox for exploratory statistics, meta-analysis workflows, and teaching notebo
 | `dication_workflow/` | Jupyter dictation pipeline | `dictation_notebook.ipynb` |
 | `diagnosis_llms/` | **New transferred exploratory notebooks** | `notebooks/display_reasoning.ipynb`, `notebooks/multi_class_cont.ipynb`, `notebooks/test_notebook.ipynb` |
 
+## Clinical trial films
+
+The current source for all three films lives on `main`. Each film guide includes the local build and verification commands. The original outlines and subsequent commits record how the examples and chapter sequences changed.
+
+| Film | Runtime | Original outline |
+|---|---:|---|
+| [Covariate adjustment](covariate_adjustment_video/README.md) | 2:55 | [Twelve-scene plan](https://github.com/reblocke/statistics_sandbox/blob/ceaaca159c881f0978125a7092951a852d1358a1/covariate_adjustment_video/tickets/00-master.md) |
+| [Trial heterogeneity](trial_heterogeneity_video/README.md) | 4:27 | [Ten-scene plan](https://github.com/reblocke/statistics_sandbox/blob/1738dafc106b5b164366eba1a2c7135b45092900/trial_heterogeneity_video/tickets/00-master.md) |
+| [Noninferiority margins](noninferiority_margin_video/README.md) | 3:16 | [Ten-scene plan](https://github.com/reblocke/statistics_sandbox/blob/fb78c3b8a084fc38b42af02662ef18117ea277c3/noninferiority_margin_video/tickets/00-master.md) |
+
+To trace a revision, run `git log -- <film-directory>/tickets/00-master.md <film-directory>/narration` from the repository root.
+
 ## New Notebook Transfer (2026-03-02)
 
 Transferred bundle was unpacked to:
