@@ -1,8 +1,8 @@
 # Noninferiority: testing what matters
 
-The abstract of a fictional trial calls the new treatment noninferior. The estimate is two more deaths per 100 people treated at one year, and the entire 95% confidence interval favors standard care. Why switch if more people are expected to die? Ruling out five extra deaths answers the protocol’s question. It gives no clinical reason to accept the excess deaths the evidence supports.
+Would four fewer clinic visits be worth a higher chance that your knee still hurts in four weeks? In the first fictional trial, a patient panel specifies the exchange it would accept. Give both courses the same visit schedule and the trial still passes, even though the reason for accepting less pain relief has disappeared.
 
-The **3:25** film follows that claim from the opening abstract to a conclusion based on survival. Two counterexamples change the historical comparison and enrollment while the consequences of choosing a treatment stay fixed. [Captioned film](build/deliverables/noninferiority-margin.captioned.mp4) · [Clean film](build/deliverables/noninferiority-margin.mp4) · [Transcript](build/deliverables/transcript.md) · [Verification report](VERIFICATION.md) · [Master specification](tickets/00-master.md)
+At 0:43, the second trial offers the same four fewer visits in serious illness. It estimates two additional deaths per 100 on the new treatment, with a 95% confidence interval from 0.5 to 3.5 more. Meeting a five-point protocol margin gives the patient no reason to accept that loss of survival. The historical and enrollment examples show why neither past efficacy nor the number of patients a trial can recruit resolves that choice. The film runs 3:16. [Captioned film](build/deliverables/noninferiority-margin.captioned.mp4) · [Clean film](build/deliverables/noninferiority-margin.mp4) · [Transcript](build/deliverables/transcript.md) · [Verification](VERIFICATION.md) · [Master specification](tickets/00-master.md)
 
 ## Local build
 
@@ -16,12 +16,12 @@ Run from `noninferiority_margin_video/`. Use Python 3.11, uv, Cairo, Pango, pkg-
 | Run all calculation and media tests | `uv run --locked python -m unittest discover -s tests -v` |
 | List the chapter order and scene classes | `uv run --locked python scripts/build.py list` |
 | Synthesize narration and measure timing | `uv run --locked python scripts/build.py audio` |
-| Preview a narrated chapter | `uv run --locked python scripts/build.py render --quality preview 03` |
+| Preview a narrated chapter | `uv run --locked python scripts/build.py render --quality preview 06` |
 | Preview all chapters individually | `uv run --locked python scripts/build.py render --quality preview` |
 | Assemble an optional 480p whole-film preview | `uv run --locked python scripts/build.py build --quality preview` |
 | Build the final film and decode both editions | `uv run --locked python scripts/build.py build --decode` |
 | Reverify delivery and regenerate checksums | `uv run --locked python scripts/build.py verify --decode` |
-| Check the decoded trial interval, compatible increase, protocol margin, treatment bars and planning distances | `uv run --locked python scripts/check_geometry.py` |
+| Check the visit schedules, paired trial intervals, protocol margin, treatment bars and planning distances | `uv run --locked python scripts/check_geometry.py` |
 | Inspect the final sequence and scan each frame | `uv run --locked python scripts/review_frames.py --quality final --scan` |
 | Scan a renamed captioned movie against its clean copy | `uv run --locked python scripts/review_frames.py --scan --video captioned.mp4 --clean-video clean.mp4 --output build/review/renamed` |
 
@@ -29,8 +29,8 @@ The supplied narration uses the local macOS Samantha voice used in the companion
 
 ## Inputs and outputs
 
-- `src/noninferiority_margin/fixtures.py` defines the opening observed result, exact hypothetical risks, and separate planning assumptions. `calculations.py` uses proportions for binomial variance and explicitly converts to percentage points. Graphics use the calculated values. The authored narration states the corresponding rounded values in spoken form.
-- `chapters.json` sets the order. `narration/NN.json` contains the spoken phrases and question holds. The builder measures the spoken sentences and uses the same sample clock for scene cues, chapter start times, captions and the transcript. The chapter IDs in viewing order are 03, 06, 04, 05 and 10. Replacing speech triggers timing and render regeneration. Standalone assembly and verification check that the authored narration still matches its measured timing receipt.
+- `src/noninferiority_margin/fixtures.py` defines both trial estimates, visit schedules, the panel and protocol margins, exact historical risks and separate planning assumptions. `calculations.py` uses proportions for binomial variance and explicitly converts to percentage points. Graphics use the calculated values. The authored narration states the corresponding rounded values in spoken form.
+- `chapters.json` sets the order. `narration/NN.json` contains the spoken phrases and question holds. The builder measures the spoken sentences and uses the same sample clock for scene cues, chapter start times, captions and the transcript. The chapter IDs in viewing order are 06, 03, 04, 05 and 10. Replacing speech triggers timing and render regeneration. Standalone assembly and verification check that the authored narration still matches its measured timing receipt.
 - `build/preview/` contains the individually narrated 480p chapters. `build/video/final/` contains the 1080p picture tracks for the five current chapters. The corresponding WAVs, frame-exact timing receipts, reveal timecodes, QA samples and production logs are under `build/audio/`, `build/timing/`, `build/marks/`, `build/review/` and `build/logs/`.
 - `build/deliverables/` contains clean and captioned 1080p MP4s, SRT and VTT captions, a transcript, chapter boundaries, an overview sheet, all four chapter cuts, review evidence and SHA-256 checksums. Generated media is ignored by Git.
 
@@ -42,9 +42,9 @@ A frame scan of `*.captioned.mp4` finds the clean `*.mp4` sibling automatically.
 
 ## Method notes
 
-The opening estimate of +2 pp and its 95% interval of +0.5 to +3.5 pp are constructed under a normal model. Three extra deaths per 100 are one possible true increase inside that interval. Five is the protocol margin for a one-sided test at .025. An open circle marks the possible increase, and a dashed line marks the cutoff. Every death within the year counts, including a death from treatment toxicity.
+Both fictional trials have a constructed new-minus-standard difference of +2 percentage points and a 95% normal interval of +0.5 to +3.5. The five-point pain margin is a stipulated preference for a particular four-visit saving. The five-point mortality margin is a protocol choice. The open circle at +3 in the mortality trial marks a possible excess inside the interval. The whole interval favors standard care for survival.
 
-In the separate historical worlds, the risks are exact and the 50% preservation rule compares point values. Even granting 15 fewer serious nonfatal toxicities per 100 people switched, two more are expected to die in both worlds. Changing the untreated risk reverses the rule’s verdict. Standard care still offers better survival. The example assigns no value in deaths to an avoided toxicity.
+The historical worlds use exact risks. Lowering untreated mortality from 20% to 13% reverses the 50% preservation rule. Standard care still has 10% mortality, the new treatment still has 12%, and each person who switches saves four trips.
 
 The planning example assumes 10% mortality in both arms, balanced enrollment and a fixed variance proxy of .18. Quadrupling enrollment halves both the anticipated interval half-width and the margin that gives 90% power under equal mortality. The observed width can differ from the planning value.
 

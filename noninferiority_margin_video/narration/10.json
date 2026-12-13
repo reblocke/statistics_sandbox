@@ -1,32 +1,25 @@
 {
-  "title": "What did we learn?",
+  "title": "What would make switching worthwhile?",
   "beats": [
     {
-      "id": "label",
+      "id": "choices",
       "cues": [
-        "What did this trial establish?"
+        "Four fewer visits may be worth a little less pain relief.",
+        "Ordinary conveniences seldom justify giving up a chance to live."
       ]
     },
     {
-      "id": "estimate",
+      "id": "report",
       "cues": [
-        "We estimate two more deaths per hundred at one year.",
-        "The interval spans half a point to three and a half."
-      ]
-    },
-    {
-      "id": "claim",
-      "cues": [
-        "Five falls outside it. Three remains compatible.",
-        "For one-year survival, the evidence favors standard care."
+        "Both trials met their margins.",
+        "Noninferiority is a poor default for replacing effective care."
       ]
     },
     {
       "id": "closing",
       "cues": [
-        "Report the estimate and its interval.",
-        "Without a reason to accept excess deaths, leave this test out.",
-        "A hypothesis test cannot make an arbitrary boundary meaningful."
+        "Report what patients gain, what they stand to lose, and the uncertainty.",
+        "Use a margin when you can explain why that loss is worth accepting."
       ],
       "hold": 1
     }

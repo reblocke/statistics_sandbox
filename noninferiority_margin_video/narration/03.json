@@ -1,30 +1,36 @@
 {
-  "title": "What did the test teach us?",
+  "title": "What if the outcome were death?",
   "beats": [
     {
-      "id": "abstract",
+      "id": "trial",
       "cues": [
-        "The abstract says the new treatment was noninferior.",
-        "We estimate two extra deaths per hundred at one year on the new treatment.",
-        "If we expect more people to die, what justifies switching?"
+        "Consider a separate trial in serious illness.",
+        "The new treatment saves the same four visits. Now the outcome is death.",
+        "At one year, we estimate two more deaths per hundred."
       ]
     },
     {
-      "id": "margins",
+      "id": "stakes",
       "cues": [
-        "We could try to rule out three extra deaths per hundred.",
-        "The protocol specified five.",
-        "We could test eight.",
-        "Which of these losses would matter to rule out?"
+        "Three extra deaths per hundred also fit the data.",
+        "The trial rules out five.",
+        "Would four fewer trips justify the mortality risk that remains?"
       ],
       "hold": 2.4
     },
     {
+      "id": "margins",
+      "cues": [
+        "A three-point margin fails.",
+        "The protocol's five-point margin passes.",
+        "Eight passes too."
+      ]
+    },
+    {
       "id": "reason",
       "cues": [
-        "Three remains compatible. Five and eight exceed the upper limit.",
-        "A statistical test cannot confer importance on its hypothesis.",
-        "We need an independent reason to care about the answer."
+        "The whole interval favors standard care for survival.",
+        "Moving the line gives no reason to accept more deaths."
       ]
     }
   ]

@@ -1,36 +1,34 @@
 {
-  "title": "Would the treatment choice change?",
+  "title": "Can historical benefit justify the loss?",
   "beats": [
     {
       "id": "world",
       "cues": [
-        "One rule preserves half the historical benefit.",
-        "Twenty percent die without treatment, ten with standard care.",
+        "One rule keeps half the survival benefit of standard care.",
+        "Suppose twenty percent die untreated, ten with standard care.",
         "Twelve percent die on the new treatment.",
-        "The rule allows a five-point loss."
+        "The rule allows five points."
       ]
     },
     {
       "id": "change",
       "cues": [
-        "Now thirteen percent die without treatment.",
-        "Would switching now improve survival?"
+        "Now only untreated mortality changes, to thirteen percent.",
+        "Would you choose differently?"
       ],
       "hold": 2.4
     },
     {
       "id": "consequence",
       "cues": [
-        "The rule allows one and a half points. The same switch fails.",
-        "Per hundred who switch, fifteen fewer have nonfatal toxicity.",
-        "In either world, two more are expected to die."
+        "The allowance falls to one and a half points. The same switch fails.",
+        "You still save four visits per person, with two more deaths per hundred."
       ]
     },
     {
       "id": "availability",
       "cues": [
-        "For someone facing no treatment, historical efficacy matters.",
-        "Regulators must justify how much benefit is enough."
+        "History matters when the alternative is no treatment."
       ]
     }
   ]

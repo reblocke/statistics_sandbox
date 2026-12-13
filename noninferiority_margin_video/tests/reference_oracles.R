@@ -22,10 +22,39 @@ z <- qnorm(alpha, lower.tail = FALSE)
 q <- qnorm(.90)
 close("Normal quantiles", c(z, q), c(1.959963984540054, 1.281551565544601))
 
-cat("\nA. Observed synthetic result in percentage points\n")
-estimate <- 2
-observed_se <- 1.5 / z
-ci <- qnorm(c(alpha, 1 - alpha), mean = estimate, sd = observed_se)
+cat("\nA. Separate fictional trials, new minus standard in percentage points\n")
+trials <- data.frame(row.names = c("bothersome_knee_pain_4_weeks", "all_cause_mortality_1_year"),
+                     estimate = c(2, 2), half_width = c(1.5, 1.5), margin = c(5, 5))
+trials$se <- trials$half_width / z
+trials$lower <- trials$estimate - trials$half_width
+trials$upper <- trials$estimate + trials$half_width
+trials$p <- pnorm(trials$estimate, mean = trials$margin, sd = trials$se)
+close("Independent normal lower limits", qnorm(alpha, trials$estimate, trials$se), trials$lower)
+close("Independent normal upper limits", qnorm(alpha, trials$estimate, trials$se, lower.tail = FALSE),
+      trials$upper)
+close("Matched lower and upper limits", c(trials$lower, trials$upper), c(.5, .5, 3.5, 3.5))
+close("Both tests against their own +5 margin", trials$p, rep(.00004428771916070208, 2))
+check("Both intervals exclude zero and include +3", all(trials$lower > 0 & trials$lower < 3 &
+      trials$upper > 3 & trials$upper < trials$margin))
+print(trials)
+
+standard_visits <- 6L
+new_visits <- 2L
+schedules <- data.frame(trial = c(rownames(trials), rownames(trials)[1]),
+                        standard_visits = c(standard_visits, standard_visits, new_visits),
+                        new_visits = new_visits)
+schedules$trips_saved <- schedules$standard_visits - schedules$new_visits
+corresponding_trials <- trials[schedules$trial, ]
+schedules$met <- corresponding_trials$upper < corresponding_trials$margin
+check("Visits saved per person for pain, mortality and the equal-visit pain scenario",
+      identical(schedules$trips_saved, c(4L, 4L, 0L)))
+check("The +5 test still passes with equal visits", all(schedules$met))
+print(schedules, row.names = FALSE)
+
+mortality <- trials["all_cause_mortality_1_year", ]
+estimate <- mortality$estimate
+observed_se <- mortality$se
+ci <- c(mortality$lower, mortality$upper)
 margins <- c(3, 3.5, 5, 8)
 p <- pnorm(estimate, mean = margins, sd = observed_se)
 zero_test <- 2 * pnorm(estimate, sd = observed_se, lower.tail = FALSE)
@@ -36,14 +65,13 @@ close("P-values, including tiny nonzero tail", p,
 close("Two-sided zero test", zero_test, .008967640459553058)
 close("Reversing sign and tail together", pnorm(-estimate, -margins, observed_se,
       lower.tail = FALSE), p)
-# qnorm returns 3.4999999999999996 for the constructed upper limit on this
-# platform. Treat noise at equality as equality, independent of display rounding.
-met <- margins - ci[2] > 1e-12
+# The construction supplies an exact 3.5 upper limit, independently checked above.
+met <- ci[2] < margins
 check("Strict CI rule, including equality", identical(met, c(FALSE, FALSE, TRUE, TRUE)))
 check("CI and p agree away from equality", identical(met[-2], (p < alpha)[-2]))
 around <- c(3.5 - 1e-9, 3.5 + 1e-9)
 check("Different decisions despite equal display rounding",
-      all(round(around, 1) == 3.5) && identical(around - ci[2] > 1e-12, c(FALSE, TRUE)))
+      all(round(around, 1) == 3.5) && identical(ci[2] < around, c(FALSE, TRUE)))
 truth <- c(ci[1] > 0, ci[2] < 5, ci[2] < 3, ci[1] > 1)
 check("Whole-interval claims", identical(truth, c(TRUE, TRUE, FALSE, FALSE)))
 print(list(SE = observed_se, CI = ci, p_zero = zero_test, strict_claims = truth))
@@ -66,10 +94,10 @@ close("Break-even thresholds", thresholds, c(3, 1))
 utility <- thresholds[1] - c(estimate, rev(ci))
 close("Fixed-benefit net utility and interval", utility, c(1, -.5, 2.5))
 print(cbind(worlds, historical, retained, fraction = retained / historical,
-            allowed = historical / 2, switch, meets))
-print(list(nonfatal_toxicities_avoided_per_100 = 20 - 5))
+            allowed = historical / 2, switch, trips_saved_per_person = standard_visits - new_visits, meets))
 cat("\nArchived arithmetic exercise with an assumed utility weight. The film assigns no such weight.\n")
-print(list(conditional_thresholds = thresholds, conditional_net_utility = utility))
+print(list(nonfatal_toxicities_avoided_per_100 = 20 - 5, conditional_thresholds = thresholds,
+           conditional_net_utility = utility))
 
 cat("\nC. Independent equal-risk design in percentage points\n")
 risks <- c(.1, .1)
@@ -87,6 +115,8 @@ close("Planning half-widths", half_width(n),
 close("Reverse 90% margins", reverse,
       c(8.697898944134295, 6.150343325472670, 4.348949472067146, 3.075171662736335, 2.174474736033573))
 close("Reverse power", power(n, reverse, 0), rep(.9, length(n)))
+close("Quadrupling enrollment halves the 90% margin and anticipated half-width",
+      c(reverse[n == 1000] / reverse[n == 4000], half_width(1000) / half_width(4000)), c(2, 2))
 check("Expected half-width decreases with n", all(diff(half_width(n)) < 0))
 cutoff_1000 <- cutoff(1000, reverse[3])
 close("Estimator rejection cutoff at 1,000 per arm", cutoff_1000, 1.719381850337402)

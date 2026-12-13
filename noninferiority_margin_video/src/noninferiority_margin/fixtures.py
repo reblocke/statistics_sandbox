@@ -1,12 +1,20 @@
-"""Canonical values; the opening estimate is independent of both other examples."""
+"""Constructed trial estimates, exact historical worlds and a separate trial plan."""
 
 from dataclasses import replace
 
 from .calculations import Z, Design, ExactWorld, ObservedResult
 
-OBSERVED = ObservedResult(estimate=2, se=1.5 / Z)
+# Independent fictional trials with the same new-minus-standard difference in pp.
+OBSERVED = ObservedResult(estimate=2, se=1.5 / Z)  # All-cause mortality at one year
+PAIN_RESULT = ObservedResult(estimate=2, se=1.5 / Z)  # Bothersome knee pain at four weeks
+
+# Required in-person visits per participant in both trials and historical worlds.
+STANDARD_VISITS = 6
+NEW_VISITS = 2
+
 ILLUSTRATIVE_MARGINS = (3, 5, 8)
-PRESPECIFIED_EXAMPLE_MARGIN = 5
+PRESPECIFIED_EXAMPLE_MARGIN = 5  # Mortality trial protocol, in pp
+PAIN_PANEL_MARGIN = 5  # Fictional panel's prespecified limit for knee pain, in pp
 WORLD_A = ExactWorld(untreated=.20, standard=.10, new=.12, standard_toxicity=.20, new_toxicity=.05)
 WORLD_B = replace(WORLD_A, untreated=.13)
 MINIMUM_RETENTION = .50

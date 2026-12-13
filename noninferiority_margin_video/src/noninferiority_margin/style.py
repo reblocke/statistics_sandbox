@@ -10,8 +10,6 @@ from manim import (
     Scene, Text, VGroup, config,
 )
 
-from .fixtures import OBSERVED
-
 ROOT = Path(__file__).resolve().parents[2]
 BG = "#101820"
 SURFACE = "#172531"
@@ -130,10 +128,6 @@ class DifferenceAxis(VGroup):
         return line(self.x(0), self.y, self.x(0), top, GUIDE, 2, dashed=True)
 
 
-def mortality_axis(**kwargs):
-    return DifferenceAxis(caption="1-year mortality difference, new minus standard (pp)", **kwargs)
-
-
 class IntervalGlyph(VGroup):
     def __init__(self, axis, estimate, interval, *, y=.19, annotated=True, color=INK):
         self.locations = axis.x(interval.lower), axis.x(estimate), axis.x(interval.upper)
@@ -148,10 +142,6 @@ class IntervalGlyph(VGroup):
                 label(f"{fmt(estimate, 1, signed=True)} pp  ·  95% CI", mid, y+.40, 39, bold=True),
             )
             self.set_z_index(3)
-
-
-def observed_glyph(axis):
-    return IntervalGlyph(axis, OBSERVED.estimate, OBSERVED.interval)
 
 
 def limit_line(axis, value, *, color=AMBER, top=1.00, width=4):

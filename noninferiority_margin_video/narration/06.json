@@ -1,31 +1,33 @@
 {
-  "title": "Which treatment favors survival?",
+  "title": "Would you make four fewer trips?",
   "beats": [
     {
-      "id": "zero",
+      "id": "visits",
       "cues": [
-        "Zero means equal one-year mortality.",
-        "The entire interval favors standard care for survival."
+        "Would four fewer visits be worth a higher chance of knee pain at four weeks?",
+        "Standard care takes six visits. The new course takes two."
       ]
     },
     {
-      "id": "excess",
+      "id": "panel",
       "cues": [
-        "Three extra deaths per hundred are still compatible with the data."
+        "Imagine a patient panel setting a limit before the trial.",
+        "For four fewer trips, they'd accept fewer than five extra people per hundred",
+        "still bothered by knee pain at four weeks."
       ]
     },
     {
-      "id": "protocol",
+      "id": "result",
       "cues": [
-        "The trial rules out five. Why would the remaining harm be acceptable?"
+        "We estimate two more per hundred still in pain.",
+        "The upper limit of three and a half meets their five-point noninferiority margin."
       ]
     },
     {
-      "id": "outcomes",
+      "id": "equal",
       "cues": [
-        "Deaths from treatment toxicity already count in all-cause mortality.",
-        "Fewer nonfatal side effects would leave the survival loss in place.",
-        "The trial gives no basis for accepting those extra deaths."
+        "Suppose standard care also takes two visits.",
+        "The test still passes. Why accept more pain now?"
       ]
     }
   ]

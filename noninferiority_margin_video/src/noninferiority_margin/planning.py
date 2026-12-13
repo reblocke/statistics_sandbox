@@ -61,7 +61,7 @@ def precision_marks(n, y):
 
 class Feasibility(NarratedScene):
     def chapter(self):
-        context, title, divider = header("Why should a smaller study justify more harm?", DESIGN)
+        context, title, divider = header("Can enrollment justify the loss?", DESIGN)
         self.add(context, title, divider)
         axis = design_axis()
         description = label(f"Margin for {TARGET_POWER:.0%} power", SPAN[0], 1.50, 46,
@@ -122,7 +122,7 @@ class Feasibility(NarratedScene):
         self.mark("report-feasible-precision")
 
         self.at("worth", 0)
-        worth = label("Would that precision settle a question worth studying?",
+        worth = label("Would that precision answer the clinical question?",
                       0, -1.94, 40, bold=True, width=11.85)
         self.swap(note, worth)
         self.mark("information-value")

@@ -5,8 +5,9 @@ import math
 import unittest
 
 from noninferiority_margin.fixtures import (
-    MINIMUM_RETENTION, OBSERVED, PLANNING, PLANNING_SIZES, SMALLER_TOXICITY_GAIN,
-    TOXICITIES_PER_DEATH, WORLD_A, WORLD_B,
+    MINIMUM_RETENTION, NEW_VISITS, OBSERVED, PAIN_PANEL_MARGIN, PAIN_RESULT,
+    PLANNING, PLANNING_SIZES, PRESPECIFIED_EXAMPLE_MARGIN, SMALLER_TOXICITY_GAIN,
+    STANDARD_VISITS, TOXICITIES_PER_DEATH, WORLD_A, WORLD_B,
 )
 from noninferiority_margin.calculations import (
     ALPHA, Design, Interval, ObservedResult, break_even_loss, net_benefit,
@@ -14,10 +15,24 @@ from noninferiority_margin.calculations import (
 
 
 class ObservedTests(unittest.TestCase):
-    def test_result_and_nominal_zero_test(self):
-        self.assertEqual(OBSERVED.interval, Interval(.5, 3.5))
-        self.assertAlmostEqual(OBSERVED.se, .765320185386981, places=14)
-        self.assertAlmostEqual(OBSERVED.p_against_zero(), .008967640459553, places=14)
+    def test_distinct_trials_with_matched_estimates(self):
+        self.assertIsNot(PAIN_RESULT, OBSERVED)
+        for outcome, result in (("4-week knee pain", PAIN_RESULT), ("1-year mortality", OBSERVED)):
+            with self.subTest(outcome=outcome):
+                self.assertEqual(result.estimate, 2)
+                self.assertEqual(result.interval, Interval(.5, 3.5))
+                self.assertAlmostEqual(result.se, .765320185386981, places=14)
+                self.assertAlmostEqual(result.p_against_zero(), .008967640459553, places=14)
+
+    def test_shared_visit_advantage_and_equal_visits_counterfactual(self):
+        self.assertEqual((STANDARD_VISITS, NEW_VISITS), (6, 2))
+        for result, margin in ((PAIN_RESULT, PAIN_PANEL_MARGIN), (OBSERVED, PRESPECIFIED_EXAMPLE_MARGIN)):
+            self.assertEqual(margin, 5)
+            for standard_visits, expected_saved in ((STANDARD_VISITS, 4), (NEW_VISITS, 0)):
+                with self.subTest(standard_visits=standard_visits, result=result):
+                    self.assertEqual(standard_visits - NEW_VISITS, expected_saved)
+                    self.assertTrue(result.meets_ni(margin))
+                    self.assertLess(result.ni_p(margin), ALPHA)
 
     def test_tail_and_ni_agreement(self):
         for delta, p, met in (
@@ -33,7 +48,8 @@ class ObservedTests(unittest.TestCase):
     def test_equal_and_rounded_boundaries(self):
         for delta, met in ((3.5 - 1e-9, False), (3.5, False), (3.5 + 1e-9, True)):
             self.assertEqual(f"{delta:.1f}", "3.5")
-            self.assertEqual(OBSERVED.meets_ni(delta), met)
+            for result in (PAIN_RESULT, OBSERVED):
+                self.assertEqual(result.meets_ni(delta), met)
         boundary_result = ObservedResult(.1, .9)
         self.assertFalse(boundary_result.meets_ni(boundary_result.interval.upper - 2e-16))
 
@@ -128,6 +144,7 @@ class DesignTests(unittest.TestCase):
             self.assertAlmostEqual(PLANNING.power(n, PLANNING.margin_for_power(n, 2), 2), .9)
         self.assertTrue(all(a > b for a, b in zip(widths, widths[1:])))
         self.assertEqual(PLANNING.half_width(1000) / 2, PLANNING.half_width(4000))
+        self.assertEqual(PLANNING.margin_for_power(1000, 0) / 2, PLANNING.margin_for_power(4000, 0))
 
     def test_inverse_sizes_and_cutoff(self):
         for delta, d, n in ((5, 0, 757), (2.5, 0, 3027), (5, 2, 2102),

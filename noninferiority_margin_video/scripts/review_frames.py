@@ -17,11 +17,11 @@ from build import BUILD, CHAPTERS, FPS, NAME, OUT
 
 
 OVERVIEW_MARKS = {
-    "03": "opening-abstract",
+    "03": "mortality-question",
     "04": "opposite-rule-verdicts",
     "05": "precision-four-thousand",
-    "06": "protocol-and-evidence",
-    "10": "whole-interval-claims",
+    "06": "visit-schedules",
+    "10": "reported-effects",
 }
 
 

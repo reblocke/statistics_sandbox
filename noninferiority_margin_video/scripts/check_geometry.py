@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Measure the interval, thresholds, risk bars and planning distances in the decoded film."""
+"""Measure visit counts, paired trial intervals, margins, risk bars and planning distances in decoded frames."""
 
 import argparse
 import json
@@ -14,19 +14,22 @@ from review_frames import frames, load, review_path
 
 CI_VALUES = (0.5, 2.0, 3.5)
 CI_Y = .19
-CI_LANDMARKS = {
-    "03": ("fixed-trial-interval", "margin-3-settled", "margin-5-settled",
-           "margin-8-settled", "margin-verdicts"),
-    "06": ("zero-reference", "compatible-increase", "protocol-and-evidence", "survival-conclusion"),
-    "10": ("original-abstract", "estimate-led-abstract", "whole-interval-claims",
-           "meaningful-boundary"),
-}
 MARGIN_MOVES = ((3, 5), (5, 8))
 MARGIN_LANDMARKS = {f"margin-{value}-settled": value for value in (3, 5, 8)}
+TRIAL_LANDMARKS = {
+    "06": ("visit-schedules", "panel-preference", "pain-estimate", "pain-tradeoff", "equal-visits"),
+    "03": ("mortality-protocol", "compatible-increase", "mortality-question",
+           *MARGIN_LANDMARKS, "margin-verdicts"),
+}
+VISITS_ONLY = {"opening-visits", "visit-schedules", "panel-preference"}
+RING_LANDMARKS = {"compatible-increase", "mortality-question", "margin-prediction-hold"}
+FIXED_CUTOFF_LANDMARKS = {"opening-mortality", "mortality-protocol", "pain-tradeoff", "equal-visits",
+                          *RING_LANDMARKS}
 COMPATIBLE_INCREASE = 3
 COMPATIBILITY_RING_RADIUS = .13
 PROTOCOL_MARGIN = 5
-CHECKS = tuple(chapter for chapter in CHAPTERS if chapter in CI_LANDMARKS or chapter in {"04", "05"})
+# NI10 closes with two decision panels. Their text and layout are reviewed visually.
+CHECKS = tuple(chapter for chapter in CHAPTERS if chapter in TRIAL_LANDMARKS or chapter in {"04", "05"})
 # Tolerances are in 480p-equivalent pixels. Detection works at native resolution.
 POSITION_TOLERANCE = 3.2
 MOTION_TOLERANCE = 1.6
@@ -55,10 +58,12 @@ def marked_window(marks, name, minimum=0):
 
 
 def sample_points(chapter, marks):
-    if chapter in CI_LANDMARKS:
-        points = [(name, marks[name] + 2 / FPS) for name in CI_LANDMARKS[chapter]]
-        if chapter in {"03", "10"}:
-            points.append(("opening-abstract", 0))
+    if chapter in TRIAL_LANDMARKS:
+        names = TRIAL_LANDMARKS[chapter]
+        if any(marks[left] >= marks[right] for left, right in zip(names, names[1:])):
+            raise ValueError("trial landmarks are out of teaching order")
+        points = [(name, marks[name] + 2 / FPS) for name in names]
+        points.append(("opening-visits" if chapter == "06" else "opening-mortality", 0))
         if chapter == "03":
             for first, last in MARGIN_MOVES:
                 name = f"margin-{first}-to-{last}"
@@ -66,6 +71,8 @@ def sample_points(chapter, marks):
                 points.extend((f"{name}-motion-{i}", start + part * (end - start))
                               for i, part in enumerate((.25, .50, .75), 1))
             start, end = marked_window(marks, "prediction-hold")
+            if not marks["mortality-question"] <= start < end <= marks["margin-3-settled"]:
+                raise ValueError("the prediction hold must follow the mortality question and precede sensitivity testing")
             points.append(("margin-prediction-hold", (start + end) / 2))
     elif chapter == "05":
         start, end = marked_window(marks, "enrollment-change", 4 / FPS)
@@ -77,7 +84,7 @@ def sample_points(chapter, marks):
         start, end = marked_window(marks, "untreated-change", 5 / FPS)
         hold_start, hold_end = marked_window(marks, "world-b-prediction-hold")
         points = [
-            ("world A", marks["world-a-preservation-and-toxicity"] + 2 / FPS),
+            ("world A", marks["world-a-preservation"] + 2 / FPS),
             *((f"untreated transition {i}", start + part * (end - start))
               for i, part in enumerate((.2, .4, .6, .8), 1)),
             ("world B", marks["world-b-active-bars-fixed"] + 2 / FPS),
@@ -98,7 +105,7 @@ def y_pixel(y, height):
     return height / 2 - y * height / 8
 
 
-def mortality_x(value, width, height):
+def risk_difference_x(value, width, height):
     # Independent expected placement on the printed [−4, +9] axis.
     return x_pixel(-5.9 + (value + 4) * 11.8 / 13, width, height)
 
@@ -118,13 +125,27 @@ def ci_marks(rgb):
     rx, ry = round(6 * height / 480), round(10 * height / 480)
     marks = []
     for effect in CI_VALUES:
-        x = round(mortality_x(effect, width, height))
+        x = round(risk_difference_x(effect, width, height))
         patch = rgb[y - ry:y + ry + 1, x - rx:x + rx + 1]
         white = (patch.min(axis=2) > 165) & (np.ptp(patch, axis=2) < 45)
-        rows, columns = np.nonzero(white)
-        if rows.size < 18 or np.ptp(rows) < 6 * height / 480:
+        # Above the horizontal stroke, the cap or dot is clear of the line and the value label below.
+        _, columns = np.nonzero(white[:ry - round(2 * height / 480)])
+        if not columns.size:
             raise ValueError(f"white interval mark missing near {effect:+g} pp")
-        marks.append((float(columns.mean() + x - rx), float(rows.mean() + y - ry)))
+        center = round(float(columns.mean()))
+        pad = max(1, round(height / 480))
+        rows = np.flatnonzero(white[:, max(0, center - pad):center + pad + 1].any(axis=1))
+        runs = np.split(rows, np.flatnonzero(np.diff(rows) > 1) + 1)
+        stroke = next((run for run in runs if ry in run), ())
+        if len(stroke) < 6 * height / 480:
+            raise ValueError(f"white interval mark missing near {effect:+g} pp")
+        marks.append((float(columns.mean() + x - rx), float((stroke[0] + stroke[-1]) / 2 + y - ry)))
+    left, right = [round(risk_difference_x(value, width, height)) for value in CI_VALUES[::2]]
+    band = rgb[y - max(1, ry // 4):y + max(1, ry // 4) + 1, left:right + 1]
+    white = (band.min(axis=2) > 165) & (np.ptp(band, axis=2) < 45)
+    # The open ring may cover a few columns where its sides cross the interval.
+    if white.any(axis=0).mean() < .90:
+        raise ValueError("white interval stroke does not connect its endpoints")
     return np.array(marks)
 
 
@@ -132,28 +153,81 @@ def teal_ink(r, g, b):
     return (g > 140) & (b > 130) & (g - r > 42) & (b - r > 34)
 
 
-def mortality_axis_marks(rgb):
+def visit_schedules(rgb, name, errors):
+    """Count runs of filled calendar interiors along each printed row, clear of their bindings."""
+    height, width = rgb.shape[:2]
+    if name in VISITS_ONLY:
+        first, spacing, tile_width, tile_height, rows = .15, .81, .56, .38, (1.28, .56)
+    else:
+        first, spacing, tile_width, tile_height, rows = -2.34, .46, .30, .23, (1.73, 1.22)
+    expected_counts = (2 if name == "equal-visits" else 6, 2)
+    expected_size = np.array([tile_width, tile_height]) * height / 8
+    results = {}
+    for group, row, count in zip(("standard", "new"), rows, expected_counts, strict=True):
+        top = round(y_pixel(row + tile_height, height))
+        bottom = round(y_pixel(row - tile_height, height))
+        patch = rgb[top:bottom + 1]
+        ink = teal_ink(*patch.transpose(2, 0, 1))
+        first_row = round(y_pixel(row - .10 * tile_height, height)) - top
+        last_row = round(y_pixel(row - .33 * tile_height, height)) - top
+        columns = np.flatnonzero(ink[first_row:last_row + 1].mean(axis=0) > .60)
+        runs = np.split(columns, np.flatnonzero(np.diff(columns) > 1) + 1)
+        # Outlined empty cells can contribute slim vertical strokes in this band.
+        min_width = .55 * expected_size[0]
+        centers, sizes = [], []
+        for run in runs:
+            if len(run) < min_width:
+                continue
+            filled_rows = np.flatnonzero(ink[:, run[0]:run[-1] + 1].mean(axis=1) > .25)
+            centers.append([(run[0] + run[-1]) / 2, top + (filled_rows[0] + filled_rows[-1]) / 2])
+            sizes.append([len(run), int(filled_rows[-1] - filled_rows[0] + 1)])
+        expected = [(x_pixel(first + i * spacing, width, height), y_pixel(row, height)) for i in range(count)]
+        if len(centers) != count:
+            errors.append(f"{name}: {group} has {len(centers)} filled visit tiles, expected {count}")
+        elif np.max(np.abs(np.asarray(centers) - expected)) * 480 / height > POSITION_TOLERANCE:
+            errors.append(f"{name}: {group} visit tiles are displaced from their scheduled slots")
+        if sizes and np.max(np.abs(sizes - expected_size)) * 480 / height > POSITION_TOLERANCE:
+            errors.append(f"{name}: {group} visit tile dimensions do not match the calendar blocks")
+        results[group] = {"filled": len(centers), "expected": count,
+                          "tile_centers_xy_px": centers, "tile_widths_heights_px": sizes}
+    return results
+
+
+def neutral_axis_ink(patch):
+    r, g, b = patch.transpose(2, 0, 1)
+    return (r > 90) & (g > 105) & (b > 115) & (np.ptp(patch, axis=2) < 55)
+
+
+def axis_coverage(rgb):
+    """Fraction of expected baseline columns containing neutral ink at the axis height."""
+    height, width = rgb.shape[:2]
+    y = round(y_pixel(-.70, height))
+    radius = max(2, round(3 * height / 480))
+    left, right = [round(risk_difference_x(value, width, height)) for value in (-4, 9)]
+    return float(neutral_axis_ink(rgb[y - radius:y + radius + 1, left:right + 1]).any(axis=0).mean())
+
+
+def risk_difference_axis_marks(rgb):
     height, width = rgb.shape[:2]
     center = round(y_pixel(-.70, height))
     radius = max(2, round(3 * height / 480))
     top = center - radius
     patch = rgb[top:center + radius + 1]
-    r, g, b = patch.transpose(2, 0, 1)
-    ink = (r > 90) & (g > 105) & (b > 115) & (np.ptp(patch, axis=2) < 55)
+    ink = neutral_axis_ink(patch)
     # The dashed amber guide can obscure a few neutral pixels at the axis.
-    left, stop = horizontal_span(ink, "mortality axis", max_gap=round(2 * height / 480))
+    left, stop = horizontal_span(ink, "risk-difference axis", max_gap=round(2 * height / 480))
     counts = ink[:, left:stop].sum(axis=1)
     axis_y = top + np.average(np.arange(len(counts)), weights=counts)
 
     # The low portion of the dashed zero guide is clear of labels.
-    x = round(mortality_x(0, width, height))
+    x = round(risk_difference_x(0, width, height))
     top, bottom = round(y_pixel(-.38, height)), round(y_pixel(-.58, height))
     patch = rgb[top:bottom, x - radius:x + radius + 1]
     r, g, b = patch.transpose(2, 0, 1)
     guide = (r > 80) & (g > 95) & (b > 105) & (np.ptp(patch, axis=2) < 52)
     _, columns = np.nonzero(guide)
     if len(columns) < 2:
-        raise ValueError("zero guide missing from the mortality axis")
+        raise ValueError("zero guide missing from the risk-difference axis")
     zero_x = x - radius + columns.mean()
     return np.array([(left, axis_y), (stop - 1, axis_y), (zero_x, axis_y)])
 
@@ -174,8 +248,8 @@ def vertical_guide(rgb, colour):
     if np.ptp(columns) * 480 / height > 4:
         raise ValueError(f"more than one {colour} guide appears in the plot")
     xpos = np.average(columns, weights=counts[columns])
-    left = mortality_x(-4, width, height)
-    pp = -4 + (xpos - left) * 13 / (mortality_x(9, width, height) - left)
+    left = risk_difference_x(-4, width, height)
+    pp = -4 + (xpos - left) * 13 / (risk_difference_x(9, width, height) - left)
     coverage = ink[:, columns].any(axis=1).mean()
     return float(xpos), float(pp), float(coverage)
 
@@ -189,19 +263,20 @@ def compatibility_ring(rgb, name, errors):
     band = rgb[top:round(expected_y) + pad + 1]
     teal = teal_ink(*band.transpose(2, 0, 1))
     rows, columns = np.nonzero(teal)
-    expected = name != "zero-reference"
+    expected = name in RING_LANDMARKS
     if not rows.size:
         if expected:
             errors.append(f"{name}: compatible increase ring missing")
         return None
     if not expected:
-        errors.append(f"{name}: compatible increase ring appears before its reveal")
+        errors.append(f"{name}: unexpected compatible increase ring")
+        return None
 
     x = (columns.min() + columns.max()) / 2
     y = (rows.min() + rows.max()) / 2
-    left, right = [mortality_x(value, width, height) for value in (-4, 9)]
+    left, right = [risk_difference_x(value, width, height) for value in (-4, 9)]
     decoded_pp = -4 + 13 * (x - left) / (right - left)
-    position_error = max(abs(x - mortality_x(COMPATIBLE_INCREASE, width, height)),
+    position_error = max(abs(x - risk_difference_x(COMPATIBLE_INCREASE, width, height)),
                          abs(top + y - expected_y)) / scale
     if position_error > POSITION_TOLERANCE:
         errors.append(f"{name}: ring is displaced from +{COMPATIBLE_INCREASE} pp on the interval")
@@ -234,7 +309,7 @@ def compatibility_ring(rgb, name, errors):
     }
 
 
-def survival_markers(rgb, name, errors):
+def trial_markers(rgb, name, errors):
     height, width = rgb.shape[:2]
     legacy_guide = vertical_guide(rgb, "teal") is not None
     if legacy_guide:
@@ -242,27 +317,26 @@ def survival_markers(rgb, name, errors):
     fields = {
         "compatible_effect_ring": compatibility_ring(rgb, name, errors),
         "legacy_teal_vertical_guide_present": legacy_guide,
-        "protocol_margin_guide": None,
     }
     guide = vertical_guide(rgb, "amber")
-    expected = name in {"protocol-and-evidence", "survival-conclusion"}
+    guide_expected = name not in {"pain-estimate", "margin-verdicts"}
     if guide is None:
-        if expected:
-            errors.append(f"{name}: amber protocol guide missing")
+        if guide_expected:
+            errors.append(f"{name}: amber margin guide missing")
         return fields
-    if not expected:
-        errors.append(f"{name}: amber protocol guide appears before its reveal")
+    if not guide_expected:
+        errors.append(f"{name}: an unexpected amber margin guide is visible")
     x, pp, coverage = guide
-    deviation = abs(x - mortality_x(PROTOCOL_MARGIN, width, height)) * 480 / height
-    if deviation > POSITION_TOLERANCE:
-        errors.append(f"{name}: protocol guide at {pp:+.3f} pp, expected +{PROTOCOL_MARGIN} pp")
-    if coverage > .88:
-        errors.append(f"{name}: the amber protocol guide has no visible dashes")
-    fields["protocol_margin_guide"] = {
-        "x_px": round(x, 3), "decoded_pp": round(pp, 4), "expected_pp": PROTOCOL_MARGIN,
-        "stroke_coverage": round(coverage, 3),
-        "position_error_480p_px": round(deviation, 3),
-    }
+    target = MARGIN_LANDMARKS.get(name, None if "-motion-" in name else PROTOCOL_MARGIN)
+    fields.update({"amber_guide_x_px": round(x, 3), "decoded_margin_pp": round(pp, 4),
+                   "expected_margin_pp": target, "amber_stroke_coverage": round(coverage, 3)})
+    if target is not None:
+        deviation = abs(x - risk_difference_x(target, width, height)) * 480 / height
+        fields["margin_position_error_480p_px"] = round(deviation, 3)
+        if deviation > POSITION_TOLERANCE:
+            errors.append(f"{name}: margin at {pp:+.3f} pp, expected +{target} pp")
+    if not .20 <= coverage <= .88:
+        errors.append(f"{name}: the amber margin has no identifiable dashed stroke")
     return fields
 
 
@@ -384,33 +458,28 @@ def inspect_frame(chapter, rgb, name, reference, errors):
         return inspect_planning(rgb, name, reference, errors)
     height, width = rgb.shape[:2]
     factor = 480 / height
-    if chapter in CI_LANDMARKS:
+    if chapter in TRIAL_LANDMARKS:
+        fields = {}
+        if chapter == "06":
+            fields["visit_schedules"] = visit_schedules(rgb, name, errors)
+            if name in VISITS_ONLY:
+                coverage = axis_coverage(rgb)
+                fields["trial_axis_column_coverage"] = round(coverage, 3)
+                if coverage > .75:
+                    errors.append(f"{name}: full-width trial axis appears during the opening schedules")
+                return None, fields
         ci = ci_marks(rgb)
-        axis = mortality_axis_marks(rgb)
+        axis = risk_difference_axis_marks(rgb)
         observed = np.vstack((ci, axis))
         expected = np.array([
-            (mortality_x(value, width, height), y_pixel(y, height))
+            (risk_difference_x(value, width, height), y_pixel(y, height))
             for values, y in ((CI_VALUES, CI_Y), ((-4, 9, 0), -.70))
             for value in values
         ])
-        fields = {"white_ci_centres_xy_px": ci.round(2).tolist(),
-                  "mortality_axis_left_right_zero_xy_px": axis.round(2).tolist()}
-        if chapter == "03" and (name in MARGIN_LANDMARKS or "-motion-" in name
-                                or name == "margin-prediction-hold"):
-            guide = vertical_guide(rgb, "amber")
-            if guide is None:
-                raise ValueError("no amber margin guide in the plot")
-            xpos, pp, _ = guide
-            target = MARGIN_LANDMARKS.get(name, 8 if name == "margin-prediction-hold" else None)
-            fields.update({"amber_guide_x_px": round(xpos, 3), "decoded_margin_pp": round(pp, 4),
-                           "expected_margin_pp": target})
-            if target is not None:
-                deviation = abs(xpos - mortality_x(target, width, height)) * factor
-                fields["margin_position_error_480p_px"] = round(deviation, 3)
-                if deviation > POSITION_TOLERANCE:
-                    errors.append(f"{name}: margin at {pp:+.3f} pp, expected {target:+g} pp")
-        elif chapter == "06":
-            fields.update(survival_markers(rgb, name, errors))
+        decoded = -4 + 13 * (ci[:, 0] - axis[0, 0]) / (axis[1, 0] - axis[0, 0])
+        fields.update({"white_ci_centres_xy_px": ci.round(2).tolist(), "decoded_ci_pp": decoded.round(4).tolist(),
+                       "risk_difference_axis_left_right_zero_xy_px": axis.round(2).tolist()})
+        fields.update(trial_markers(rgb, name, errors))
         fixed = slice(None)
     else:
         observed = bar_edges(rgb)
@@ -465,6 +534,45 @@ def check_margin_motion(samples, errors):
             errors.append(f"Margin reversed direction or overshot from +{start} to +{end} pp")
 
 
+def compare_trial_plots(checks, height):
+    """Measure the actual displacement between the pain and mortality displays."""
+    landmarks = {"06": "pain-tradeoff", "03": "mortality-protocol"}
+    if not set(landmarks).issubset(row["chapter"] for row in checks):
+        return None
+    positions = {}
+    for row in checks:
+        name = landmarks.get(row["chapter"])
+        for frame in row.get("frames", ()):
+            if frame["landmark"] == name and "amber_guide_x_px" in frame:
+                positions[name] = np.r_[np.ravel(frame["white_ci_centres_xy_px"]),
+                                        np.ravel(frame["risk_difference_axis_left_right_zero_xy_px"]),
+                                        frame["amber_guide_x_px"]]
+    if len(positions) != 2:
+        return {"passed": False, "errors": ["Could not measure both trial displays"]}
+    delta = np.max(abs(positions["pain-tradeoff"] - positions["mortality-protocol"])) * 480 / height
+    return {"passed": bool(delta <= MOTION_TOLERANCE),
+            "landmarks": landmarks, "max_difference_480p_px": round(float(delta), 3),
+            "errors": (["The interval, axis or protocol cutoff changed between the examples"]
+                       if delta > MOTION_TOLERANCE else [])}
+
+
+def check_held_trial_markers(samples, height, errors):
+    references = {}
+    for frame in samples:
+        name = frame["landmark"]
+        if name not in FIXED_CUTOFF_LANDMARKS or "amber_guide_x_px" not in frame:
+            continue
+        positions = {"cutoff": frame["amber_guide_x_px"]}
+        if frame.get("compatible_effect_ring"):
+            positions["ring"] = frame["compatible_effect_ring"]["centre_xy_px"]
+        for marker, position in positions.items():
+            fixed = references.setdefault(marker, position)
+            motion = float(np.max(abs(np.asarray(position) - fixed))) * 480 / height
+            frame[f"held_{marker}_motion_480p_px"] = round(motion, 3)
+            if motion > MOTION_TOLERANCE:
+                errors.append(f"{name}: {marker} moved {motion:.2f} px at 480p scale during the treatment comparison")
+
+
 def check_untreated_motion(samples, height, errors):
     tops = {sample["landmark"]: sample["bar_left_right_top_bottom_px"]["untreated"][2] * 480 / height
             for sample in samples if "bar_left_right_top_bottom_px" in sample}
@@ -516,10 +624,13 @@ def inspect_chapter(chapter, video, start, quality):
                 phase = "precision" if chapter == "05" and name in PRECISION_LANDMARKS else "scene"
                 observed, fields = inspect_frame(chapter, rgb, name, references.get(phase), errors)
                 record.update(fields)
-                references.setdefault(phase, observed)
+                if observed is not None:
+                    references.setdefault(phase, observed)
             except ValueError as error:
                 errors.append(f"{name}: {error}")
             samples.append(record)
+    if chapter in TRIAL_LANDMARKS:
+        check_held_trial_markers(samples, height, errors)
     if chapter == "03":
         check_margin_motion(samples, errors)
     elif chapter == "04":
@@ -565,10 +676,12 @@ def main():
             results.append(inspect_chapter(chapter, video, starts[chapter], args.quality))
         except (OSError, KeyError, ValueError) as error:
             results.append({"chapter": chapter, "video": review_path(video), "errors": [str(error)]})
-    passed = all(not row["errors"] for row in results)
+    paired = compare_trial_plots(results, 480 if args.quality == "preview" else 1080)
+    passed = all(not row["errors"] for row in results) and (paired is None or paired["passed"])
     print(json.dumps({"passed": passed, "quality": args.quality,
                       "position_tolerance_480p_px": POSITION_TOLERANCE,
                       "motion_tolerance_480p_px": MOTION_TOLERANCE,
+                      "paired_trial_geometry": paired,
                       "checks": results}, indent=2))
     return 0 if passed else 1
 

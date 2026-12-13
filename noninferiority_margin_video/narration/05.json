@@ -1,10 +1,10 @@
 {
-  "title": "Why should a smaller study justify more harm?",
+  "title": "Can enrollment justify the loss?",
   "beats": [
     {
       "id": "budget",
       "cues": [
-        "Another approach starts with the available sample size.",
+        "Could recruitment tell us what loss to accept?",
         "At a thousand per arm, ninety percent power takes a margin over four points.",
         "At four thousand, it takes just over two."
       ]
@@ -12,23 +12,22 @@
     {
       "id": "harm",
       "cues": [
-        "Why should patients face more deaths because our study is smaller?"
+        "Why should a smaller study make extra deaths easier to accept?"
       ]
     },
     {
       "id": "precision",
       "cues": [
-        "We can design this trial without choosing a margin.",
-        "How precisely could we estimate the mortality difference?",
-        "At a thousand per arm, expect about two point six points on either side.",
-        "At four thousand, about one and a third."
+        "Enrollment does tell us how precisely we can estimate the difference.",
+        "At a thousand per arm, expect an interval extending",
+        "two point six points either side of the estimate.",
+        "At four thousand, that distance halves."
       ]
     },
     {
       "id": "worth",
       "cues": [
-        "Would that precision settle a question worth studying?",
-        "Choosing an easier test leaves the same uncertainty."
+        "Would that precision answer the clinical question?"
       ]
     }
   ]

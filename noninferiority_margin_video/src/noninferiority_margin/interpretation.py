@@ -1,83 +1,116 @@
-"""Compare the protocol verdict with the evidence about survival."""
+"""Begin with a worthwhile exchange and return to both treatment choices at the end."""
 
-from manim import Circle, VGroup
+from manim import RoundedRectangle, VGroup
 
-from .fixtures import ILLUSTRATIVE_MARGINS, OBSERVED, PRESPECIFIED_EXAMPLE_MARGIN
-from .observed import ORIGINAL_CONCLUSION, TRIAL, abstract_excerpt, trial_display
-from .style import AMBER, TEAL, NarratedScene, fmt, header, label, line, point, prompt
+from .fixtures import (
+    NEW_VISITS, OBSERVED, PAIN_PANEL_MARGIN, PAIN_RESULT, PRESPECIFIED_EXAMPLE_MARGIN, STANDARD_VISITS,
+)
+from .observed import margin_line, trial_display
+from .style import (
+    AMBER, BG, INK, MUTED, TEAL, NarratedScene, fmt, header, label, line, panel, point, prompt,
+)
+
+
+def visit_tiles(count, x, y, step, width, height):
+    tiles = VGroup()
+    for i in range(count):
+        center = x + i * step
+        sheet = RoundedRectangle(width=width, height=height, corner_radius=.045,
+                                 stroke_width=0, fill_color=TEAL, fill_opacity=1)
+        sheet.move_to(point(center, y))
+        binding = line(center-width*.32, y+height*.19, center+width*.32, y+height*.19,
+                       BG, 2.0)
+        tiles.add(VGroup(sheet, binding))
+    return tiles
+
+
+def row_label(course, visits, y, width):
+    return label(f"{course}   {visits} visits", -5.88, y, 42, align="left", width=width, bold=True)
 
 
 class DecisionMargin(NarratedScene):
     def chapter(self):
-        axis, zero, ci = trial_display()
-        reference = label("At zero, one-year mortality is equal", 0, 1.65, 43)
-        self.add(header("Which treatment favors survival?", TRIAL), axis, zero, ci, reference)
-        self.mark("zero-reference")
-        self.at("zero", 1)
-        direction = prompt("The whole interval favors standard care")
-        self.show(direction)
+        opening = VGroup()
+        for course, count, y in (("Standard care", STANDARD_VISITS, 1.28), ("New course", NEW_VISITS, .56)):
+            opening.add(row_label(course, count, y, 5.48), visit_tiles(count, .15, y, .81, .56, .38))
+        outcome = prompt("What if your knee were more likely to hurt at four weeks?", y=-1.06)
+        self.add(header("Would you make four fewer trips?",
+                        "Fictional trial 1  ·  Uncomplicated knee pain  ·  Four weeks"), opening, outcome)
+        self.mark("visit-schedules")
 
-        self.at("excess", 0)
-        effect = ILLUSTRATIVE_MARGINS[0]
-        x = axis.x(effect)
-        # Keep the interval visible inside the ring. Only the protocol gets a boundary.
-        ring = Circle(radius=.13, color=TEAL, stroke_width=4.5).move_to(
-            point(x, ci[1].get_center()[1])
-        ).set_z_index(4)
-        possible = label(f"Possible increase   +{fmt(effect)} pp", x+.06, 1.15, 34,
-                         TEAL, align="right", width=5.65, bold=True)
-        self.swap(reference, label("How much higher could mortality be?", 0, 1.76, 43))
-        self.show(ring, possible)
-        self.mark("compatible-increase")
+        self.at("panel", 0)
+        panel_title = label("A patient panel sets a limit before the trial", 0, -.47, 43, MUTED)
+        self.swap(outcome, panel_title)
+        self.at("panel", 1)
+        preference = VGroup(
+            label(f"For {STANDARD_VISITS - NEW_VISITS} fewer trips, they would accept", 0, -1.10, 40),
+            label(f"fewer than {fmt(PAIN_PANEL_MARGIN)} more per 100 still in pain", 0, -1.76, 48, bold=True),
+        )
+        self.show(preference)
+        self.mark("panel-preference")
 
-        self.at("protocol", 0)
-        protocol_x = axis.x(PRESPECIFIED_EXAMPLE_MARGIN)
-        protocol = VGroup(line(protocol_x, axis.y, protocol_x, .99, AMBER, 5.5, dashed=True),
-                          label(f"Protocol   +{fmt(PRESPECIFIED_EXAMPLE_MARGIN)} pp", protocol_x-.05,
-                                1.14, 34, AMBER, align="left", width=3.45, bold=True))
-        self.show(protocol)
-        question = prompt("What justifies accepting extra deaths?")
-        self.swap(direction, question)
-        self.mark("protocol-and-evidence")
+        self.at("result", 0)
+        axis, zero, ci = trial_display(PAIN_RESULT, "Extra people still in pain per 100 at four weeks, new minus standard")
+        standard = row_label("Standard", STANDARD_VISITS, 1.73, 3.15)
+        new = row_label("New", NEW_VISITS, 1.22, 3.15)
+        top = visit_tiles(STANDARD_VISITS, -2.34, 1.73, .46, .30, .23)
+        bottom = visit_tiles(NEW_VISITS, -2.34, 1.22, .46, .30, .23)
+        self.hide(opening, panel_title, preference, seconds=.22)
+        self.show(standard, new, *top, bottom, axis, zero, ci, seconds=.34)
+        self.mark("pain-estimate")
+        self.at("result", 1)
+        cutoff = VGroup(margin_line(axis, PAIN_PANEL_MARGIN),
+                        label(f"Panel’s pain margin   +{fmt(PAIN_PANEL_MARGIN)} pp", axis.x(PAIN_PANEL_MARGIN)-.02,
+                              1.28, 36, AMBER, width=5.38, bold=True))
+        verdict = prompt("The shorter course meets the panel’s pain margin")
+        self.show(cutoff)
+        self.at("result", 1, offset=2.0)
+        self.show(verdict)
+        self.mark("pain-tradeoff")
 
-        self.at("outcomes", 0)
-        fatal = prompt("All-cause mortality includes fatal toxicities")
-        self.swap(question, fatal)
-        self.at("outcomes", 1)
-        separate = prompt("Fewer nonfatal events leave the survival loss in place")
-        self.swap(fatal, separate)
-        self.at("outcomes", 2)
-        self.swap(separate, prompt("The survival evidence favors standard care"))
-        self.mark("survival-conclusion")
+        self.at("equal", 0)
+        same = row_label("Standard", NEW_VISITS, 1.73, 3.15)
+        self.hide(standard, *top[NEW_VISITS:], verdict, seconds=.32)
+        self.show(same, prompt("The test still passes with no trips saved"), seconds=.32)
+        self.mark("equal-visits")
+
+
+def outcome_card(x, title, outcome, result, margin_caption):
+    lo, hi = result.interval.lower, result.interval.upper
+    return VGroup(
+        panel(x, .30, 5.98, 2.53),
+        label(title, x, 1.11, 39, MUTED, bold=True, width=5.55),
+        label(f"{fmt(result.estimate)} more {outcome} per 100", x, .52, 46, bold=True, width=5.55),
+        label(f"95% CI   {fmt(lo,1)} to {fmt(hi,1)} more per 100", x, -.02, 35, INK, width=5.55),
+        label(margin_caption, x, -.65, 32, AMBER, width=5.58),
+    )
 
 
 class Reporting(NarratedScene):
     def chapter(self):
-        axis, zero, ci = trial_display()
-        original = abstract_excerpt(ORIGINAL_CONCLUSION)
-        self.add(header("What did we learn?", TRIAL), axis, zero, ci, original)
-        self.mark("original-abstract")
-
-        self.at("estimate", 0)
-        low, high = OBSERVED.interval.lower, OBSERVED.interval.upper
-        revised = abstract_excerpt(f"Estimated {fmt(OBSERVED.estimate)} more deaths per 100",
-                                   f"95% CI from {fmt(low, 1)} to {fmt(high, 1)} more per 100 at one year")
-        self.swap(original, revised)
-        self.mark("estimate-led-abstract")
-
-        self.at("claim", 0)
-        claims = prompt(f"+{fmt(PRESPECIFIED_EXAMPLE_MARGIN)} pp lies outside the interval."
-                        f"  +{fmt(ILLUSTRATIVE_MARGINS[0])} pp remains compatible.")
-        self.show(claims)
-        self.mark("whole-interval-claims")
-        self.at("claim", 1)
-        decision = prompt("Standard care offers the better chance of one-year survival")
-        self.swap(claims, decision)
-
+        pain = outcome_card(-3.17, "Knee pain at four weeks", "in pain", PAIN_RESULT,
+                            f"Panel’s pain margin   +{fmt(PAIN_PANEL_MARGIN)} pp")
+        death = outcome_card(3.17, "Death by one year", "deaths", OBSERVED,
+                             f"Trial protocol margin   +{fmt(PRESPECIFIED_EXAMPLE_MARGIN)} pp")
+        self.add(header("What would make switching worthwhile?", "Two fictional trials  ·  Replacing standard care"),
+                 label(f"The new treatment saves {STANDARD_VISITS - NEW_VISITS} visits per person in each trial",
+                       0, 1.85, 38), *pain)
+        self.at("choices", 1)
+        self.show(*death)
+        self.mark("two-decisions")
+        self.at("report", 0)
+        both = prompt("Both trials met their noninferiority margins", y=-1.77)
+        self.show(both)
+        self.mark("reported-effects")
+        self.at("report", 1)
+        choice = prompt("Does either result justify replacing standard care?", y=-1.77)
+        self.swap(both, choice)
+        self.at("closing", 0)
+        pain_choice = label("Fits the panel’s preference", -3.17, -.65, 33, INK, width=5.53)
+        survival = label("Survival favors standard care", 3.17, -.65, 33, INK, width=5.53)
+        self.hide(pain[-1], death[-1], seconds=.20)
+        self.show(pain_choice, survival, seconds=.28)
         self.at("closing", 1)
-        self.hide(decision)
-        self.at("closing", 2)
-        takeaway = VGroup(label("A hypothesis test cannot make", 0, 1.75, 49, bold=True),
-                          label("an arbitrary boundary meaningful.", 0, 1.15, 49, bold=True))
-        self.swap(revised, takeaway)
-        self.mark("meaningful-boundary")
+        final = prompt("Four fewer visits seldom justify a loss of survival", y=-1.77)
+        self.swap(choice, final)
+        self.mark("replacement-conclusion")
