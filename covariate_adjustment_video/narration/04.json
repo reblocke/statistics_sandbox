@@ -47,7 +47,7 @@
     {
       "id": "correct",
       "cues": [
-        "Subtract the five-point forecast gap from the observed minus one.",
+        "The forecast gap is five points. Subtract five from minus one.",
         "That gives six fewer deaths per hundred."
       ]
     },
