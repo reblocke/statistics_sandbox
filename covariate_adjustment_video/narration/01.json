@@ -1,24 +1,23 @@
 {
-  "title": "Where did these patients start?",
+  "title": "Can the same patients give a more precise estimate?",
   "beats": [
     {
       "id": "followup",
+      "hold": 0.05,
       "cues": [
-        "Mean follow-up hemoglobin was slightly lower in the transfusion group."
-      ]
-    },
-    {
-      "id": "bedside",
-      "hold": 0.95,
-      "cues": [
-        "At the bedside, you'd ask where each patient started."
+        "Can we estimate a treatment effect more precisely",
+        "with the patients we’ve already randomized?",
+        "Take a four-patient transfusion trial.",
+        "The groups finish with nearly identical hemoglobin."
       ]
     },
     {
       "id": "baseline",
       "cues": [
-        "By chance, patients assigned to transfusion had started much lower."
-      ]
+        "Where did they start?",
+        "By chance, the transfusion group started lower."
+      ],
+      "hold": 0.55
     },
     {
       "id": "forecast",
@@ -30,29 +29,30 @@
     {
       "id": "distance",
       "cues": [
-        "Keep the measurements in view. Call each patient's own forecast zero.",
-        "Above forecast is positive, and below is negative."
+        "Set each patient's forecast to zero.",
+        "This is covariate adjustment.",
+        "Read how far above or below forecast each patient finished."
       ]
     },
     {
       "id": "treated",
       "cues": [
-        "Transfusion patients averaged zero point nine five above forecast."
+        "The transfusion patients finished well above forecast, on average."
       ]
     },
     {
       "id": "control",
       "cues": [
-        "Of the other two, one finished above forecast and one below.",
-        "Their mean was just zero point zero five above."
+        "With usual care, one finished above forecast and one below.",
+        "Their mean was near zero."
       ]
     },
     {
       "id": "adjusted",
       "cues": [
-        "The difference is plus nine tenths of a gram per deciliter.",
-        "Both randomized groups supplied the measured outcomes."
-      ]
+        "The adjusted difference is plus nine tenths of a gram per deciliter."
+      ],
+      "hold": 1.20
     }
   ]
 }

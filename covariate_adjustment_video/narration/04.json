@@ -1,37 +1,62 @@
 {
-  "title": "What can prognosis add to a trial?",
+  "title": "How many more patients would we need for that precision?",
   "beats": [
     {
       "id": "size",
       "cues": [
-        "Consider a balanced trial with a continuous outcome like hemoglobin.",
-        "Suppose baseline information explains half the variation within each arm.",
-        "With a common additive effect, an adjusted trial of a thousand patients",
-        "can be about as precise as an unadjusted trial of two thousand."
+        "How many more patients would we need for that precision?",
+        "Both trials start with a thousand patients."
+      ]
+    },
+    {
+      "id": "variance",
+      "cues": [
+        "The forecast explains half the outcome variance within each arm."
+      ]
+    },
+    {
+      "id": "precision",
+      "cues": [
+        "That halves the variance of the estimated effect.",
+        "The square root leaves about 71 percent of the starting standard error."
+      ]
+    },
+    {
+      "id": "enroll",
+      "cues": [
+        "Now enlarge only the unadjusted trial.",
+        "Two thousand without adjustment match one thousand with it."
       ]
     },
     {
       "id": "prognosis",
       "cues": [
-        "In sepsis, we may care about death within twenty-eight days.",
-        "Before assignment, ask the enrolling clinician for a forecast under usual care.",
-        "One patient has a single failing organ.",
-        "Another has frailty and several failing organs.",
-        "A prediction model could supply the same kind of forecast."
+        "What could we use as a baseline forecast when the outcome is death?",
+        "An enrolling clinician or a model can forecast usual-care mortality in sepsis.",
+        "One patient has single-organ failure.",
+        "Another has frailty and multiorgan failure."
       ]
     },
     {
       "id": "arms",
       "cues": [
-        "By chance, patients assigned to treatment had higher predicted mortality.",
-        "Yet slightly fewer of them died."
+        "By chance, the treatment arm has higher predicted risk.",
+        "Yet fewer treated patients die."
       ]
     },
     {
       "id": "correct",
       "cues": [
-        "The gap between those contrasts now points toward lower mortality.",
-        "The adjusted estimate is six fewer deaths per hundred patients."
+        "Subtract the five-point forecast gap from the observed minus one.",
+        "That gives six fewer deaths per hundred."
+      ]
+    },
+    {
+      "id": "plan",
+      "cues": [
+        "Prespecify the forecasts and analysis.",
+        "Target the risk difference in all randomized patients.",
+        "Match the confidence interval to the estimator and randomization design."
       ]
     }
   ]

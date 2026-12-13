@@ -153,9 +153,10 @@ class PredictableError(NarratedScene):
                        LEFT_EDGE, -1.36, 34, TRUTH, align="left", bold=True)
         draw_note = label(f"{' and '.join(draw.treated)} assigned to transfusion",
                           LEFT_EDGE, -1.36, 32, MUTED, align="left")
-        self.add(title, table)
+        self.add(title, table, *observed)
+        self.mark("precision-question")
         self.at("world")
-        self.show(*observed, *hidden)
+        self.show(*hidden)
         self.mark("potential-outcomes-both-values")
         self.at("world", 1)
         self.show(effect)
@@ -169,10 +170,12 @@ class PredictableError(NarratedScene):
         opening_index = plot.rows.index(draw)
         opening_dot_value = label(fmt(draw.u, 2, signed=True), plot.axis.x(draw.u) - 0.14,
                                   plot.y[opening_index] + 0.05, 29, RAW, align="right", bold=True)
+        plot_title = label("Spread across assignments", LEFT_EDGE, 3.50, 32, INK, align="left", bold=True)
         self.at("pairs")
-        self.play(FadeOut(table), FadeOut(draw_note), *(FadeOut(cell) for cell in observed),
-                  FadeIn(plot.guides), FadeIn(plot.dots), FadeIn(plot.dot_key),
-                  FadeIn(plot.slider), FadeIn(plot.knob), FadeIn(opening_dot_value), run_time=0.73)
+        self.play(FadeOut(title), FadeOut(table), FadeOut(draw_note),
+                  *(FadeOut(cell) for cell in observed), run_time=0.28)
+        self.play(FadeIn(plot_title), FadeIn(plot.guides), FadeIn(plot.dots), FadeIn(plot.dot_key),
+                  FadeIn(plot.slider), FadeIn(plot.knob), FadeIn(opening_dot_value), run_time=0.45)
         self.mark("six-equally-weighted-assignments")
         self.at("pairs", 1)
         self.play(FadeIn(plot.reference), run_time=0.55)

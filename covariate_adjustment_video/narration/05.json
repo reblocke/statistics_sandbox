@@ -1,45 +1,43 @@
 {
-  "title": "Which effects can we now exclude?",
+  "title": "Could mean hemoglobin rise by 1 g/dL?",
   "beats": [
-    {
-      "id": "plan",
-      "cues": [
-        "Prespecify baseline forecasts and target the mortality risk difference",
-        "across all randomized patients, using an interval",
-        "suited to the estimator and the trial design."
-      ]
-    },
     {
       "id": "trial",
       "cues": [
-        "Here is a separate mortality trial. Both estimates sit at zero."
+        "A separate hypothetical trial compares liberal and restrictive transfusion."
       ]
     },
     {
-      "id": "threshold",
+      "id": "question",
       "cues": [
-        "Before the trial, clinicians chose five more or fewer deaths per hundred",
-        "as a difference that would matter."
+        "Could the more liberal strategy raise mean hemoglobin at twenty-four hours",
+        "by at least one gram per deciliter?"
+      ]
+    },
+    {
+      "id": "zero",
+      "cues": [
+        "Both estimates are zero."
       ]
     },
     {
       "id": "wide",
       "cues": [
-        "The ordinary randomized comparison leaves both possibilities open."
+        "The unadjusted ninety-five percent interval includes the prespecified rise."
       ]
     },
     {
       "id": "narrow",
       "cues": [
-        "Use the baseline forecasts and watch the interval contract."
+        "With adjustment, the upper limit falls to zero point eight five."
       ]
     },
     {
       "id": "read",
-      "hold": 1.8,
+      "hold": 1.2,
       "cues": [
-        "The data now exclude an important benefit or harm by that definition.",
-        "Smaller effects in either direction and zero are still compatible."
+        "That excludes a rise of one gram per deciliter or more.",
+        "Smaller rises, zero and falls remain compatible with the data."
       ]
     }
   ]

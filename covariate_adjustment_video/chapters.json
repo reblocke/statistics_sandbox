@@ -1,27 +1,27 @@
 [
   {
     "id": "01",
-    "title": "Where did these patients start?",
+    "title": "Can the same patients give a more precise estimate?",
     "scene": "CA01"
   },
   {
     "id": "02",
-    "title": "Why can we subtract the forecast gap?",
+    "title": "Could a bad forecast bias the comparison?",
     "scene": "CA02"
   },
   {
     "id": "03",
-    "title": "Where does the error come from?",
+    "title": "If the average stays right, what gets more precise?",
     "scene": "CA03"
   },
   {
     "id": "04",
-    "title": "What can prognosis add to a trial?",
+    "title": "How many more patients would we need for that precision?",
     "scene": "CA04"
   },
   {
     "id": "05",
-    "title": "Which effects can we now exclude?",
+    "title": "Could mean hemoglobin rise by 1 g/dL?",
     "scene": "CA05"
   }
 ]

@@ -1,10 +1,11 @@
 {
-  "title": "Why can we subtract the forecast gap?",
+  "title": "Could a bad forecast bias the comparison?",
   "beats": [
     {
       "id": "fixed",
       "cues": [
-        "Could a bad forecast bias the answer? Hide the outcomes."
+        "Could a bad forecast bias the comparison?",
+        "Hide the outcomes."
       ]
     },
     {

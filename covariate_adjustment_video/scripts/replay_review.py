@@ -13,7 +13,7 @@ import wave
 
 import numpy as np
 
-from covariate_adjustment.statistics import enumerate_assignments, trial
+from covariate_adjustment.statistics import efficiency_examples, enumerate_assignments, trial
 
 if __package__:
     from . import build
@@ -115,7 +115,7 @@ SIX_CHAPTER_REVEALS = {
     ],
 }
 
-REVEALS = {
+INTUITION_FIRST_REVEALS = {
     "01": [
         ("observed-followup", "followup", 0), ("baseline-and-followup", "baseline", 0),
         ("forecast-fixed-before-draw", "forecast", 1), ("first-patient-recentered", "distance", 1),
@@ -150,6 +150,39 @@ REVEALS = {
         ("both-mortality-estimates-zero", "trial", 0), ("clinical-thresholds", "threshold", 0),
         ("wide-interval-crosses-thresholds", "wide", 0),
         ("interval-contracts-inside-thresholds", "narrow", 0), ("small-effects-and-zero-remain", "read", 1),
+    ],
+}
+
+REVEALS = {
+    "01": [
+        ("precision-purpose", "followup", 0), ("observed-followup", "followup", 0),
+        ("baseline-and-followup", "baseline", 0), ("forecast-fixed-before-draw", "forecast", 1),
+        ("covariate-adjustment-named", "distance", 1), ("first-patient-recentered", "distance", 1),
+        *build.RESIDUAL_SEQUENCE,
+    ],
+    "02": [
+        ("bias-question", "fixed", 0), ("fixed-forecasts", "fixed", 1), ("forecast-gap-minus-one", "first", 0),
+        ("forecast-gap-plus-one", "reverse", 0), ("paired-midpoint-zero", "pairs", 0),
+        ("other-pairs-cancel", "pairs", 0), ("fixed-scores-zero-average", "arbitrary", 0),
+        ("raw-difference-target", "mean", 1), ("same-mean-after-subtraction", "subtract", 0),
+    ],
+    "03": [("precision-question", "precision", 0), *INTUITION_FIRST_REVEALS["03"]],
+    "04": [
+        ("planning-question", "size", 0), ("both-trials-at-reference", "size", 1),
+        ("half-within-arm-variance", "variance", 0), ("adjusted-standard-error-shrinks", "precision", 1),
+        ("unadjusted-enrollment-grows", "enroll", 0), ("equal-precision-sample-sizes", "enroll", 1),
+        ("death-baseline-question", "prognosis", 0), ("usual-care-forecasts-fixed", "prognosis", 1),
+        ("low-illustrative-risk", "prognosis", 2), ("high-illustrative-risk", "prognosis", 3),
+        ("forecast-risk-difference", "arms", 0), ("observed-risk-difference", "arms", 1),
+        ("forecast-to-observed-arrow", "correct", 0), ("adjusted-risk-difference", "correct", 1),
+        ("prespecified-forecasts", "plan", 0), ("prespecified-marginal-risk", "plan", 1),
+        ("estimator-specific-interval", "plan", 2),
+    ],
+    "05": [
+        ("separate-transfusion-trial", "trial", 0), ("prespecified-hemoglobin-rise", "question", 1),
+        ("both-hemoglobin-estimates-zero", "zero", 0), ("wide-interval-includes-rise", "wide", 0),
+        ("adjusted-interval-contracts", "narrow", 0), ("adjusted-interval-excludes-rise", "read", 0),
+        ("smaller-rises-zero-and-falls", "read", 1),
     ],
 }
 
@@ -202,8 +235,48 @@ def residual_and_error_oracle(patients, rows):
             "weights": weights}
 
 
-def clinical_arithmetic():
-    illustrations = build.read_json(build.ROOT / "data/illustrations.json")
+def archived_mortality_intervals(interval):
+    zero = Fraction(interval["estimate"])
+    thresholds = tuple(map(Fraction, interval["thresholds"]))
+    wide = tuple(map(Fraction, interval["unadjusted"]))
+    narrow = tuple(map(Fraction, interval["adjusted"]))
+    if (Fraction(interval["confidence_level"]) != Fraction("0.95") or zero != 0
+            or thresholds != (-5, 5) or wide != (-6, 6)
+            or narrow != (Fraction("-4.2"), Fraction("4.2"))
+            or not wide[0] < thresholds[0] < narrow[0] < zero < narrow[1] < thresholds[1] < wide[1]):
+        raise ValueError("The closing intervals must straddle zero and cross the thresholds as illustrated.")
+    return {"central_estimate": int(zero), "important_thresholds": list(map(int, thresholds)),
+            "unadjusted": list(map(int, wide)), "adjusted": list(map(float, narrow)),
+            "confidence_level": interval["confidence_level"]}
+
+
+def hemoglobin_interval_oracle(interval):
+    estimate, rise = (Fraction(interval[k]) for k in ("estimate", "prespecified_rise"))
+    wide, narrow = (tuple(map(Fraction, interval[k])) for k in ("unadjusted", "adjusted"))
+    if (interval["followup_hours"], interval["outcome"], interval["units"], interval["strategies"],
+        interval["sides"], Fraction(interval["confidence_level"])) != (
+        24, "mean hemoglobin", "g/dL", ["liberal", "restrictive"], 2, Fraction("0.95")
+    ):
+        raise ValueError("The closing estimand or confidence level differs from the 24-hour transfusion example.")
+    if ((estimate, rise) != (0, 1) or wide != (Fraction("-1.2"), Fraction("1.2"))
+            or narrow != (Fraction("-.85"), Fraction(".85"))
+            or not wide[0] < narrow[0] < estimate < narrow[1] < rise <= wide[1]):
+        raise ValueError("The closing intervals must contain zero and exclude the prespecified rise only after adjustment.")
+    # The intervals are illustrative. Their endpoints only license conclusions about values inside each interval.
+    return {"outcome": interval["outcome"], "followup_hours": interval["followup_hours"],
+            "strategies": interval["strategies"], "units": interval["units"], "sides": interval["sides"],
+            "confidence_level": interval["confidence_level"], "estimate": float(estimate),
+            "prespecified_rise": float(rise), "unadjusted": list(map(float, wide)), "adjusted": list(map(float, narrow)),
+            "rise_in_unadjusted_interval": wide[0] <= rise <= wide[1],
+            "rise_in_adjusted_interval": narrow[0] <= rise <= narrow[1],
+            "adjusted_contains_zero": narrow[0] <= 0 <= narrow[1],
+            "adjusted_contains_lower_values": narrow[0] < 0,
+            "adjusted_contains_smaller_rises": 0 < narrow[1] < rise}
+
+
+def clinical_arithmetic(*, archived=False):
+    source = "evidence/intuition-first/illustrations.json" if archived else "data/illustrations.json"
+    illustrations = build.read_json(build.ROOT / source)
     example = illustrations["mortality_example"]
     individual = {p["presentation"]: 100 * Fraction(p["usual_care_risk"])
                   for p in example["illustrative_forecasts"]}
@@ -213,6 +286,7 @@ def clinical_arithmetic():
     forecast_gap, observed_gap = forecast[0] - forecast[1], observed[0] - observed[1]
     adjusted = observed_gap - forecast_gap
     if (individual != {"Single-organ failure": 10, "Frailty and multiorgan failure": 70}
+            or example["window_days"] != 28 or forecast != [35, 30] or observed != [29, 30]
             or (forecast_gap, observed_gap, adjusted) != (5, -1, -6)):
         raise ValueError("The illustrative patients or trial risk differences differ from the clinical example.")
     design = illustrations["efficiency_examples"]
@@ -225,25 +299,38 @@ def clinical_arithmetic():
     unadjusted_n = adjusted_n / residual_fraction
     if (adjusted_n, unadjusted_n) != (1000, 2000):
         raise ValueError("The sample sizes for equal precision differ from the illustrative design.")
-    interval = illustrations["mortality_intervals"]
-    zero = Fraction(interval["estimate"])
-    thresholds = tuple(map(Fraction, interval["thresholds"]))
-    wide = tuple(map(Fraction, interval["unadjusted"]))
-    narrow = tuple(map(Fraction, interval["adjusted"]))
-    if (Fraction(interval["confidence_level"]) != Fraction("0.95") or zero != 0
-            or thresholds != (-5, 5) or wide != (-6, 6)
-            or narrow != (Fraction("-4.2"), Fraction("4.2"))
-            or not wide[0] < thresholds[0] < narrow[0] < zero < narrow[1] < thresholds[1] < wide[1]):
-        raise ValueError("The closing intervals must straddle zero and cross the thresholds as illustrated.")
-    return {"individual_usual_care_risk_percent": {label: int(p) for label, p in individual.items()},
-            "risk_difference_pp": {"forecast": int(forecast_gap), "observed": int(observed_gap),
-                                   "adjusted": int(adjusted)},
-            "closing_intervals": {"central_estimate": int(zero), "important_thresholds": list(map(int, thresholds)),
-                                  "unadjusted": list(map(int, wide)), "adjusted": list(map(float, narrow)),
-                                  "confidence_level": interval["confidence_level"]},
-            "equal_precision_example": {"within_arm_variance_explained": str(r_squared),
-                                        "remaining_variance_fraction": str(residual_fraction),
-                                        "adjusted_n": adjusted_n, "unadjusted_n": int(unadjusted_n)}}
+    result = {"individual_usual_care_risk_percent": {label: int(p) for label, p in individual.items()},
+              "risk_difference_pp": {"forecast": int(forecast_gap), "observed": int(observed_gap), "adjusted": int(adjusted)},
+              "closing_intervals": (archived_mortality_intervals(illustrations["mortality_intervals"]) if archived
+                                    else hemoglobin_interval_oracle(illustrations["hemoglobin_intervals"])),
+              "equal_precision_example": {"within_arm_variance_explained": str(r_squared),
+                                          "remaining_variance_fraction": str(residual_fraction),
+                                          "adjusted_n": adjusted_n, "unadjusted_n": int(unadjusted_n)}}
+    if not archived:
+        # Both strategies start from the same total N before adding patients to the unadjusted trial.
+        settings = {}
+        available = {Fraction(x) for x in design["r_squared"]}
+        examples = {example.r_squared: example for example in efficiency_examples()}
+        for explained, expected_n in ((r_squared, 2000), (Fraction(3, 4), 4000)):
+            if explained not in available:
+                raise ValueError(f"The equal-precision fixture is missing R squared = {explained}.")
+            remaining_variance = 1 - explained
+            se_ratio = math.sqrt(remaining_variance)
+            unadjusted_n = adjusted_n / remaining_variance
+            if (unadjusted_n != expected_n or Fraction(1, expected_n) != remaining_variance / adjusted_n
+                    or (explained == Fraction(3, 4) and se_ratio != 0.5)):
+                raise ValueError(f"The equal-precision calculation differs at R squared = {explained}.")
+            shown = examples[explained]
+            if (shown.adjusted_n != adjusted_n or shown.unadjusted_se_at(adjusted_n) != 1
+                    or shown.size_ratio * shown.adjusted_n != expected_n or not math.isclose(shown.se_ratio, se_ratio)
+                    or not math.isclose(shown.unadjusted_se_at(expected_n), se_ratio)):
+                raise ValueError(f"The enrollment and standard-error calculations in the picture differ at R squared = {explained}.")
+            settings[str(explained)] = {"remaining_variance_fraction": str(remaining_variance),
+                                        "same_n_standard_error_ratio": se_ratio,
+                                        "unadjusted_n_for_same_precision": int(unadjusted_n)}
+        result["sample_size_comparison"] = {"adjusted_start_n": adjusted_n, "unadjusted_start_n": adjusted_n,
+                                            "starting_unadjusted_se_relative_to_reference": 1, "settings": settings}
+    return result
 
 
 def arithmetic():
@@ -281,12 +368,18 @@ def arithmetic():
         "means": [int(v) for v in means], "variances": [str(v) for v in variances],
         "standard_deviations": [math.sqrt(v) for v in variances], "worse": worse,
     }
+    retained = build.OUT / build.INPUTS
     index = build.OUT / "chapters.json"
-    edition_rows = (build.read_json(index) if index.is_file() else
-                    [{"chapter": item["id"], "title": item["title"]} for item in build.manifest()])
-    if build.archived_edition(edition_rows) is None:
+    if (retained / "chapters.json").is_file():
+        edition_rows = [{"chapter": item["id"], "title": item["title"]} for item in build.manifest(retained)]
+    elif index.is_file():
+        edition_rows = build.read_json(index)
+    else:
+        edition_rows = [{"chapter": item["id"], "title": item["title"]} for item in build.manifest()]
+    edition = build.archived_edition(edition_rows)
+    if edition in (None, 5):
         report.update(residual_and_error_oracle(patients, rows))
-        report["clinical_examples"] = clinical_arithmetic()
+        report["clinical_examples"] = clinical_arithmetic(archived=edition == 5)
     build.write_json(REVIEW / "statistical-oracle.json", report)
 
 
@@ -313,23 +406,39 @@ def release_chapters():
         yield chapter, start, timing, inputs
 
 
+def check_reveal_coverage(chapter, selected, marks, *, complete):
+    names = [name for name, _, _ in selected]
+    if len(set(names)) != len(names) or len({m["name"] for m in marks}) != len(marks):
+        raise ValueError(f"Chapter {chapter} has a duplicate reveal mark or cue mapping.")
+    wanted, rendered = set(names), {m["name"] for m in marks}
+    if missing := wanted - rendered:
+        raise ValueError(f"Chapter {chapter} did not render {sorted(missing)}.")
+    if complete and (extra := rendered - wanted):
+        raise ValueError(f"Chapter {chapter} has rendered marks without cue mappings: {sorted(extra)}.")
+
+
 def reveals():
     rows = []
     chapters = list(release_chapters())
     previous = build.archived_edition([timing for _, _, timing, _ in chapters])
-    reveal_map = {6: SIX_CHAPTER_REVEALS, 7: SEVEN_CHAPTER_REVEALS}.get(previous, REVEALS)
+    reveal_map = {5: INTUITION_FIRST_REVEALS, 6: SIX_CHAPTER_REVEALS, 7: SEVEN_CHAPTER_REVEALS}.get(previous, REVEALS)
+    if tuple(reveal_map) != tuple(chapter for chapter, _, _, _ in chapters):
+        raise ValueError("The reveal map does not cover the installed chapters in order.")
+    frame_zero = {("01", "observed-followup")}
+    if previous is None:
+        frame_zero.update({("01", "precision-purpose"), ("02", "bias-question"), ("03", "precision-question")})
     for chapter, start, timing, inputs in chapters:
         marks = build.read_json(inputs / "marks" / f"{chapter}-1080p.json")
+        # The original seven-chapter review sampled only selected transitions.
+        check_reveal_coverage(chapter, reveal_map[chapter], marks, complete=previous != 7)
         mark_times = {entry["name"]: entry["time"] for entry in marks}
-        if len(mark_times) != len(marks):
-            raise ValueError(f"Chapter {chapter} repeated a reveal mark.")
         cues = {beat["id"]: beat["cues"] for beat in timing["beats"]}
         by_frame = {}
         for name, beat, i in reveal_map[chapter]:
             when, cue = mark_times[name], cues[beat][i]
-            if chapter == "01" and name == "observed-followup":
+            if (chapter, name) in frame_zero:
                 if when != 0:
-                    raise ValueError("The observed follow-up must be present on frame zero.")
+                    raise ValueError(f"Chapter {chapter} must show {name} on its first frame.")
                 desired = 0
             elif chapter == "01" and name in ("opening-unadjusted", "opening-adjusted"):
                 # Both figures are deliberately visible together before their separate spoken cues.
@@ -437,7 +546,7 @@ def playback():
 def prototype():
     source = [{"chapter": item["id"], "title": item["title"]} for item in build.manifest()]
     previous = build.archived_edition(source)
-    count, stem = (4, "first-four") if previous else (3, "first-three")
+    count, stem = (4, "first-four") if previous in (6, 7) else (3, "first-three")
     chapters = build.CHAPTERS[:count]
     receipts = [build.timing(chapter) for chapter in chapters]
     frame_count = sum(row["frames"] for row in receipts)

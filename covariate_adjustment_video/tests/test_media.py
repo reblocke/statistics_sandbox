@@ -172,7 +172,7 @@ class DeliveryVerificationTests(unittest.TestCase):
         raw = build.raw_video("01", "final")
         raw.parent.mkdir(parents=True)
         build.run(["ffmpeg", "-nostdin", "-v", "error", "-f", "lavfi", "-i",
-                   "color=c=#101820:s=854x480:r=30:d=8", "-c:v", "libx264", raw])
+                   "color=c=#101820:s=854x480:r=30:d=10.5", "-c:v", "libx264", raw])
         # The small encoded fixture takes the place of Manim's output.
         self.source = patch.object(build, "render_source", side_effect=lambda chapter, quality:
                                    build.file_sha256(build.BUILD / "timing" / f"{chapter}.json"))
@@ -182,7 +182,8 @@ class DeliveryVerificationTests(unittest.TestCase):
 
     def prepare_chapter(self, title):
         chapter = {"id": "01", "scene": "CA01", "title": title}
-        groups = [("followup", ["Follow-up."]), ("baseline", ["Baseline."]), ("treated", ["First group."]),
+        groups = [("followup", ["Precision."]), ("baseline", ["Baseline."]), ("distance", ["One patient.", "Adjustment."]),
+                  ("treated", ["First group."]),
                   ("control", ["Second group.", "Group means."]), ("adjusted", ["Difference."])]
         build.write_json(build.ROOT / "chapters.json", [chapter])
         build.write_json(build.ROOT / "narration/01.json", {"title": title, "beats": [
@@ -192,7 +193,7 @@ class DeliveryVerificationTests(unittest.TestCase):
             build.write_text(build.ROOT / name, f"{name} for {title}.")
         wav = build.BUILD / "audio/01.wav"
         voiced = voiced_signal(1.0)
-        build.write_wave(wav, build.silence(0.15) + build.silence(0.25).join([voiced] * 6) + build.silence(0.6))
+        build.write_wave(wav, build.silence(0.15) + build.silence(0.25).join([voiced] * 8) + build.silence(0.6))
         beats = []
         next_onset = 0.15
         for key, texts in groups:
@@ -204,19 +205,20 @@ class DeliveryVerificationTests(unittest.TestCase):
                 next_onset += 1.25
             beats.append({"id": key, "start": beat_start, "end": next_onset, "cues": cues})
         beats[0]["start"] = 0.0
-        beats[-1]["end"] = 8.0
-        receipt = {"title": title, "chapter": "01", "duration": 8.0, "frames": 240,
+        beats[-1]["end"] = 10.5
+        receipt = {"title": title, "chapter": "01", "duration": 10.5, "frames": 315,
                    "backend": "test tone", "wav_sha256": build.file_sha256(wav), "beats": beats}
         build.write_json(build.BUILD / "timing/01.json", receipt)
         raw = build.raw_video("01", "final")
         marks = build.render_marks("01", "final")
-        times = [("observed-followup", 0), ("baseline-and-followup", 1.55), ("treated-recentered", 2.8),
-                 ("control-recentered", 4.05), ("both-arms-recentered", 4.05), ("residual-arm-means", 5.3),
-                 ("adjusted-contrast", 6.55)]
+        times = [("observed-followup", 0), ("precision-purpose", 0), ("baseline-and-followup", 1.55),
+                 ("covariate-adjustment-named", 4.05), ("treated-recentered", 5.3),
+                 ("control-recentered", 6.55), ("both-arms-recentered", 6.55), ("residual-arm-means", 7.8),
+                 ("adjusted-contrast", 9.05)]
         build.write_json(marks, [{"name": name, "time": when} for name, when in times])
         build.write_json(raw.with_suffix(".json"), {"source": build.render_source("01", "final"),
                          "video_sha256": build.file_sha256(raw), "marks_sha256": build.file_sha256(marks),
-                         "frames": 240, "manim_frames": 240})
+                         "frames": 315, "manim_frames": 315})
 
     def install(self, *, decode=False):
         with redirect_stdout(StringIO()):
@@ -231,8 +233,8 @@ class DeliveryVerificationTests(unittest.TestCase):
         with redirect_stdout(StringIO()):
             build.verify(decode=True)
         report = build.read_json(build.OUT / "verification.json")
-        self.assertEqual(report["burned_caption_scan"]["frames_scanned"], 240)
-        self.assertEqual(report["burned_caption_scan"]["cues_checked"], 6)
+        self.assertEqual(report["burned_caption_scan"]["frames_scanned"], 315)
+        self.assertEqual(report["burned_caption_scan"]["cues_checked"], 8)
         manifest = build.OUT / "SHA256SUMS"
         checksums = manifest.read_bytes()
         self.assertEqual(len(checksums.splitlines()), 10)
@@ -280,11 +282,11 @@ class DeliveryVerificationTests(unittest.TestCase):
             self.assertNotEqual(old[path.relative_to(build.OUT)], new[path.relative_to(build.OUT)])
         self.assertEqual((build.OUT / "local-notes.txt").read_text(), "Keep these notes.")
         editorial = build.read_json(build.OUT / "verification.json")["editorial_timing"]
-        self.assertEqual(editorial["runtime_seconds"], 8.0)
+        self.assertEqual(editorial["runtime_seconds"], 10.5)
         sequence = editorial["opening_sequence"]
         self.assertEqual(sequence["observed-followup"]["reveal_seconds"], 0)
         self.assertEqual(sequence["adjusted-contrast"], {
-            "speech_start_seconds": 6.4, "speech_end_seconds": 7.4, "reveal_seconds": 6.55,
+            "speech_start_seconds": 8.9, "speech_end_seconds": 9.9, "reveal_seconds": 9.05,
         })
 
     def test_standalone_verification_detects_missing_or_edited_companions(self):

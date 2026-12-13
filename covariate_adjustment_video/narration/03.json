@@ -1,12 +1,18 @@
 {
-  "title": "Where does the error come from?",
+  "title": "If the average stays right, what gets more precise?",
   "beats": [
+    {
+      "id": "precision",
+      "cues": [
+        "If the average stays right, what gets more precise?"
+      ]
+    },
     {
       "id": "world",
       "cues": [
-        "For each invented patient, we can fill in both possible outcomes.",
-        "For all four, transfusion raises hemoglobin by one gram per deciliter.",
-        "In a real trial, we observe only the outcome under each patient's assignment."
+        "We know both outcomes for each invented patient.",
+        "Transfusion adds one gram per deciliter in all four.",
+        "In a real trial, we see only the outcome under the assigned treatment."
       ],
       "hold": 0.78
     },
@@ -46,8 +52,8 @@
     {
       "id": "again",
       "cues": [
-        "Return to one subtraction, and the dots draw back together.",
-        "Precision depends on how closely the correction tracks the original error."
+        "Subtract once, and the dots draw together.",
+        "Precision depends on how well the correction tracks the error."
       ],
       "hold": 0.85
     }

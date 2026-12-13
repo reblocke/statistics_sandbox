@@ -14,6 +14,7 @@ from scripts import build, replay_review
 class EditorialTimingTests(unittest.TestCase):
     def receipts(self, *, total_frames=300 * build.FPS):
         voice = [("followup", [(0.12, 4)]), ("baseline", [(13, 15.3)]),
+                 ("distance", [(16, 17), (17.5, 19)]),
                  ("treated", [(20, 24)]), ("control", [(30, 33), (36, 38)]), ("adjusted", [(53, 55)])]
         beats = []
         for name, intervals in voice:
@@ -26,7 +27,8 @@ class EditorialTimingTests(unittest.TestCase):
         return [opening, *middle, last]
 
     def marks(self, **overrides):
-        values = {"observed-followup": 0.0, "baseline-and-followup": 15, "treated-recentered": 21,
+        values = {"observed-followup": 0.0, "precision-purpose": 0.0, "baseline-and-followup": 15,
+                  "covariate-adjustment-named": 18, "treated-recentered": 21,
                   "control-recentered": 31, "both-arms-recentered": 31, "residual-arm-means": 37,
                   "adjusted-contrast": 55}
         return [{"name": name, "time": overrides.get(name, time)} for name, time in values.items()]
@@ -48,7 +50,7 @@ class EditorialTimingTests(unittest.TestCase):
     def test_deadlines_reject_the_first_late_frame_or_sample(self):
         with self.assertRaisesRegex(ValueError, "5:00"):
             build.check_editorial_timing(self.receipts(total_frames=300 * build.FPS + 1))
-        for name in ("observed-followup", "baseline-and-followup", "adjusted-contrast"):
+        for name in ("observed-followup", "precision-purpose", "baseline-and-followup", "adjusted-contrast"):
             marks = self.marks()
             row = next(row for row in marks if row["name"] == name)
             row["time"] += 1 / build.FPS
@@ -105,6 +107,19 @@ class EditorialTimingTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "requires 5 chapters"):
             build.check_editorial_timing(self.receipts()[:-1], self.marks())
 
+    def test_only_the_published_five_chapter_manifest_gets_the_earlier_opening(self):
+        receipts = self.receipts()
+        for receipt, row in zip(receipts, build.archived_chapter_index(5), strict=True):
+            receipt["title"] = row["title"]
+        marks = [mark for mark in self.marks() if mark["name"] not in ("precision-purpose", "covariate-adjustment-named")]
+        self.assertEqual(build.archived_edition(receipts), 5)
+        self.assertEqual(tuple(build.check_editorial_timing(receipts, marks)["opening_sequence"]),
+                         tuple(n for n, _, _ in build.INTUITION_FIRST_OPENING))
+        receipts[1]["title"] += " Changed"
+        self.assertIsNone(build.archived_edition(receipts))
+        with self.assertRaisesRegex(ValueError, "precision-purpose"):
+            build.check_editorial_timing(receipts, marks)
+
     def test_archived_editions_keep_their_own_limits_and_report_shape(self):
         for count in (6, 7):
             receipts = [{"chapter": r["chapter"], "title": r["title"], "frames": 60 * build.FPS}
@@ -131,6 +146,25 @@ class EditorialTimingTests(unittest.TestCase):
 
 
 class RevealReplayTests(unittest.TestCase):
+    def test_changed_estimand_or_inclusive_endpoint_invalidates_the_interval_example(self):
+        interval = build.read_json(build.ROOT / "data/illustrations.json")["hemoglobin_intervals"]
+        for change in ({"followup_hours": 28}, {"strategies": ["restrictive", "liberal"]},
+                       {"sides": 1}, {"adjusted": ["-0.85", "1.00"]},
+                       {"unadjusted": ["-1.20", "0.99"]}, {"adjusted": ["0.01", "0.85"]}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                replay_review.hemoglobin_interval_oracle({**interval, **change})
+
+    def test_missing_unmapped_and_duplicate_rendered_marks_fail_coverage(self):
+        selected = [("signpost", "first", 0)]
+        marks = [{"name": "signpost", "time": 0}]
+        extra = {"name": "unmapped", "time": 1}
+        replay_review.check_reveal_coverage("01", selected, marks, complete=True)
+        for mapping, rendered in ((selected, []), (selected, [*marks, extra]),
+                                  (selected * 2, marks), (selected, marks * 2)):
+            with self.subTest(mapping=mapping, rendered=rendered), self.assertRaises(ValueError):
+                replay_review.check_reveal_coverage("01", mapping, rendered, complete=True)
+        replay_review.check_reveal_coverage("01", selected, [*marks, extra], complete=False)
+
     def test_each_selected_five_chapter_reveal_has_its_authored_cue(self):
         self.assertEqual(tuple(replay_review.REVEALS), build.CHAPTERS)
         for chapter, selected in replay_review.REVEALS.items():
@@ -141,7 +175,7 @@ class RevealReplayTests(unittest.TestCase):
                 with self.subTest(chapter=chapter, reveal=name):
                     self.assertTrue(beats[beat][index])
 
-    def test_arithmetic_replays_the_two_editions_and_the_signed_components_of_the_new_film(self):
+    def test_arithmetic_replays_three_archives_and_the_active_signed_components(self):
         with TemporaryDirectory() as path:
             review = Path(path) / "review"
             out = Path(path) / "deliverables"
@@ -151,6 +185,16 @@ class RevealReplayTests(unittest.TestCase):
                     replay_review.arithmetic()
                     expected = build.ROOT / "evidence" / edition / "statistical-oracle.json"
                     self.assertEqual(build.read_json(review / "statistical-oracle.json"), build.read_json(expected))
+                # Two five-chapter films have different closing endpoints. A retained manifest takes precedence.
+                retained = out / build.INPUTS / "chapters.json"
+                build.write_json(retained, [{"id": row["chapter"], "title": row["title"], "scene": "CA" + row["chapter"]}
+                                            for row in build.archived_chapter_index(5)])
+                build.write_json(out / "chapters.json", [{"chapter": row["id"], "title": row["title"]}
+                                                        for row in build.manifest()])
+                replay_review.arithmetic()
+                self.assertEqual(build.read_json(review / "statistical-oracle.json"),
+                                 build.read_json(build.ROOT / "evidence/intuition-first/statistical-oracle.json"))
+                retained.unlink()
                 (out / "chapters.json").unlink()
                 replay_review.arithmetic()
             report = build.read_json(review / "statistical-oracle.json")
@@ -181,6 +225,23 @@ class RevealReplayTests(unittest.TestCase):
             "adjusted_n": 1000, "unadjusted_n": 2000,
         })
         self.assertEqual(report["clinical_examples"]["risk_difference_pp"], {"forecast": 5, "observed": -1, "adjusted": -6})
+        sizes = report["clinical_examples"]["sample_size_comparison"]
+        self.assertEqual((sizes["adjusted_start_n"], sizes["unadjusted_start_n"]), (1000, 1000))
+        for key, remaining, se, matched_n in (("1/2", "1/2", 2**-0.5, 2000), ("3/4", "1/4", 0.5, 4000)):
+            actual = sizes["settings"][key]
+            self.assertEqual((actual["remaining_variance_fraction"], actual["unadjusted_n_for_same_precision"]),
+                             (remaining, matched_n))
+            self.assertAlmostEqual(actual["same_n_standard_error_ratio"], se)
+        intervals = report["clinical_examples"]["closing_intervals"]
+        self.assertEqual((intervals["outcome"], intervals["strategies"], intervals["followup_hours"],
+                          intervals["confidence_level"], intervals["sides"], intervals["units"]),
+                         ("mean hemoglobin", ["liberal", "restrictive"], 24, "0.95", 2, "g/dL"))
+        self.assertEqual((intervals["estimate"], intervals["prespecified_rise"],
+                          intervals["unadjusted"], intervals["adjusted"]), (0, 1, [-1.2, 1.2], [-0.85, 0.85]))
+        self.assertTrue(intervals["rise_in_unadjusted_interval"])
+        self.assertFalse(intervals["rise_in_adjusted_interval"])
+        self.assertTrue(all(intervals[k] for k in ("adjusted_contains_zero", "adjusted_contains_lower_values",
+                                                    "adjusted_contains_smaller_rises")))
 
     def test_original_film_without_retained_inputs_uses_its_seven_chapters(self):
         archived = build.archived_chapter_index(7)

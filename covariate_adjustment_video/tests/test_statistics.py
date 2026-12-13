@@ -3,7 +3,7 @@
 from collections import Counter
 from dataclasses import replace
 from fractions import Fraction as F
-from math import comb
+from math import comb, sqrt
 import unittest
 
 from covariate_adjustment.statistics import (
@@ -15,7 +15,7 @@ from covariate_adjustment.statistics import (
     evaluate,
     mean,
     mortality_example,
-    mortality_intervals,
+    hemoglobin_intervals,
     oracle_coefficient,
     pair_allocations,
     repeated_example,
@@ -227,25 +227,41 @@ class SupportingCases(unittest.TestCase):
         self.assertLess(example.observed[0] - example.predicted[0], 0)
 
     def test_relative_variance_standard_error_and_sample_size(self):
-        zero, quarter, half = efficiency_examples()
-        self.assertEqual((zero.r_squared, quarter.r_squared, half.r_squared), (0, F(1, 4), F(1, 2)))
-        self.assertEqual((zero.variance_ratio, quarter.variance_ratio, half.variance_ratio), (1, F(3, 4), F(1, 2)))
-        for row, expected in zip((zero, quarter, half), (1, 0.8660254038, 0.7071067812), strict=True):
-            self.assertAlmostEqual(row.se_ratio, expected, places=9)
-        self.assertAlmostEqual(100 * (1 - half.se_ratio), 29.2893, places=4)
-        self.assertEqual((half.adjusted_n, half.adjusted_n * half.size_ratio), (1000, 2000))
+        cases = efficiency_examples()
+        self.assertEqual([row.r_squared for row in cases], [0, F(1, 4), F(1, 2), F(3, 4)])
+        expected = ((1, 1.0), (F(3, 4), 0.8660254038),
+                    (F(1, 2), 0.7071067812), (F(1, 4), 0.5))
+        for row, (var_ratio, se_ratio) in zip(cases, expected, strict=True):
+            self.assertEqual(row.variance_ratio, var_ratio)
+            self.assertAlmostEqual(row.se_ratio, se_ratio, places=9)
+            self.assertEqual(row.adjusted_n, 1000)
+        half, three_quarters = cases[2:]
+        for row, matched in ((half, 2000), (three_quarters, 4000)):
+            self.assertEqual(row.adjusted_n * row.size_ratio, matched)
+            self.assertAlmostEqual(row.unadjusted_se_at(matched), row.se_ratio)
 
-    def test_null_centered_intervals_and_clinically_important_regions(self):
-        example = mortality_intervals()
-        self.assertEqual(example.estimate, 0)
-        self.assertEqual(example.thresholds, (-5, 5))
-        self.assertEqual(example.unadjusted, (-6, 6))
-        self.assertEqual(example.adjusted, (F("-4.2"), F("4.2")))
-        self.assertEqual(example.confidence_level, F("0.95"))
-        for interval in (example.unadjusted, example.adjusted):
-            self.assertEqual(sum(interval) / 2, example.estimate)
-        self.assertTrue(example.unadjusted[0] < example.thresholds[0] < example.adjusted[0] < 0)
-        self.assertTrue(example.unadjusted[1] > example.thresholds[1] > example.adjusted[1] > 0)
+        # Each arm supplies a mean with variance sigma squared / (N/2).
+        # The variance of their difference is the sum of those two variances.
+        sigma2 = F(9, 4)
+        ref_se = sqrt(2 * sigma2 / 500)
+        for n in (1000, 1250, 1500, 1750, 2000, 4000):
+            expected = sqrt(2 * sigma2 / (n // 2)) / ref_se
+            self.assertAlmostEqual(half.unadjusted_se_at(n), expected)
+
+    def test_hemoglobin_intervals_and_prespecified_rise(self):
+        case = hemoglobin_intervals()
+        self.assertEqual(case.strategies, ("liberal", "restrictive"))
+        self.assertEqual((case.outcome, case.followup_hours, case.units), ("mean hemoglobin", 24, "g/dL"))
+        self.assertEqual((case.sides, case.confidence_level), (2, F("0.95")))
+        self.assertEqual((case.estimate, case.prespecified_rise), (0, 1))
+        self.assertEqual(case.unadjusted, (F("-1.20"), F("+1.20")))
+        self.assertEqual(case.adjusted, (F("-0.85"), F("+0.85")))
+        for low, high in (case.unadjusted, case.adjusted):
+            self.assertEqual((low + high) / 2, case.estimate)
+            for smaller_effect in (F("-0.50"), 0, F("+0.50")):
+                self.assertTrue(low <= smaller_effect <= high)
+        self.assertTrue(case.unadjusted[0] <= case.prespecified_rise <= case.unadjusted[1])
+        self.assertLess(case.adjusted[1], case.prespecified_rise)
 
 
 if __name__ == "__main__":

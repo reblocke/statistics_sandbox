@@ -14,6 +14,7 @@ from covariate_adjustment.style import (
 UNITS_PER_G_DL = 1.90
 RESIDUAL_ZERO = 3.28
 ROW_HEIGHTS = (1.71, 0.93, -0.10, -0.88)
+WORKED_EXAMPLE = "Worked example · Transfusion · Hemoglobin (g/dL)"
 
 
 def absolute_x(value):
@@ -33,10 +34,12 @@ def forecast_point(x, y):
             .rotate(PI / 4).set_fill(BG, opacity=1).move_to(p(x, y)))
 
 
-def context():
-    return VGroup(label("Hypothetical randomized trial   /   Hemoglobin (g/dL)",
-                        LEFT_EDGE, 3.48, 31, MUTED, align="left"),
-                  line(LEFT_EDGE, 3.13, RIGHT_EDGE, 3.13),
+def context_label(words):
+    return label(words, LEFT_EDGE, 3.48, 31, MUTED, align="left")
+
+
+def panel_dividers():
+    return VGroup(line(LEFT_EDGE, 3.13, RIGHT_EDGE, 3.13),
                   line(0.12, 2.82, 0.12, -1.79))
 
 
@@ -87,7 +90,7 @@ class Measurements:
         # Endpoints remain on top when the connecting segment is very short.
         scene.bring_to_front(*self.outcomes.values(), *self.starts.values())
 
-    def translate(self, scene, keys, duration):
+    def translate(self, scene, keys, duration, *alongside):
         copies, labels, movements = [], [], []
         for key in keys:
             person = next(person for person in self.people if person.id == key)
@@ -102,7 +105,7 @@ class Measurements:
                                 32, TREATMENT if key in self.row.treated else RAW,
                                 align="left" if side == 1 else "right"))
         scene.add(*copies)
-        scene.play(*movements, run_time=duration)
+        scene.play(*movements, *alongside, run_time=duration)
         scene.show(*labels, duration=0.23)
 
 
@@ -119,19 +122,24 @@ class ClinicalIntuition(NarratedScene):
     def chapter(self):
         panel = Measurements()
         row = panel.row
-        self.add(context(), panel.observed(), panel.follow_heading)
+        context = context_label(WORKED_EXAMPLE)
+        self.add(context, panel_dividers(), panel.observed(), panel.follow_heading)
         table = VGroup(label("Arm means", 0.56, 2.74, 36, INK, align="left", bold=True),
                        label("■  Transfusion", 0.55, 1.43, 27, TREATMENT, align="left"),
                        label("●  Usual care", 0.55, 0.57, 27, CONTROL, align="left"),
                        line(0.57, 0.01, 6.14, 0.01),
                        label("Difference", 0.55, -0.64, 31, MUTED, align="left"))
         observed = mean_column(5.57, "Follow-up", row.outcome_means, row.u, RAW)
-        question = label("Did transfusion raise hemoglobin?", 0, -2.04, 36, INK, bold=True)
+        question = label(self.timeline["title"], 0, -2.04, 33, INK, bold=True)
         self.add(table, observed, question)
+        self.mark("precision-purpose")
         self.mark("observed-followup")
 
+        self.at("followup", 3)
+        bedside = label("Where did they start?", 0, -2.04, 36, INK, bold=True)
+        self.swap(question, bedside, duration=0.35)
         self.at("baseline", offset=-0.37)
-        self.play(FadeOut(question), run_time=0.34)
+        self.play(FadeOut(bedside), run_time=0.34)
         self.at("baseline")
         panel.show_baseline(self)
         baseline = mean_column(3.78, "Baseline", row.score_means, row.d, FORECAST)
@@ -156,7 +164,11 @@ class ClinicalIntuition(NarratedScene):
                   FadeIn(axis), FadeIn(zero_line), FadeIn(row_names), FadeIn(heading), FadeIn(raw),
                   run_time=0.52)
         self.at("distance", 1)
+        method = context_label("Covariate adjustment · Transfusion · Hemoglobin (g/dL)")
+        self.remove(context)
+        self.add(method)
         panel.translate(self, row.treated[:1], 1.00)
+        self.mark("covariate-adjustment-named")
         self.mark("first-patient-recentered")
 
         tr_mean, ctrl_mean = row.residual_means
@@ -200,12 +212,14 @@ class FixedForecasts(NarratedScene):
         panel = Measurements()
         pairs = pair_allocations(enumerate_assignments(panel.people))
         first, reverse = pairs[0]
-        self.add(context(), panel.observed(), panel.combined_heading, *panel.paths.values(),
+        context = context_label(self.timeline["title"])
+        self.add(context, panel_dividers(), panel.observed(), panel.combined_heading, *panel.paths.values(),
                  *panel.starts.values(), panel.baseline_labels)
         self.bring_to_front(*panel.outcomes.values(), *panel.starts.values())
         gap_heading = label("Forecast gap", 0.55, 2.74, 36, INK, align="left", bold=True)
         self.add(gap_heading)
-        self.at("fixed")
+        self.mark("bias-question")
+        self.at("fixed", 1)
         fixed = label("Fixed forecasts", LEFT_EDGE, 2.74, 34, FORECAST, align="left", bold=True)
         self.play(FadeOut(panel.combined_heading), FadeIn(fixed), FadeOut(panel.outcome_labels),
                   *(FadeOut(m) for m in (*panel.outcomes.values(), *panel.paths.values())), run_time=0.60)

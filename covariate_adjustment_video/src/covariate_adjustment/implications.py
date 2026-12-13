@@ -1,13 +1,14 @@
 """Clinical trial planning, a baseline mortality forecast and the closing inference."""
 
 from fractions import Fraction
+from functools import partial
 
-from manim import Create, FadeIn, FadeOut, Transform, VGroup
+from manim import Create, DecimalNumber, FadeIn, FadeOut, RIGHT, Text, Transform, UpdateFromAlphaFunc, VGroup
 
-from covariate_adjustment.statistics import efficiency_examples, mortality_example, mortality_intervals
+from covariate_adjustment.statistics import efficiency_examples, hemoglobin_intervals, mortality_example
 from covariate_adjustment.style import (
     ADJUSTED, BORDER, CONTROL, FORECAST, INK, LEFT_EDGE, MUTED, RAW, RIGHT_EDGE,
-    TREATMENT, TRUTH, DifferenceAxis, NarratedScene, arrow, fmt, label, line, marker,
+    TREATMENT, TRUTH, DifferenceAxis, NarratedScene, arrow, fmt, label, line, marker, p,
 )
 
 
@@ -16,59 +17,115 @@ def section(title):
                   line(LEFT_EDGE, 3.13, RIGHT_EDGE, 3.13))
 
 
+class PrecisionRow(VGroup):
+    """Enrollment and estimated-effect SE, measured on the same ruler in both rows."""
+
+    def __init__(self, axis, name, total_n, y, color, kind):
+        super().__init__()
+        self.axis, self.y = axis, y
+        digit = partial(Text, font="Arial")
+        self.enrollment = DecimalNumber(total_n, mob_class=digit, num_decimal_places=0,
+                                        font_size=32, edge_to_fix=RIGHT, color=color).move_to(p(-2.46, y))
+        self.se = DecimalNumber(1.0, mob_class=digit, num_decimal_places=2,
+                                font_size=32, edge_to_fix=RIGHT, color=color).move_to(p(5.83, y))
+        self.bar = line(axis.x(0), y, axis.x(1), y, color, 5)
+        self.end = marker(kind, axis.x(1), y, 0.088)
+        self.add(label(name, LEFT_EDGE, y, 32, color, align="left", bold=True),
+                 self.enrollment, self.se, self.bar, self.end)
+
+    def set_se(self, value):
+        x = self.axis.x(value)
+        self.bar.put_start_and_end_on(p(self.axis.x(0), self.y), p(x, self.y))
+        self.end.move_to(p(x, self.y))
+        self.se.set_value(value)
+
+
 class MortalityRisk(NarratedScene):
     number = "04"
 
     def chapter(self):
         example = next(e for e in efficiency_examples() if e.r_squared == Fraction(1, 2))
-        planning = section("Trial planning   /   Balanced continuous-outcome example")
-        variation = label("Variation in follow-up hemoglobin within each arm", 0, 2.42, 39, INK, bold=True)
-        left, right, y = -5.48, 5.48, 1.67
-        middle = left + float(example.r_squared) * (right - left)
-        total = line(left, y, right, y, CONTROL, 13)
-        self.add(planning, variation, total)
-        self.at("size", 1, offset=0.25)
-        explained = line(left, y, middle, y, FORECAST, 13)
-        split = line(middle, y - 0.16, middle, y + 0.16, INK, 2.8)
-        shares = VGroup(label(f"{fmt(example.r_squared * 100, 0)}% explained at baseline",
-                              (middle + left) / 2, 1.18, 32, FORECAST),
-                        label("Remaining variation", (middle + right) / 2, 1.18, 32, CONTROL))
-        self.grow(explained, duration=0.77)
-        self.show(split, shares)
+        planning = section(self.timeline["title"])
+        assumptions = VGroup(
+            label("Balanced randomization   ·   Continuous outcome   ·   Common additive effect",
+                  LEFT_EDGE, 2.76, 26, MUTED, align="left"),
+            label("Appropriately scaled baseline forecast", LEFT_EDGE, 2.25, 29,
+                  FORECAST, align="left"),
+        )
+        self.add(planning, assumptions)
+        self.at("size")
+        self.mark("planning-question")
+        axis = DifferenceAxis(0, 1, (0, 0.5, 1), -1.28, left=-0.74, right=4.70)
+        axis.add(label(f"Relative to unadjusted SE at N = {example.adjusted_n:,}",
+                       1.98, -2.04, 28, MUTED))
+        headings = VGroup(
+            label("Analysis", LEFT_EDGE, 0.84, 27, MUTED, align="left"),
+            label("Total N", -2.46, 0.84, 27, MUTED),
+            label("Standard error (SE) of the estimated effect", -0.74, 0.84, 26, MUTED, align="left"),
+            line(LEFT_EDGE, 0.54, RIGHT_EDGE, 0.54),
+        )
+        unadjusted = PrecisionRow(axis, "Unadjusted", example.adjusted_n, 0.09, RAW, "raw")
+        adjusted = PrecisionRow(axis, "Adjusted", example.adjusted_n, -0.63, ADJUSTED, "adjusted")
+        self.at("size", 1)
+        self.show(headings, axis, unadjusted, adjusted)
+        self.mark("both-trials-at-reference")
+
+        left, right, y = 0.62, 4.7, 1.55
+        explained_end = left + (right - left) * float(example.r_squared)
+        variance = VGroup(
+            label("Within-arm outcome variance explained", LEFT_EDGE, y, 26, MUTED, align="left"),
+            line(left, y, right, y, CONTROL, 9), line(left, y, explained_end, y, FORECAST, 9),
+            label(f"{fmt(100 * example.r_squared, 0)}%", 5.83, y, 32, FORECAST, bold=True),
+        )
+        self.at("variance")
+        self.show(variance)
         self.mark("half-within-arm-variance")
 
-        n_adjusted = example.adjusted_n
-        n_raw = int(n_adjusted * example.size_ratio)
-        x0, full_width = -2.80, 7.05
-        size_title = label("Enrollment for approximately equal precision", LEFT_EDGE, 0.36, 35,
-                           INK, align="left", bold=True)
-        yt, yb = -0.34, -1.04
-        def enrollment(name, size, height, color):
-            end = x0 + full_width * size / n_raw
-            return VGroup(label(name, LEFT_EDGE, height, 36, color, align="left"),
-                          line(x0, height, end, height, color, 11),
-                          label(f"{size:,}", end + 0.18, height, 37, color, align="left", bold=True))
+        self.at("precision")
+        variance_ratio = label(f"Effect-estimate variance ratio   {fmt(example.variance_ratio, 2)}",
+                               RIGHT_EDGE, 2.25, 25, INK, align="right")
+        se_ratio = label(f"SE ratio   √{fmt(example.variance_ratio, 2)} ≈ {fmt(example.se_ratio, 2)}",
+                         RIGHT_EDGE, 2.25, 25, ADJUSTED, align="right")
+        self.show(variance_ratio)
+        self.at("precision", 1)
+        self.swap(variance_ratio, se_ratio, duration=0.27)
+        self.play(UpdateFromAlphaFunc(adjusted, lambda row, a:
+                                     row.set_se(1 + a * (example.se_ratio - 1))), run_time=1.80)
+        target_x = axis.x(example.se_ratio)
+        target = line(target_x, axis.y + 0.07, target_x, 0.40, ADJUSTED, 2.2, dashed=True)
+        self.show(target, duration=0.22)
+        self.bring_to_front(adjusted, unadjusted)
+        self.mark("adjusted-standard-error-shrinks")
 
-        adjusted = enrollment("Adjusted", n_adjusted, yt, ADJUSTED)
-        unadjusted = enrollment("Unadjusted", n_raw, yb, RAW)
-        setting = label("Common additive effect and an appropriately scaled baseline forecast",
-                        0, -1.84, 30, MUTED)
-        self.at("size", 2)
-        self.show(size_title, setting)
-        self.play(FadeIn(adjusted[0]), Create(adjusted[1]), FadeIn(adjusted[2]), run_time=0.75)
-        self.at("size", 3, offset=0.28)
-        self.play(FadeIn(unadjusted[0]), Create(unadjusted[1]), FadeIn(unadjusted[2]), run_time=0.86)
+        start_n = example.adjusted_n
+        matched_n = int(start_n * example.size_ratio)
+
+        def enroll(row, progress):
+            # Equal allocation adds one patient per arm at each step.
+            n = start_n + 2 * round((matched_n - start_n) * progress / 2)
+            row.enrollment.set_value(n)
+            row.set_se(example.unadjusted_se_at(n))
+
+        self.at("enroll")
+        self.play(FadeOut(se_ratio), run_time=0.20)
+        self.play(UpdateFromAlphaFunc(unadjusted, enroll), run_time=1.50)
+        self.mark("unadjusted-enrollment-grows")
+        self.at("enroll", 1)
         self.mark("equal-precision-sample-sizes")
-        sizes = VGroup(planning, variation, total, explained, split, shares, size_title,
-                       setting, adjusted, unadjusted)
+        sizes = VGroup(planning, assumptions, axis, headings, unadjusted, adjusted, variance, target)
 
         case = mortality_example()
         self.at("prognosis")
         clinical = section("Separate hypothetical sepsis trial   /   Death by day 28")
-        risk_title = label("What is this patient’s risk under usual care?", 0, 2.33, 41, INK, bold=True)
+        risk_title = label("What could we use as a baseline forecast when the outcome is death?",
+                           0, 2.38, 30, INK, bold=True)
+        if risk_title.width > 12.60:
+            risk_title.scale_to_fit_width(12.60)
         self.swap(sizes, VGroup(clinical, risk_title))
+        self.mark("death-baseline-question")
         self.at("prognosis", 1)
-        fixed = label("Enrolling clinician’s forecast before randomization", 0, 1.66, 34, FORECAST)
+        fixed = label("Clinician or model before randomization   ·   Two illustrative patients",
+                      0, 1.66, 27, FORECAST)
         risk_axis = DifferenceAxis(0, 100, (0, 25, 50, 75, 100), -1.16, left=-0.96, right=5.50)
         risk_axis.add(label("Predicted 28-day mortality (%)", (risk_axis.left + risk_axis.right) / 2,
                             -1.99, 30, MUTED))
@@ -89,12 +146,9 @@ class MortalityRisk(NarratedScene):
             self.play(Create(profile[2]), FadeIn(profile[3:]), run_time=0.65)
             self.mark(("low-illustrative-risk", "high-illustrative-risk")[index])
             profiles.add(profile)
-        self.at("prognosis", 4)
-        model = label("Clinician or prediction model   ·   Two illustrative patients", 0, 1.66, 33, FORECAST)
-        self.swap(fixed, model)
 
         self.at("arms")
-        self.play(FadeOut(VGroup(risk_title, model, risk_axis, profiles)), run_time=0.32)
+        self.play(FadeOut(VGroup(risk_title, fixed, risk_axis, profiles)), run_time=0.32)
         headings = VGroup(
             label("Randomized cohort", LEFT_EDGE, 2.60, 37, INK, align="left", bold=True),
             label("Deaths per 100 patients", RIGHT_EDGE, 2.60, 29, MUTED, align="right"),
@@ -121,10 +175,12 @@ class MortalityRisk(NarratedScene):
             return VGroup(line(x, ax.y, x, yf, color, 2.6, dashed=kind == "forecast"),
                           marker(kind, x, yf, 0.09), label(name, outside, yf, 31, color, align=align))
         self.show(headings, forecast, ax)
-        self.show(endpoint("Forecast", xf, "forecast", FORECAST, "left"))
+        forecast_end = endpoint("Forecast", xf, "forecast", FORECAST, "left")
+        self.show(forecast_end)
         self.mark("forecast-risk-difference")
         self.at("arms", 1)
-        self.show(observed, endpoint("Observed", xo, "raw", RAW, "right"))
+        observed_end = endpoint("Observed", xo, "raw", RAW, "right")
+        self.show(observed, observed_end)
         self.mark("observed-risk-difference")
         self.at("correct", offset=0.24)
         change = arrow(xf, yf, xo, yf, ADJUSTED, 5.5)
@@ -135,87 +191,107 @@ class MortalityRisk(NarratedScene):
                         0, -0.12, 39, ADJUSTED, bold=True))
         self.mark("adjusted-risk-difference")
 
+        self.at("plan")
+        timing = label("Prespecify forecasts and analysis", LEFT_EDGE, -0.76, 29, FORECAST, align="left")
+        self.play(FadeOut(VGroup(ax, forecast_end, observed_end, change)), FadeIn(timing),
+                  run_time=0.46)
+        self.mark("prespecified-forecasts")
+        self.at("plan", 1)
+        self.show(label("Target the risk difference in all randomized patients",
+                        LEFT_EDGE, -1.32, 29, INK, align="left"))
+        self.mark("prespecified-marginal-risk")
+        self.at("plan", 2)
+        self.show(label("Use a confidence interval for this estimator and design",
+                        LEFT_EDGE, -1.88, 29, INK, align="left"))
+        self.mark("estimator-specific-interval")
+
 
 class ClinicalInterpretation(NarratedScene):
     number = "05"
 
     def chapter(self):
-        plan = section("Sepsis trial   /   Analysis plan")
-        self.add(plan)
-        rules = VGroup()
-        for index, (heading, detail) in enumerate((
-            ("Timing", "Fix the forecasts before assignment"),
-            ("Target contrast", "Risk difference in all randomized patients"),
-            ("Uncertainty", "Interval for this estimator and design"),
-        )):
-            self.at("plan", index)
-            y = 1.85 - index * 1.10
-            row = VGroup(label(heading, LEFT_EDGE, y, 31, FORECAST, align="left", bold=True),
-                         label(detail, -2.35, y, 32, INK, align="left"),
-                         line(LEFT_EDGE, y - 0.54, RIGHT_EDGE, y - 0.54))
-            self.show(row)
-            rules.add(row)
-            if index:
-                self.mark(("prespecified-marginal-risk", "estimator-specific-interval")[index - 1])
-
+        case = hemoglobin_intervals()
+        liberal, restrictive = case.strategies
+        trial = section(f"Separate hypothetical trial   /   {liberal.capitalize()} vs {restrictive} transfusion")
+        outcome = label(f"{case.outcome.capitalize()} at {case.followup_hours} hours",
+                        LEFT_EDGE, 2.72, 32, INK, align="left", bold=True)
+        confidence = label(f"Two-sided {fmt(case.confidence_level * 100, 0)}% confidence intervals",
+                           RIGHT_EDGE, 2.72, 27, MUTED, align="right")
+        self.add(trial, outcome, confidence)
         self.at("trial")
-        case = mortality_intervals()
-        trial = section(f"Separate hypothetical mortality trial   /   {fmt(case.confidence_level * 100, 0)}% confidence intervals")
-        self.swap(VGroup(plan, rules), trial)
-        ax = DifferenceAxis(-8, 8, (-8, -6, -4, -2, 0, 2, 4, 6, 8), -1.26, left=-4.27, right=6.09)
-        units = label("Treatment minus control (deaths per 100 patients)", 0, -1.97, 33, MUTED)
-        zero = ax.x(case.estimate)
-        raw_y, adjusted_y = 0.82, -0.28
-        ref = line(zero, ax.y + 0.08, zero, 1.48, MUTED, 2.2, dashed=True)
-        raw_dot = marker("raw", zero, raw_y, 0.10)
-        adjusted_dot = marker("adjusted", zero, adjusted_y, 0.09)
-        rows = VGroup(label("Unadjusted", LEFT_EDGE, raw_y, 32, RAW, align="left", bold=True),
-                      label("Adjusted", LEFT_EDGE, adjusted_y, 32, ADJUSTED, align="left", bold=True))
-        self.show(ax, units, ref, rows)
-        self.at("trial", 0, offset=2.25)
-        self.show(raw_dot, adjusted_dot)
-        self.mark("both-mortality-estimates-zero")
+        self.mark("separate-transfusion-trial")
 
-        self.at("threshold")
-        for bound, title, relation in zip(case.thresholds, ("Important benefit", "Important harm"), ("≤", "≥")):
-            x = ax.x(bound)
-            threshold = VGroup(
-                line(x, ax.y + 0.075, x, 1.48, TRUTH, 2.7, dashed=True),
-                label(f"{title}\n{relation} {fmt(bound, 0, signed=True)} per 100",
-                      x, 1.97, 30, TRUTH, bold=True),
+        axis = DifferenceAxis(-1.5, 1.5, (-1.5, -1, -0.5, 0, 0.5, 1, 1.5),
+                              -1.15, left=-3.65, right=5.91)
+        units = label(f"{liberal.capitalize()} minus {restrictive} transfusion ({case.units})",
+                      axis.x(0), -1.99, 30, MUTED)
+        raw_y, adjusted_y = 0.83, -0.32
+        names = VGroup(label("Unadjusted", LEFT_EDGE, raw_y, 32, RAW, align="left", bold=True),
+                       label("Adjusted", LEFT_EDGE, adjusted_y, 32, ADJUSTED, align="left", bold=True))
+        self.at("question")
+        self.show(axis, units, names)
+        threshold_x = axis.x(case.prespecified_rise)
+        threshold = VGroup(
+            line(threshold_x, axis.y + 0.08, threshold_x, 1.58, TRUTH, 2.9, dashed=True),
+            label("Prespecified rise", threshold_x, 2.26, 27, TRUTH, bold=True),
+            label(f"{fmt(case.prespecified_rise, 2, signed=True)} {case.units}",
+                  threshold_x, 1.76, 27, TRUTH, bold=True),
+        )
+        self.at("question", 1)
+        self.show(threshold)
+        self.mark("prespecified-hemoglobin-rise")
+
+        zero = axis.x(case.estimate)
+        raw_dot = marker("raw", zero, raw_y, 0.103)
+        adjusted_dot = marker("adjusted", zero, adjusted_y, 0.094)
+        zero_guide = VGroup(line(zero, axis.y + 0.08, zero, 1.50, MUTED, 2, dashed=True),
+                            label(f"Both at {fmt(case.estimate, 2)}", zero, 1.72,
+                                  27, MUTED, bold=True))
+        self.at("zero")
+        self.show(zero_guide, raw_dot, adjusted_dot)
+        self.mark("both-hemoglobin-estimates-zero")
+
+        def interval(bounds, y, color):
+            low, high = (axis.x(value) for value in bounds)
+            return VGroup(line(low, y, high, y, color, 5.4),
+                          line(low, y - 0.133, low, y + 0.133, color, 3.3),
+                          line(high, y - 0.133, high, y + 0.133, color, 3.3))
+
+        def endpoints(bounds, y, color, *, adjusted=False):
+            low, high = bounds
+            # Align the positive labels away from the nearby +1.00 reference.
+            return VGroup(
+                label(fmt(low, 2, signed=True), axis.x(low), y + 0.32, 29, color, bold=True),
+                label(fmt(high, 2, signed=True), axis.x(high) + (0.10 if adjusted else -0.10),
+                      y + 0.32, 29, color, align="right" if adjusted else "left", bold=True),
             )
-            self.show(threshold, duration=0.38)
-        self.mark("clinical-thresholds")
-
-        def interval(bounds, height, color):
-            lo, hi = (ax.x(bound) for bound in bounds)
-            return VGroup(line(lo, height, hi, height, color, 5.7),
-                          line(lo, height - 0.13, lo, height + 0.13, color, 3.4),
-                          line(hi, height - 0.13, hi, height + 0.13, color, 3.4))
-
-        def values(bounds, height, digits, color):
-            return VGroup(*(label(fmt(bound, digits, signed=True), ax.x(bound), height + 0.31, 32,
-                                  color, bold=True) for bound in bounds))
 
         self.at("wide")
         wide = interval(case.unadjusted, raw_y, RAW)
-        wide_values = values(case.unadjusted, raw_y, 0, RAW)
+        wide_ends = endpoints(case.unadjusted, raw_y, RAW)
+        includes = label(f"Includes {fmt(case.prespecified_rise, 2, signed=True)}",
+                         LEFT_EDGE, raw_y - 0.37, 26, MUTED, align="left")
         self.grow(*wide, duration=0.69)
-        self.show(wide_values, duration=0.30)
+        self.show(wide_ends, includes, duration=0.30)
         self.bring_to_front(raw_dot)
-        self.mark("wide-interval-crosses-thresholds")
+        self.mark("wide-interval-includes-rise")
 
         self.at("narrow")
         moving = wide.copy().set_color(ADJUSTED)
         self.add(moving)
         self.play(Transform(moving, interval(case.unadjusted, adjusted_y, ADJUSTED)),
-                  VGroup(wide, wide_values).animate.set_opacity(0.58), run_time=0.63)
+                  run_time=0.55)
         self.bring_to_front(adjusted_dot)
-        self.play(Transform(moving, interval(case.adjusted, adjusted_y, ADJUSTED)), run_time=1.29)
-        self.show(values(case.adjusted, adjusted_y, 1, ADJUSTED), duration=0.30)
-        self.mark("interval-contracts-inside-thresholds")
+        self.play(Transform(moving, interval(case.adjusted, adjusted_y, ADJUSTED)),
+                  run_time=1.24)
+        self.show(endpoints(case.adjusted, adjusted_y, ADJUSTED, adjusted=True), duration=0.28)
+        self.mark("adjusted-interval-contracts")
+        self.at("read")
+        self.show(label(f"Excludes {fmt(case.prespecified_rise, 2, signed=True)}",
+                        LEFT_EDGE, adjusted_y - 0.38, 26, ADJUSTED, align="left"))
+        self.mark("adjusted-interval-excludes-rise")
         self.at("read", 1)
-        inference = label("Smaller effects and zero remain compatible", 0, 2.78, 32,
-                          INK, bold=True)
-        self.show(inference)
-        self.mark("small-effects-and-zero-remain")
+        compatible = label("Smaller rises, zero and falls remain compatible", LEFT_EDGE, 2.16,
+                           27, INK, align="left")
+        self.show(compatible)
+        self.mark("smaller-rises-zero-and-falls")

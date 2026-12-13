@@ -453,7 +453,7 @@ def check_marks(marks, duration):
 NO_RENDER_YET = object()
 
 
-ARCHIVED_CUTS = {6: "six-chapter", 7: "6acde80"}
+ARCHIVED_CUTS = {5: "intuition-first", 6: "six-chapter", 7: "6acde80"}
 
 
 def archived_chapter_index(count):
@@ -503,9 +503,7 @@ def opening_estimate_timing(opening, marks, *, beat_id, cue_index, mark_name, sp
     return {"speech_end_seconds": speech_end, "reveal_seconds": reveal}
 
 
-OPENING_SEQUENCE = (
-    ("observed-followup", "followup", 0),
-    ("baseline-and-followup", "baseline", 0),
+RESIDUAL_SEQUENCE = (
     ("treated-recentered", "treated", 0),
     ("control-recentered", "control", 0),
     ("both-arms-recentered", "control", 0),
@@ -513,14 +511,28 @@ OPENING_SEQUENCE = (
     ("adjusted-contrast", "adjusted", 0),
 )
 
+INTUITION_FIRST_OPENING = (
+    ("observed-followup", "followup", 0),
+    ("baseline-and-followup", "baseline", 0),
+    *RESIDUAL_SEQUENCE,
+)
 
-def opening_recentering(opening, marks):
+OPENING_SEQUENCE = (
+    ("observed-followup", "followup", 0),
+    ("precision-purpose", "followup", 0),
+    ("baseline-and-followup", "baseline", 0),
+    ("covariate-adjustment-named", "distance", 1),
+    *RESIDUAL_SEQUENCE,
+)
+
+
+def opening_recentering(opening, marks, *, archived=False):
     """Check when the patient observations, residuals, and then the comparison become available."""
     duration = opening["frames"] / FPS
     sequence = {}
     previous_cue = None
     previous_end = 0
-    for name, beat, i in OPENING_SEQUENCE:
+    for name, beat, i in (INTUITION_FIRST_OPENING if archived else OPENING_SEQUENCE):
         cue = opening_cue(opening, beat, i)
         times = [cue.get(key) for key in ("speech_start", "speech_end", "start", "end")]
         if any(type(t) not in (float, int) or not 0 <= t <= duration for t in times):
@@ -532,20 +544,24 @@ def opening_recentering(opening, marks):
         reveal = None
         if marks is not NO_RENDER_YET:
             reveal = opening_mark(marks, name)
-            if name == "observed-followup":
+            if name in ("observed-followup", "precision-purpose"):
                 if reveal != 0:
-                    raise ValueError("CA-01 must show observed follow-up at frame zero.")
+                    raise ValueError(f"CA-01 must show {name} at frame zero.")
             elif not caption_start - 1 / FPS <= reveal <= caption_end + 1 / FPS:
                 raise ValueError(f"CA-01 {name} reveal at {reveal:.3f} s falls outside its narration cue.")
         sequence[name] = {"speech_start_seconds": start, "speech_end_seconds": end, "reveal_seconds": reveal}
     if sequence["adjusted-contrast"]["speech_end_seconds"] > 55:
         raise ValueError("CA-01 must finish speaking the adjusted contrast by 55 s.")
     if marks is not NO_RENDER_YET:
-        _, baseline, treated, control, both, means, adjusted = (s["reveal_seconds"] for s in sequence.values())
+        _, baseline, treated, control, both, means, adjusted = (
+            sequence[key]["reveal_seconds"] for key, _, _ in INTUITION_FIRST_OPENING
+        )
         if baseline > 15 or adjusted > 55:
             raise ValueError("CA-01 needs both measurements by 15 s and the adjusted contrast by 55 s.")
         if not 0 < baseline < treated < control <= both < means < adjusted:
             raise ValueError("CA-01 must recenter both arms, show their residual means, then show the contrast.")
+        if not archived and not baseline < sequence["covariate-adjustment-named"]["reveal_seconds"] < treated:
+            raise ValueError("CA-01 must name covariate adjustment during the first patient’s comparison.")
         if both >= sequence["adjusted-contrast"]["speech_start_seconds"]:
             raise ValueError("CA-01 must recenter both arms before speaking the adjusted contrast.")
     return sequence
@@ -569,8 +585,9 @@ def check_editorial_timing(receipts, marks=NO_RENDER_YET):
         raise ValueError(f"The current cut requires {REQUIRED_CHAPTERS} chapters, found {len(receipts)}.")
     if marks is not NO_RENDER_YET:
         check_marks(marks, counts[0] / FPS)
-    if previous is None:
-        return {"runtime_seconds": frames / FPS, "opening_sequence": opening_recentering(receipts[0], marks)}
+    if previous in (None, 5):
+        return {"runtime_seconds": frames / FPS,
+                "opening_sequence": opening_recentering(receipts[0], marks, archived=previous == 5)}
     if previous == 7:
         result = opening_estimate_timing(receipts[0], marks, beat_id="correction", cue_index=1,
                                          mark_name="adjusted-estimate", speech_limit=30, visual_limit=30)

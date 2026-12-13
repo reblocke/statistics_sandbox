@@ -345,6 +345,10 @@ class EfficiencyExample:
     def se_ratio(self) -> float:
         return sqrt(self.variance_ratio)
 
+    def unadjusted_se_at(self, total_n: int) -> float:
+        """Unadjusted SE relative to the unadjusted analysis at the starting enrollment."""
+        return sqrt(self.adjusted_n / total_n)
+
     @property
     def size_ratio(self) -> Fraction:
         return 1 / self.variance_ratio
@@ -358,24 +362,28 @@ def efficiency_examples() -> tuple[EfficiencyExample, ...]:
 
 
 @dataclass(frozen=True)
-class MortalityIntervals:
+class HemoglobinIntervals:
+    strategies: tuple[str, str]
+    outcome: str
+    followup_hours: int
+    units: str
     estimate: Fraction
-    thresholds: tuple[Fraction, Fraction]
+    prespecified_rise: Fraction
     unadjusted: tuple[Fraction, Fraction]
     adjusted: tuple[Fraction, Fraction]
+    sides: int
     confidence_level: Fraction
 
 
-def mortality_intervals() -> MortalityIntervals:
+def hemoglobin_intervals() -> HemoglobinIntervals:
     def endpoints(values: list[str]) -> tuple[Fraction, Fraction]:
         left, right = values
         return exact(left), exact(right)
 
-    fixture = _read("illustrations")["mortality_intervals"]
-    return MortalityIntervals(
-        exact(fixture["estimate"]),
-        endpoints(fixture["thresholds"]),
-        endpoints(fixture["unadjusted"]),
-        endpoints(fixture["adjusted"]),
-        exact(fixture["confidence_level"]),
+    case = _read("illustrations")["hemoglobin_intervals"]
+    liberal, restrictive = case["strategies"]
+    return HemoglobinIntervals(
+        (liberal, restrictive), case["outcome"], case["followup_hours"], case["units"],
+        exact(case["estimate"]), exact(case["prespecified_rise"]), endpoints(case["unadjusted"]),
+        endpoints(case["adjusted"]), case["sides"], exact(case["confidence_level"]),
     )
