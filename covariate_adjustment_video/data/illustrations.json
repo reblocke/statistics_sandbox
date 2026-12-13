@@ -20,6 +20,10 @@
   },
   "mortality_example": {
     "window_days": 28,
+    "illustrative_forecasts": [
+      {"presentation": "Single-organ failure", "usual_care_risk": "0.10"},
+      {"presentation": "Frailty and multiorgan failure", "usual_care_risk": "0.70"}
+    ],
     "treatment": {"patients": 100, "deaths": 29, "mean_prediction": "0.35"},
     "control": {"patients": 100, "deaths": 30, "mean_prediction": "0.30"}
   },

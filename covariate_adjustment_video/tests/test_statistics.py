@@ -216,6 +216,9 @@ class SupportingCases(unittest.TestCase):
 
     def test_mortality_percentage_points_and_negative_residual(self):
         example = mortality_example()
+        self.assertEqual(example.illustrative_forecasts, (
+            ("Single-organ failure", F(1, 10)), ("Frailty and multiorgan failure", F(7, 10)),
+        ))
         self.assertEqual(tuple(100 * p for p in example.predicted), (35, 30))
         self.assertEqual(tuple(100 * p for p in example.observed), (29, 30))
         for proportion in example.predicted + example.observed:

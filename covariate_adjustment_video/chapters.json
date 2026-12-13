@@ -1,32 +1,27 @@
 [
   {
     "id": "01",
-    "title": "Same trial, opposite signs",
+    "title": "Where did these patients start?",
     "scene": "CA01"
   },
   {
     "id": "02",
-    "title": "What did baseline hemoglobin predict?",
+    "title": "Why can we subtract the forecast gap?",
     "scene": "CA02"
   },
   {
     "id": "03",
-    "title": "Why does the correction cancel?",
+    "title": "Where does the error come from?",
     "scene": "CA03"
   },
   {
     "id": "04",
-    "title": "What changes across six assignments?",
+    "title": "What can prognosis add to a trial?",
     "scene": "CA04"
   },
   {
     "id": "05",
-    "title": "The same calculation in sepsis",
+    "title": "Which effects can we now exclude?",
     "scene": "CA05"
-  },
-  {
-    "id": "06",
-    "title": "Which effects can the trial exclude?",
-    "scene": "CA06"
   }
 ]

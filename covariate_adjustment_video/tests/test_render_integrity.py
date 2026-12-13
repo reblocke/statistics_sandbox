@@ -12,83 +12,126 @@ from scripts import build, replay_review
 
 
 class EditorialTimingTests(unittest.TestCase):
-    def receipts(self, *, raw_end=12.0, adjusted_end=20.0, total_frames=405 * build.FPS):
-        opening_frames = 25 * build.FPS
-        opening = {"chapter": "01", "frames": opening_frames, "beats": [
-            {"id": "opening-raw", "cues": [{"speech_end": 1.0}, {"speech_end": raw_end}]},
-            {"id": "opening-adjusted", "cues": [{"speech_end": adjusted_end}]},
-        ]}
-        middle = [{"chapter": f"{n:02d}", "frames": build.FPS} for n in range(2, 6)]
-        final = {"chapter": "06", "frames": total_frames - opening_frames - len(middle) * build.FPS}
-        return [opening, *middle, final]
+    def receipts(self, *, total_frames=300 * build.FPS):
+        voice = [("followup", [(0.12, 4)]), ("baseline", [(13, 15.3)]),
+                 ("treated", [(20, 24)]), ("control", [(30, 33), (36, 38)]), ("adjusted", [(53, 55)])]
+        beats = []
+        for name, intervals in voice:
+            cues = [{"speech_start": start, "speech_end": end, "start": start, "end": end}
+                    for start, end in intervals]
+            beats.append({"id": name, "cues": cues})
+        opening = {"chapter": "01", "frames": 60 * build.FPS, "beats": beats}
+        middle = [{"chapter": f"{n:02d}", "frames": build.FPS} for n in range(2, 5)]
+        last = {"chapter": "05", "frames": total_frames - opening["frames"] - len(middle) * build.FPS}
+        return [opening, *middle, last]
 
-    def marks(self, *, raw=0.0, adjusted=5.0):
-        return [{"name": "opening-unadjusted", "time": raw}, {"name": "opening-adjusted", "time": adjusted}]
+    def marks(self, **overrides):
+        values = {"observed-followup": 0.0, "baseline-and-followup": 15, "treated-recentered": 21,
+                  "control-recentered": 31, "both-arms-recentered": 31, "residual-arm-means": 37,
+                  "adjusted-contrast": 55}
+        return [{"name": name, "time": overrides.get(name, time)} for name, time in values.items()]
 
-    def test_editorial_limits_are_inclusive_and_keep_both_estimates(self):
+    def test_five_chapter_deadlines_include_the_last_allowed_frame_and_sample(self):
         receipts = self.receipts()
         report = build.check_editorial_timing(receipts, self.marks())
-        self.assertEqual(report, {
-            "runtime_seconds": 405.0, "opening_speech_end_seconds": 20.0, "opening_reveal_seconds": 5.0,
-            "opening_estimates": {
-                "unadjusted": {"speech_end_seconds": 12.0, "reveal_seconds": 0.0},
-                "adjusted": {"speech_end_seconds": 20.0, "reveal_seconds": 5.0},
-            },
+        self.assertEqual(report["runtime_seconds"], 300.0)
+        sequence = report["opening_sequence"]
+        for mark in self.marks():
+            self.assertEqual(sequence[mark["name"]]["reveal_seconds"], mark["time"])
+        self.assertEqual(sequence["adjusted-contrast"], {
+            "speech_start_seconds": 53, "speech_end_seconds": 55, "reveal_seconds": 55,
         })
-        preflight = build.check_editorial_timing(receipts)
-        self.assertIsNone(preflight["opening_reveal_seconds"])
-        self.assertIsNone(preflight["opening_estimates"]["unadjusted"]["reveal_seconds"])
+        self.assertEqual(set(sequence), set(build.check_editorial_timing(receipts)["opening_sequence"]))
+        self.assertTrue(all(row["reveal_seconds"] is None
+                            for row in build.check_editorial_timing(receipts)["opening_sequence"].values()))
 
-    def test_each_deadline_rejects_the_first_late_frame_or_sample(self):
-        with self.assertRaisesRegex(ValueError, "6:45"):
-            build.check_editorial_timing(self.receipts(total_frames=405 * build.FPS + 1))
-        for name in ("raw", "adjusted"):
-            with self.subTest(name=name):
-                receipts = self.receipts(**{name + "_end": 20 + 1 / build.SAMPLE_RATE})
-                with self.assertRaisesRegex(ValueError, "speech finishes"):
-                    build.check_editorial_timing(receipts)
-                with self.assertRaisesRegex(ValueError, "reveal settles"):
-                    build.check_editorial_timing(self.receipts(), self.marks(**{name: 5 + 1 / build.FPS}))
-
-    def test_each_result_needs_its_own_unique_mark_and_spoken_beat(self):
-        old, new = self.marks()
-        for marks in (None, [], {}, [old], [new], [old, old, new], [old, new, new],
-                      [old, {**new, "time": float("nan")}], [{**old, "time": float("inf")}, new], [None]):
-            with self.subTest(marks=marks), self.assertRaises(ValueError):
+    def test_deadlines_reject_the_first_late_frame_or_sample(self):
+        with self.assertRaisesRegex(ValueError, "5:00"):
+            build.check_editorial_timing(self.receipts(total_frames=300 * build.FPS + 1))
+        for name in ("observed-followup", "baseline-and-followup", "adjusted-contrast"):
+            marks = self.marks()
+            row = next(row for row in marks if row["name"] == name)
+            row["time"] += 1 / build.FPS
+            with self.subTest(mark=name), self.assertRaises(ValueError):
                 build.check_editorial_timing(self.receipts(), marks)
-        for name in ("raw_end", "adjusted_end"):
-            for invalid in (None, True, float("nan"), -0.1):
-                with self.subTest(beat=name, end=invalid), self.assertRaises(ValueError):
-                    build.check_editorial_timing(self.receipts(**{name: invalid}))
         receipts = self.receipts()
-        receipts[0]["beats"].pop()
-        with self.assertRaisesRegex(ValueError, "opening-adjusted"):
-            build.check_editorial_timing(receipts)
-        receipts = self.receipts()
-        receipts[0]["beats"].append(receipts[0]["beats"][0])
-        with self.assertRaisesRegex(ValueError, "opening-raw"):
+        cue = receipts[0]["beats"][-1]["cues"][0]
+        cue["speech_end"] = cue["end"] = 55 + 1 / build.SAMPLE_RATE
+        with self.assertRaisesRegex(ValueError, "finish speaking"):
             build.check_editorial_timing(receipts)
 
-    def test_current_cut_requires_all_six_chapters(self):
-        with self.assertRaisesRegex(ValueError, "requires 6 chapters"):
+    def test_missing_or_duplicate_marks_and_invalid_measured_cues_fail(self):
+        marks = self.marks()
+        for invalid in (None, [], {}, [None]):
+            with self.subTest(marks=invalid), self.assertRaises(ValueError):
+                build.check_editorial_timing(self.receipts(), invalid)
+        for index, mark in enumerate(marks):
+            for invalid in (marks[:index] + marks[index+1:], [*marks, mark],
+                            self.marks(**{mark["name"]: float("nan")})):
+                with self.subTest(mark=mark), self.assertRaises(ValueError):
+                    build.check_editorial_timing(self.receipts(), invalid)
+        for key in ("start", "end", "speech_start", "speech_end"):
+            for invalid in (None, True, float("nan"), -0.1):
+                receipts = self.receipts()
+                receipts[0]["beats"][-1]["cues"][0][key] = invalid
+                with self.subTest(key=key, value=invalid), self.assertRaises(ValueError):
+                    build.check_editorial_timing(receipts)
+        for action in ("remove beat", "repeat beat", "remove cue", "invalid cue"):
+            receipts = self.receipts()
+            beats = receipts[0]["beats"]
+            if action == "remove beat":
+                beats.pop(1)
+            elif action == "repeat beat":
+                beats.append(beats[0])
+            elif action == "remove cue":
+                beats[3]["cues"].pop()
+            else:
+                beats[3]["cues"][0] = None
+            with self.subTest(action=action), self.assertRaises(ValueError):
+                build.check_editorial_timing(receipts)
+
+    def test_contrast_follows_both_residual_arms_and_their_means(self):
+        for name, wrong_time in (("treated-recentered", 8), ("control-recentered", 39),
+                                 ("both-arms-recentered", 30.5), ("residual-arm-means", 56)):
+            with self.subTest(mark=name), self.assertRaises(ValueError):
+                build.check_editorial_timing(self.receipts(), self.marks(**{name: wrong_time}))
+        receipts = self.receipts()
+        receipts[0]["beats"][-1]["cues"][0]["speech_start"] = 32
+        receipts[0]["beats"][-1]["cues"][0]["start"] = 32
+        with self.assertRaisesRegex(ValueError, "out of order"):
+            build.check_editorial_timing(receipts)
+
+    def test_current_cut_requires_all_five_chapters(self):
+        with self.assertRaisesRegex(ValueError, "requires 5 chapters"):
             build.check_editorial_timing(self.receipts()[:-1], self.marks())
 
-    def test_previous_edition_keeps_its_own_deadlines_and_report(self):
-        old = [dict(chapter=r["chapter"], title=r["title"], frames=60 * build.FPS)
-               for r in build.seven_chapter_index()]
-        old[0]["beats"] = [{"id": "correction", "cues": [{"speech_end": 21.0}, {"speech_end": 29.58}]}]
-        marks = [{"name": "adjusted-estimate", "time": 25.033}]
-        self.assertEqual(build.check_editorial_timing(old, marks), {
-            "runtime_seconds": 420.0, "opening_speech_end_seconds": 29.58, "opening_reveal_seconds": 25.033,
-        })
-        # A seventh chapter alone does not give the current cut the old time allowance.
-        old[-1]["title"] = "A different edition"
-        with self.assertRaisesRegex(ValueError, "6:45"):
-            build.check_editorial_timing(old, marks)
+    def test_archived_editions_keep_their_own_limits_and_report_shape(self):
+        for count in (6, 7):
+            receipts = [{"chapter": r["chapter"], "title": r["title"], "frames": 60 * build.FPS}
+                        for r in build.archived_chapter_index(count)]
+            if count == 7:
+                receipts[0]["beats"] = [{"id": "correction", "cues": [{"speech_end": 4}, {"speech_end": 30}]}]
+                marks = [{"name": "adjusted-estimate", "time": 30}]
+                expected = {"runtime_seconds": 420.0, "opening_speech_end_seconds": 30, "opening_reveal_seconds": 30}
+            else:
+                receipts[0]["beats"] = [{"id": "opening-raw", "cues": [{"speech_end": 4}, {"speech_end": 12}]},
+                                        {"id": "opening-adjusted", "cues": [{"speech_end": 20}]}]
+                marks = [{"name": "opening-unadjusted", "time": 0}, {"name": "opening-adjusted", "time": 5}]
+                expected = {"runtime_seconds": 360.0, "opening_speech_end_seconds": 20, "opening_reveal_seconds": 5,
+                            "opening_estimates": {"unadjusted": {"speech_end_seconds": 12, "reveal_seconds": 0},
+                                                  "adjusted": {"speech_end_seconds": 20, "reveal_seconds": 5}}}
+            with self.subTest(count=count):
+                self.assertEqual(build.check_editorial_timing(receipts, marks), expected)
+                late_marks = [*marks[:-1], {**marks[-1], "time": marks[-1]["time"] + 1 / build.FPS}]
+                with self.assertRaisesRegex(ValueError, "reveal settles"):
+                    build.check_editorial_timing(receipts, late_marks)
+                receipts[-1]["title"] = "A different edition"
+                with self.assertRaisesRegex(ValueError, "5:00"):
+                    build.check_editorial_timing(receipts, marks)
 
 
 class RevealReplayTests(unittest.TestCase):
-    def test_each_selected_six_chapter_reveal_has_its_authored_cue(self):
+    def test_each_selected_five_chapter_reveal_has_its_authored_cue(self):
         self.assertEqual(tuple(replay_review.REVEALS), build.CHAPTERS)
         for chapter, selected in replay_review.REVEALS.items():
             beats = {b["id"]: b["cues"] for b in build.narration(chapter)["beats"]}
@@ -98,8 +141,49 @@ class RevealReplayTests(unittest.TestCase):
                 with self.subTest(chapter=chapter, reveal=name):
                     self.assertTrue(beats[beat][index])
 
+    def test_arithmetic_replays_the_two_editions_and_the_signed_components_of_the_new_film(self):
+        with TemporaryDirectory() as path:
+            review = Path(path) / "review"
+            out = Path(path) / "deliverables"
+            with patch.object(replay_review, "REVIEW", review), patch.object(build, "OUT", out):
+                for count, edition in build.ARCHIVED_CUTS.items():
+                    build.write_json(out / "chapters.json", build.archived_chapter_index(count))
+                    replay_review.arithmetic()
+                    expected = build.ROOT / "evidence" / edition / "statistical-oracle.json"
+                    self.assertEqual(build.read_json(review / "statistical-oracle.json"), build.read_json(expected))
+                (out / "chapters.json").unlink()
+                replay_review.arithmetic()
+            report = build.read_json(review / "statistical-oracle.json")
+        self.assertEqual(report["opening_residuals"], {
+            "g_per_dL": {"A": "11/10", "B": "4/5", "C": "1/5", "D": "-1/10"},
+            "treated_mean": "19/20", "control_mean": "1/20", "difference": "9/10",
+        })
+        weights = report["weights"]
+        groups = ("AB", "AC", "AD", "BC", "BD", "CD")
+        expected = {
+            "0": ("5/12", ["-1/10", "4/5", "1", "1", "6/5", "21/10"], ["-1", "-1/2", "0", "0", "1/2", "1"]),
+            "1/2": ("29/240", ["2/5", "21/20", "1", "1", "19/20", "8/5"], ["-1/2", "-1/4", "0", "0", "1/4", "1/2"]),
+            "1": ("1/30", ["9/10", "13/10", "1", "1", "7/10", "11/10"], ["0"] * 6),
+            "3": ("53/30", ["29/10", "23/10", "1", "1", "-3/10", "-9/10"], ["2", "1", "0", "0", "-1", "-2"]),
+        }
+        self.assertEqual(set(weights), set(expected))
+        for weight, (variance, estimates, signed) in expected.items():
+            with self.subTest(weight=weight):
+                result = weights[weight]
+                self.assertEqual((result["mean"], result["variance"]), ("1", variance))
+                self.assertEqual(tuple(result["rows"]), groups)
+                self.assertEqual([result["rows"][g]["estimate"] for g in groups], estimates)
+                self.assertEqual([result["rows"][g]["forecast_component"] for g in groups], signed)
+                self.assertEqual([result["rows"][g]["remaining_error"] for g in groups],
+                                 ["-1/10", "3/10", "0", "0", "-3/10", "1/10"])
+        self.assertEqual(report["clinical_examples"]["equal_precision_example"], {
+            "within_arm_variance_explained": "1/2", "remaining_variance_fraction": "1/2",
+            "adjusted_n": 1000, "unadjusted_n": 2000,
+        })
+        self.assertEqual(report["clinical_examples"]["risk_difference_pp"], {"forecast": 5, "observed": -1, "adjusted": -6})
+
     def test_original_film_without_retained_inputs_uses_its_seven_chapters(self):
-        archived = build.seven_chapter_index()
+        archived = build.archived_chapter_index(7)
         fingerprint = build.read_json(build.ROOT / "evidence/6acde80/release.json")["captioned_mp4_sha256"]
         with TemporaryDirectory() as path:
             scratch = Path(path)

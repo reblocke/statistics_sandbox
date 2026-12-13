@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Replay the quantitative, picture and sound checks for either reviewed cut."""
+"""Replay the quantitative, picture and sound checks for the installed edition."""
 
 import argparse
 from fractions import Fraction
@@ -69,7 +69,7 @@ SEVEN_CHAPTER_REVEALS = {
     ],
 }
 
-REVEALS = {
+SIX_CHAPTER_REVEALS = {
     "01": [
         ("opening-unadjusted", "opening-raw", -1), ("opening-adjusted", "opening-adjusted", -1),
         ("same-four-observed-outcomes", "same-patients", 0),
@@ -115,6 +115,136 @@ REVEALS = {
     ],
 }
 
+REVEALS = {
+    "01": [
+        ("observed-followup", "followup", 0), ("baseline-and-followup", "baseline", 0),
+        ("forecast-fixed-before-draw", "forecast", 1), ("first-patient-recentered", "distance", 1),
+        ("treated-recentered", "treated", 0), ("control-recentered", "control", 0),
+        ("both-arms-recentered", "control", 0), ("residual-arm-means", "control", 1),
+        ("adjusted-contrast", "adjusted", 0),
+    ],
+    "02": [
+        ("fixed-forecasts", "fixed", 0), ("forecast-gap-minus-one", "first", 0),
+        ("forecast-gap-plus-one", "reverse", 0), ("paired-midpoint-zero", "pairs", 0),
+        ("other-pairs-cancel", "pairs", 0), ("fixed-scores-zero-average", "arbitrary", 0),
+        ("raw-difference-target", "mean", 1), ("same-mean-after-subtraction", "subtract", 0),
+    ],
+    "03": [
+        ("potential-outcomes-both-values", "world", 0), ("potential-outcomes-true-effect", "world", 1),
+        ("one-outcome-observed-per-patient", "world", 2), ("six-equally-weighted-assignments", "pairs", 0),
+        ("common-mean-reference", "pairs", 1), ("fixed-remaining-error", "parts", 0),
+        ("signed-forecast-arrows", "parts", 1), ("onefold-standard-deviation", "once", 0),
+        ("ac-absolute-error-grows", "once", 1), ("six-draws-contract", "once", 2),
+        ("triple-direction-reversal", "triple", 0), ("triple-standard-deviation", "triple", 1),
+        ("onefold-restored", "again", 0),
+    ],
+    "04": [
+        ("half-within-arm-variance", "size", 1), ("equal-precision-sample-sizes", "size", 3),
+        ("usual-care-forecasts-fixed", "prognosis", 1), ("low-illustrative-risk", "prognosis", 2),
+        ("high-illustrative-risk", "prognosis", 3), ("forecast-risk-difference", "arms", 0),
+        ("observed-risk-difference", "arms", 1), ("forecast-to-observed-arrow", "correct", 0),
+        ("adjusted-risk-difference", "correct", 1),
+    ],
+    "05": [
+        ("prespecified-marginal-risk", "plan", 1), ("estimator-specific-interval", "plan", 2),
+        ("both-mortality-estimates-zero", "trial", 0), ("clinical-thresholds", "threshold", 0),
+        ("wide-interval-crosses-thresholds", "wide", 0),
+        ("interval-contracts-inside-thresholds", "narrow", 0), ("small-effects-and-zero-remain", "read", 1),
+    ],
+}
+
+
+def residual_and_error_oracle(patients, rows):
+    """Compute the residuals and signed components directly from individual potential outcomes."""
+    values = {p["id"]: tuple(Fraction(p[key]) for key in ("baseline", "y0", "y1")) for p in patients}
+    truth = mean(y1 - y0 for _, y0, y1 in values.values())
+
+    def residuals(group, weight):
+        return {key: (y1 if key in group else y0) - weight * baseline
+                for key, (baseline, y0, y1) in values.items()}
+
+    def arm_means(group, per_patient):
+        return (mean(v for key, v in per_patient.items() if key in group),
+                mean(v for key, v in per_patient.items() if key not in group))
+
+    opening = residuals("AB", 1)
+    treated_mean, control_mean = arm_means("AB", opening)
+    if (tuple(opening[key] for key in "ABCD"), treated_mean, control_mean) != (
+        (Fraction("1.1"), Fraction(".8"), Fraction(".2"), Fraction("-.1")), Fraction(".95"), Fraction(".05")
+    ):
+        raise ValueError("The opening patient residuals or their group means differ from the fixture.")
+
+    weights = {}
+    variances = {0: Fraction(5, 12), Fraction(1, 2): Fraction(29, 240), 1: Fraction(1, 30), 3: Fraction(53, 30)}
+    for weight, expected_variance in variances.items():
+        production = {"".join(a.treated): a.v for a in enumerate_assignments(trial(), b=weight)}
+        components, estimates = {}, []
+        for group, row in rows.items():
+            treated, control = arm_means(group, residuals(group, weight))
+            estimate = treated - control
+            once_treated, once_control = arm_means(group, residuals(group, 1))
+            remaining = once_treated - once_control - truth
+            predictable = (1 - weight) * row["forecast"]
+            if (estimate != truth + remaining + predictable or estimate != row["raw"] - weight * row["forecast"]
+                    or estimate != production[group]):
+                raise ValueError(f"Signed error components disagree for allocation {group} at weight {weight}.")
+            components[group] = {"remaining_error": str(remaining), "forecast_component": str(predictable),
+                                 "error_from_truth": str(estimate - truth), "estimate": str(estimate)}
+            estimates.append(estimate)
+        variance = pvariance(estimates)
+        if mean(estimates) != truth or variance != expected_variance:
+            raise ValueError(f"The randomization mean or variance differs at weight {weight}.")
+        weights[str(weight)] = {"rows": components, "mean": str(truth), "variance": str(variance),
+                                "standard_deviation": math.sqrt(variance)}
+    return {"opening_residuals": {"g_per_dL": {key: str(v) for key, v in opening.items()},
+                                  "treated_mean": str(treated_mean), "control_mean": str(control_mean),
+                                  "difference": str(treated_mean - control_mean)},
+            "weights": weights}
+
+
+def clinical_arithmetic():
+    illustrations = build.read_json(build.ROOT / "data/illustrations.json")
+    example = illustrations["mortality_example"]
+    individual = {p["presentation"]: 100 * Fraction(p["usual_care_risk"])
+                  for p in example["illustrative_forecasts"]}
+    arms = [example[name] for name in ("treatment", "control")]
+    forecast = [100 * Fraction(arm["mean_prediction"]) for arm in arms]
+    observed = [100 * Fraction(arm["deaths"], arm["patients"]) for arm in arms]
+    forecast_gap, observed_gap = forecast[0] - forecast[1], observed[0] - observed[1]
+    adjusted = observed_gap - forecast_gap
+    if (individual != {"Single-organ failure": 10, "Frailty and multiorgan failure": 70}
+            or (forecast_gap, observed_gap, adjusted) != (5, -1, -6)):
+        raise ValueError("The illustrative patients or trial risk differences differ from the clinical example.")
+    design = illustrations["efficiency_examples"]
+    adjusted_n = design["adjusted_n"]
+    r_squared = Fraction(1, 2)
+    if r_squared not in map(Fraction, design["r_squared"]):
+        raise ValueError("The equal-precision example requires an explained variance fraction of one half.")
+    # Equal allocation and common within-arm variance: sampling variance is proportional to residual variance / N.
+    residual_fraction = 1 - r_squared
+    unadjusted_n = adjusted_n / residual_fraction
+    if (adjusted_n, unadjusted_n) != (1000, 2000):
+        raise ValueError("The sample sizes for equal precision differ from the illustrative design.")
+    interval = illustrations["mortality_intervals"]
+    zero = Fraction(interval["estimate"])
+    thresholds = tuple(map(Fraction, interval["thresholds"]))
+    wide = tuple(map(Fraction, interval["unadjusted"]))
+    narrow = tuple(map(Fraction, interval["adjusted"]))
+    if (Fraction(interval["confidence_level"]) != Fraction("0.95") or zero != 0
+            or thresholds != (-5, 5) or wide != (-6, 6)
+            or narrow != (Fraction("-4.2"), Fraction("4.2"))
+            or not wide[0] < thresholds[0] < narrow[0] < zero < narrow[1] < thresholds[1] < wide[1]):
+        raise ValueError("The closing intervals must straddle zero and cross the thresholds as illustrated.")
+    return {"individual_usual_care_risk_percent": {label: int(p) for label, p in individual.items()},
+            "risk_difference_pp": {"forecast": int(forecast_gap), "observed": int(observed_gap),
+                                   "adjusted": int(adjusted)},
+            "closing_intervals": {"central_estimate": int(zero), "important_thresholds": list(map(int, thresholds)),
+                                  "unadjusted": list(map(int, wide)), "adjusted": list(map(float, narrow)),
+                                  "confidence_level": interval["confidence_level"]},
+            "equal_precision_example": {"within_arm_variance_explained": str(r_squared),
+                                        "remaining_variance_fraction": str(residual_fraction),
+                                        "adjusted_n": adjusted_n, "unadjusted_n": int(unadjusted_n)}}
+
 
 def arithmetic():
     """Enumerate the six contrasts independently of the production estimator."""
@@ -146,11 +276,18 @@ def arithmetic():
     expected_variances = [Fraction(5, 12), Fraction(1, 30), Fraction(53, 30)]
     if means != [1, 1, 1] or variances != expected_variances or worse != ["AC", "BD"]:
         raise ValueError("The exact means, variances or worsening draws differ from the teaching fixture.")
-    build.write_json(REVIEW / "statistical-oracle.json", {
+    report = {
         "source": str(source), "rows": {group: {k: str(v) for k, v in row.items()} for group, row in rows.items()},
         "means": [int(v) for v in means], "variances": [str(v) for v in variances],
         "standard_deviations": [math.sqrt(v) for v in variances], "worse": worse,
-    })
+    }
+    index = build.OUT / "chapters.json"
+    edition_rows = (build.read_json(index) if index.is_file() else
+                    [{"chapter": item["id"], "title": item["title"]} for item in build.manifest()])
+    if build.archived_edition(edition_rows) is None:
+        report.update(residual_and_error_oracle(patients, rows))
+        report["clinical_examples"] = clinical_arithmetic()
+    build.write_json(REVIEW / "statistical-oracle.json", report)
 
 
 def release_chapters():
@@ -164,8 +301,8 @@ def release_chapters():
         if build.file_sha256(CAPTIONED) != historical["captioned_mp4_sha256"]:
             raise ValueError("Missing release timing and WAVs. Rebuild with scripts/build.py build --decode.")
         inputs = build.BUILD
-        receipts = [build.timing(item["chapter"]) for item in build.seven_chapter_index()]
-        if not build.is_seven_chapter_edition(receipts):
+        receipts = [build.timing(item["chapter"]) for item in build.archived_chapter_index(7)]
+        if build.archived_edition(receipts) != 7:
             raise ValueError("Working timing receipts do not belong to the reviewed seven-chapter film.")
     ranges = delivered_ranges(CAPTIONED, {row["chapter"]: row["title"] for row in receipts})
     for timing in receipts:
@@ -179,8 +316,8 @@ def release_chapters():
 def reveals():
     rows = []
     chapters = list(release_chapters())
-    previous = build.is_seven_chapter_edition([timing for _, _, timing, _ in chapters])
-    reveal_map = SEVEN_CHAPTER_REVEALS if previous else REVEALS
+    previous = build.archived_edition([timing for _, _, timing, _ in chapters])
+    reveal_map = {6: SIX_CHAPTER_REVEALS, 7: SEVEN_CHAPTER_REVEALS}.get(previous, REVEALS)
     for chapter, start, timing, inputs in chapters:
         marks = build.read_json(inputs / "marks" / f"{chapter}-1080p.json")
         mark_times = {entry["name"]: entry["time"] for entry in marks}
@@ -190,7 +327,11 @@ def reveals():
         by_frame = {}
         for name, beat, i in reveal_map[chapter]:
             when, cue = mark_times[name], cues[beat][i]
-            if chapter == "01" and name in ("opening-unadjusted", "opening-adjusted"):
+            if chapter == "01" and name == "observed-followup":
+                if when != 0:
+                    raise ValueError("The observed follow-up must be present on frame zero.")
+                desired = 0
+            elif chapter == "01" and name in ("opening-unadjusted", "opening-adjusted"):
                 # Both figures are deliberately visible together before their separate spoken cues.
                 if not 0 <= when <= min(5, cue["end"]):
                     raise ValueError(f"The opening {name} missed its five-second visual deadline.")
@@ -294,11 +435,14 @@ def playback():
 
 
 def prototype():
-    chapters = build.CHAPTERS[:4]
+    source = [{"chapter": item["id"], "title": item["title"]} for item in build.manifest()]
+    previous = build.archived_edition(source)
+    count, stem = (4, "first-four") if previous else (3, "first-three")
+    chapters = build.CHAPTERS[:count]
     receipts = [build.timing(chapter) for chapter in chapters]
     frame_count = sum(row["frames"] for row in receipts)
-    clean = REVIEW / "first-four.mp4"
-    log = REVIEW / "first-four.log"
+    clean = REVIEW / f"{stem}.mp4"
+    log = REVIEW / f"{stem}.log"
     with TemporaryDirectory(dir=REVIEW) as scratch:
         directory = Path(scratch)
         pictures = directory / "picture.ffconcat"
@@ -318,7 +462,7 @@ def prototype():
         build.write_text(metadata, build.chapter_indexes(receipts)[2])
         build.mux(["-f", "concat", "-safe", "0", "-i", pictures, "-f", "concat", "-safe", "0", "-i", voice],
                   clean, build.audio_filters(frame_count), logs=log, chapter_meta=metadata)
-    captioned = REVIEW / "first-four.captioned.mp4"
+    captioned = REVIEW / f"{stem}.captioned.mp4"
     build.burn_captions(clean, captioned, list(build.cue_list(receipts)), frame_count, build.SIZES["preview"], log)
     for movie in (clean, captioned):
         info = build.probe(movie)

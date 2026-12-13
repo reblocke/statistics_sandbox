@@ -28,7 +28,7 @@ else:
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = Path(os.environ.get("CA_BUILD_DIR", ROOT / "build")).resolve()
 FPS = 30
-REQUIRED_CHAPTERS = 6
+REQUIRED_CHAPTERS = 5
 SAMPLE_RATE = 48_000
 FRAME_SAMPLES = SAMPLE_RATE // FPS
 MAX_LINES = 2
@@ -393,9 +393,9 @@ def audio_filters(frames):
 
 def render_source(chapter, quality):
     width, height = SIZES[quality]
-    if chapter == "04":
+    if chapter == "03":
         scene_group = "precision.py"
-    elif chapter in {"01", "02", "03"}:
+    elif chapter in {"01", "02"}:
         scene_group = "central.py"
     else:
         scene_group = "implications.py"
@@ -453,41 +453,106 @@ def check_marks(marks, duration):
 NO_RENDER_YET = object()
 
 
-def seven_chapter_index():
-    return read_json(ROOT / "evidence" / "6acde80" / "chapters.json")
+ARCHIVED_CUTS = {6: "six-chapter", 7: "6acde80"}
 
 
-def is_seven_chapter_edition(receipts):
-    if len(receipts) != 7:
-        return False
+def archived_chapter_index(count):
+    return read_json(ROOT / "evidence" / ARCHIVED_CUTS[count] / "chapters.json")
+
+
+def archived_edition(receipts):
+    """An older time allowance belongs only to its published chapter manifest."""
+    count = len(receipts)
+    if count not in ARCHIVED_CUTS:
+        return None
     actual = [(row.get("chapter"), row.get("title")) for row in receipts]
-    return actual == [(row["chapter"], row["title"]) for row in seven_chapter_index()]
+    expected = [(row["chapter"], row["title"]) for row in archived_chapter_index(count)]
+    return count if actual == expected else None
+
+
+def opening_cue(opening, beat_id, cue_index):
+    try:
+        beat, = [beat for beat in opening["beats"] if beat["id"] == beat_id]
+        cue = beat["cues"][cue_index]
+        if not isinstance(cue, dict):
+            raise ValueError("Invalid measured cue.")
+        return cue
+    except (IndexError, KeyError, TypeError, ValueError) as error:
+        raise ValueError(f"CA-01 needs one {beat_id!r} beat with a measured cue at index {cue_index}.") from error
+
+
+def opening_mark(marks, name):
+    times = [mark["time"] for mark in marks if mark["name"] == name]
+    if len(times) != 1:
+        raise ValueError(f"Expected one CA-01 {name} render mark.")
+    return times[0]
 
 
 def opening_estimate_timing(opening, marks, *, beat_id, cue_index, mark_name, speech_limit, visual_limit):
     duration = opening["frames"] / FPS
-    try:
-        beat, = [beat for beat in opening["beats"] if beat["id"] == beat_id]
-        speech_end = beat["cues"][cue_index]["speech_end"]
-    except (IndexError, KeyError, TypeError, ValueError) as error:
-        raise ValueError(f"CA-01 needs one {beat_id!r} beat with a measured answer cue.") from error
+    speech_end = opening_cue(opening, beat_id, cue_index).get("speech_end")
     if type(speech_end) not in (int, float) or not 0 <= speech_end <= duration:
         raise ValueError(f"Invalid CA-01 {beat_id} speech end: {speech_end!r}")
     if speech_end > speech_limit:
         raise ValueError(f"CA-01 {beat_id} speech finishes at {speech_end:.6f} s, after {speech_limit} s.")
     reveal = None
     if marks is not NO_RENDER_YET:
-        times = [mark["time"] for mark in marks if mark["name"] == mark_name]
-        if len(times) != 1:
-            raise ValueError(f"Expected one CA-01 {mark_name} render mark.")
-        reveal, = times
+        reveal = opening_mark(marks, mark_name)
         if reveal > visual_limit:
             raise ValueError(f"CA-01 {mark_name} reveal settles at {reveal:.6f} s, after {visual_limit} s.")
     return {"speech_end_seconds": speech_end, "reveal_seconds": reveal}
 
 
+OPENING_SEQUENCE = (
+    ("observed-followup", "followup", 0),
+    ("baseline-and-followup", "baseline", 0),
+    ("treated-recentered", "treated", 0),
+    ("control-recentered", "control", 0),
+    ("both-arms-recentered", "control", 0),
+    ("residual-arm-means", "control", 1),
+    ("adjusted-contrast", "adjusted", 0),
+)
+
+
+def opening_recentering(opening, marks):
+    """Check when the patient observations, residuals, and then the comparison become available."""
+    duration = opening["frames"] / FPS
+    sequence = {}
+    previous_cue = None
+    previous_end = 0
+    for name, beat, i in OPENING_SEQUENCE:
+        cue = opening_cue(opening, beat, i)
+        times = [cue.get(key) for key in ("speech_start", "speech_end", "start", "end")]
+        if any(type(t) not in (float, int) or not 0 <= t <= duration for t in times):
+            raise ValueError(f"CA-01 {name} has an invalid speech or caption time.")
+        start, end, caption_start, caption_end = times
+        if not caption_start <= start < end <= caption_end or ((beat, i) != previous_cue and start < previous_end):
+            raise ValueError(f"CA-01 {name} is out of order in the measured narration.")
+        previous_cue, previous_end = (beat, i), end
+        reveal = None
+        if marks is not NO_RENDER_YET:
+            reveal = opening_mark(marks, name)
+            if name == "observed-followup":
+                if reveal != 0:
+                    raise ValueError("CA-01 must show observed follow-up at frame zero.")
+            elif not caption_start - 1 / FPS <= reveal <= caption_end + 1 / FPS:
+                raise ValueError(f"CA-01 {name} reveal at {reveal:.3f} s falls outside its narration cue.")
+        sequence[name] = {"speech_start_seconds": start, "speech_end_seconds": end, "reveal_seconds": reveal}
+    if sequence["adjusted-contrast"]["speech_end_seconds"] > 55:
+        raise ValueError("CA-01 must finish speaking the adjusted contrast by 55 s.")
+    if marks is not NO_RENDER_YET:
+        _, baseline, treated, control, both, means, adjusted = (s["reveal_seconds"] for s in sequence.values())
+        if baseline > 15 or adjusted > 55:
+            raise ValueError("CA-01 needs both measurements by 15 s and the adjusted contrast by 55 s.")
+        if not 0 < baseline < treated < control <= both < means < adjusted:
+            raise ValueError("CA-01 must recenter both arms, show their residual means, then show the contrast.")
+        if both >= sequence["adjusted-contrast"]["speech_start_seconds"]:
+            raise ValueError("CA-01 must recenter both arms before speaking the adjusted contrast.")
+    return sequence
+
+
 def check_editorial_timing(receipts, marks=NO_RENDER_YET):
-    """Measure the complete film and the spoken and settled visual answers in CA-01."""
+    """Apply the installed edition's runtime, opening picture and narration deadlines."""
     if not receipts or not all(isinstance(receipt, dict) for receipt in receipts):
         raise ValueError("Expected chapter timing receipts.")
     if receipts[0].get("chapter") != "01":
@@ -495,8 +560,8 @@ def check_editorial_timing(receipts, marks=NO_RENDER_YET):
     counts = [receipt.get("frames") for receipt in receipts]
     if any(type(count) is not int or count <= 0 for count in counts):
         raise ValueError("Expected a positive integer frame count for every chapter.")
-    previous = is_seven_chapter_edition(receipts)
-    limit = 525 if previous else 405
+    previous = archived_edition(receipts)
+    limit = {6: 405, 7: 525}.get(previous, 300)
     frames = sum(counts)
     if frames > limit * FPS:
         raise ValueError(f"Film runs {frames / FPS:.3f} s, exceeding {limit // 60}:{limit % 60:02} ({limit} s).")
@@ -504,7 +569,9 @@ def check_editorial_timing(receipts, marks=NO_RENDER_YET):
         raise ValueError(f"The current cut requires {REQUIRED_CHAPTERS} chapters, found {len(receipts)}.")
     if marks is not NO_RENDER_YET:
         check_marks(marks, counts[0] / FPS)
-    if previous:
+    if previous is None:
+        return {"runtime_seconds": frames / FPS, "opening_sequence": opening_recentering(receipts[0], marks)}
+    if previous == 7:
         result = opening_estimate_timing(receipts[0], marks, beat_id="correction", cue_index=1,
                                          mark_name="adjusted-estimate", speech_limit=30, visual_limit=30)
         return {"runtime_seconds": frames / FPS, "opening_speech_end_seconds": result["speech_end_seconds"],
@@ -839,7 +906,7 @@ def assemble(*, decode=False):
         opening_marks = render_marks("01", "final").name
         check_editorial_timing(receipts, read_json(inputs / "marks" / opening_marks))
         companion_hashes = {}
-        if not is_seven_chapter_edition(receipts):
+        if archived_edition(receipts) != 7:
             for name in COMPANIONS:
                 shutil.copyfile(ROOT / name, candidate / name)
                 companion_hashes[name] = file_sha256(candidate / name)
@@ -1002,7 +1069,7 @@ def verify_candidate(output, *, decode):
         raise ValueError("Retained verification inputs differ from the assembled release.")
     receipts = measured_chapters(inputs)
     companions = {}
-    if not is_seven_chapter_edition(receipts):
+    if archived_edition(receipts) != 7:
         for name in COMPANIONS:
             if not (output / name).is_file() or (output / name).stat().st_size == 0:
                 raise ValueError(f"Missing or empty companion document: {name}")

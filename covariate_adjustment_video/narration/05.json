@@ -1,43 +1,45 @@
 {
-  "title": "The same calculation in sepsis",
+  "title": "Which effects can we now exclude?",
   "beats": [
+    {
+      "id": "plan",
+      "cues": [
+        "Prespecify baseline forecasts and target the mortality risk difference",
+        "across all randomized patients, using an interval",
+        "suited to the estimator and the trial design."
+      ]
+    },
     {
       "id": "trial",
       "cues": [
-        "Consider a randomized sepsis trial measuring mortality at twenty-eight days.",
-        "Before assignment, we fix a score using age and organ failure at enrollment.",
-        "It forecasts each patient's risk of death under usual care."
+        "Here is a separate mortality trial. Both estimates sit at zero."
       ]
     },
     {
-      "id": "forecast",
+      "id": "threshold",
       "cues": [
-        "The average forecast is thirty-five percent in the treatment arm",
-        "and thirty percent in control.",
-        "By chance, the treatment group starts five percentage points higher."
+        "Before the trial, clinicians chose five more or fewer deaths per hundred",
+        "as a difference that would matter."
       ]
     },
     {
-      "id": "observe",
+      "id": "wide",
       "cues": [
-        "Now count the deaths. Each group has a hundred patients.",
-        "Twenty-nine die in treatment and thirty in control.",
-        "The observed difference is minus one percentage point."
+        "The ordinary randomized comparison leaves both possibilities open."
       ]
     },
     {
-      "id": "correct",
+      "id": "narrow",
       "cues": [
-        "Follow the arrow from the forecast gap to the observed gap.",
-        "Minus one minus five gives minus six percentage points."
+        "Use the baseline forecasts and watch the interval contract."
       ]
     },
     {
-      "id": "interpret",
+      "id": "read",
+      "hold": 1.8,
       "cues": [
-        "The adjusted estimate favors treatment.",
-        "Both randomized groups supplied the observed deaths.",
-        "Imperfect forecasts can still track chance differences in prognosis."
+        "The data now exclude an important benefit or harm by that definition.",
+        "Smaller effects in either direction and zero are still compatible."
       ]
     }
   ]

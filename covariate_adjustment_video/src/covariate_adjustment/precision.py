@@ -1,230 +1,230 @@
-"""Follow each balanced assignment from its patients to its estimate on one scale."""
+"""Animate the signed forecast and remaining errors for all six assignments."""
 
-from collections import Counter
-from math import dist, sqrt
+from math import copysign, sqrt
 
-from manim import (
-    FadeIn, FadeOut, Indicate, LaggedStart, ReplacementTransform, Transform, TransformFromCopy, VGroup,
+from manim import Circle, Dot, FadeIn, FadeOut, UpdateFromAlphaFunc, VGroup, VMobject
+
+from covariate_adjustment.statistics import (
+    average_effect, enumerate_assignments, pair_allocations, trial, variance,
 )
-
-from covariate_adjustment.statistics import average_effect, enumerate_assignments, mean, trial, variance
 from covariate_adjustment.style import (
-    ADJUSTED, BG, CONTROL, FORECAST, INK, LEFT_EDGE, MUTED, RAW, RIGHT_EDGE, TREATMENT, TRUTH,
-    DifferenceAxis, NarratedScene, arrow, box, fmt, header, label, line, marker, mathrow, p,
+    ADJUSTED, BG, BORDER, CONTROL, FORECAST, INK, LEFT_EDGE, MUTED, RAW, RIGHT_EDGE,
+    TREATMENT, TRUTH, DifferenceAxis, NarratedScene, fmt, label, line, p,
 )
 
 
-class AssignmentPlot:
-    def __init__(self, truth):
-        self.axis = DifferenceAxis(-1, 3, (-1, 0, 1, 2, 3), -1.45, left=-3.55, right=6.04,
-                                   caption="Estimated transfusion effect (g/dL)")
-        self.raw_y, self.adjusted_y = 0.58, -0.51
-        self.guide = VGroup(
-            self.axis,
-            label("Unadjusted", LEFT_EDGE, self.raw_y, 33, RAW, align="left", bold=True),
-            label("Adjusted", LEFT_EDGE, self.adjusted_y, 33, ADJUSTED, align="left", bold=True),
-            line(self.axis.left, self.raw_y, self.axis.right, self.raw_y),
-            line(self.axis.left, self.adjusted_y, self.axis.right, self.adjusted_y),
+def forecast_arrow(path, start, end, y):
+    """Put the direction mark inside the shaft so the endpoint dot cannot hide it."""
+    span = end - start
+    path.set_points_as_corners([p(start, y), p(end, y)])
+    if abs(span) < 1e-8:
+        return path.set_stroke(opacity=0)
+    tip = start + 0.68 * span
+    head = copysign(min(0.135, 0.28 * abs(span)), span)
+    path.start_new_path(p(tip - head, y + 0.68 * abs(head)))
+    path.add_points_as_corners([p(tip, y), p(tip - head, y - 0.68 * abs(head))])
+    return path.set_stroke(FORECAST, width=4.1, opacity=1)
+
+
+def remaining_segment(start, end, y):
+    # Separate the return path vertically when the two signed components oppose.
+    return VMobject(stroke_color=MUTED, stroke_width=4).set_points_as_corners([
+        p(start, y), p(start, y + 0.115), p(end, y + 0.115), p(end, y),
+    ])
+
+
+class AssignmentErrors:
+    def __init__(self, allocations, truth):
+        self.truth = truth
+        self.rows = tuple(row for pair in pair_allocations(allocations) for row in pair)
+        self.axis = DifferenceAxis(-1, 3, (-1, 0, 1, 2, 3), -1.42, left=-4.76, right=6.07)
+        x = self.axis.x
+        self.y = (1.52, 1.12, 0.55, 0.15, -0.38, -0.77)
+        self.spread_y = -1.15
+        self.ac_index = next(i for i, row in enumerate(self.rows) if row.treated == ("A", "C"))
+
+        self.names = VGroup(*(label("".join(row.treated), LEFT_EDGE + 0.30, y, 29,
+                                    INK, align="left", bold=True)
+                              for row, y in zip(self.rows, self.y)))
+        self.guides = VGroup(
+            self.axis, self.names,
+            label("Treated pair", LEFT_EDGE, 2.04, 27, MUTED, align="left"),
+            label("Estimated transfusion effect (g/dL)", x(truth), -2.155, 27, MUTED),
+            *(line(self.axis.left, y, self.axis.right, y, BORDER, 1.4) for y in self.y),
         )
-        x = self.axis.x(truth)
-        self.truth = VGroup(
-            line(x, -1.33, x, 1.13, TRUTH, 2.9, dashed=True),
-            label(f"True effect  {fmt(truth, signed=True)}", x, 1.38, 32, TRUTH, bold=True),
+        for top, bottom in zip(self.y[::2], self.y[1::2]):
+            self.guides.add(VMobject(stroke_color=MUTED, stroke_width=1.8).set_points_as_corners([
+                p(LEFT_EDGE + 0.12, top), p(LEFT_EDGE, top),
+                p(LEFT_EDGE, bottom), p(LEFT_EDGE + 0.12, bottom),
+            ]))
+        self.reference = VGroup(
+            line(x(truth), self.spread_y - 0.055, x(truth), 1.80, TRUTH, 3.0, dashed=True),
+            label(f"True effect and mean   {fmt(truth, signed=True)}", x(truth), 2.04,
+                  28, TRUTH, bold=True),
         )
+        self.fixed = VGroup(*(remaining_segment(x(truth), x(row.v), y)
+                              for row, y in zip(self.rows, self.y) if row.v != truth))
+        self.forecasts = VGroup(*(VMobject() for _ in self.rows))
+        self.dots = VGroup(*(Dot(radius=0.089, color=RAW).set_stroke(BG, width=1.4)
+                             for _ in self.rows))
+        self.focus = Circle(radius=0.162, color=ADJUSTED, stroke_width=2.1)
+        self.spread = VGroup(*(VMobject(stroke_color=ADJUSTED, stroke_width=3.6)
+                               for _ in range(3)))
+        self.spread_label = label("Mean ± 1 SD", LEFT_EDGE, self.spread_y, 25, MUTED, align="left")
 
-    def points(self, rows, *, adjusted):
-        y = self.adjusted_y if adjusted else self.raw_y
-        counts = Counter()
-        dots = {}
-        for row in rows:
-            value = row.v if adjusted else row.u
-            dots["".join(row.treated)] = marker(
-                "adjusted" if adjusted else "raw", self.axis.x(value),
-                y + counts[value] * 0.28, 0.085,
-            )
-            counts[value] += 1
-        return dots
+        self.slider = VGroup(label("Subtract gap", 1.39, 3.52, 26, MUTED, align="left"),
+                             line(self.slider_x(0), 3.52, self.slider_x(3), 3.52, MUTED))
+        for weight in (0, 1, 3):
+            self.slider.add(line(self.slider_x(weight), 3.45, self.slider_x(weight), 3.59, MUTED),
+                            label(f"{weight}×", self.slider_x(weight), 3.26, 24, MUTED))
+        self.knob = Dot(radius=0.090, color=FORECAST).set_stroke(BG, width=1.3)
+        self.dot_key = VGroup(Dot(p(3.78, 2.70), radius=0.083, color=RAW),
+                              label("Estimate", 3.99, 2.70, 27, INK, align="left"))
+        self.fixed_key = VGroup(remaining_segment(LEFT_EDGE, LEFT_EDGE + 0.60, 2.65),
+                                label("Remaining error", LEFT_EDGE + 0.78, 2.70,
+                                      27, MUTED, align="left"))
+        self.forecast_key = VGroup(forecast_arrow(VMobject(), -2.26, -1.62, 2.70),
+                                   label("Forecast component", -1.43, 2.70,
+                                         27, FORECAST, align="left"))
+        self.moving = VGroup(self.forecasts, self.dots, self.spread, self.knob, self.focus)
+        self.set_weight(0)
 
-    def sd(self, values, *, adjusted):
-        y = self.adjusted_y if adjusted else self.raw_y
-        return label(f"SD  {fmt(sqrt(variance(values)), 2)}", LEFT_EDGE, y - 0.41, 31,
-                     ADJUSTED if adjusted else RAW, align="left")
+    @staticmethod
+    def slider_x(weight):
+        return 4.03 + 0.75 * weight
+
+    def sd_label(self, weight):
+        sd = sqrt(variance(row.u - weight * row.d for row in self.rows))
+        return label(f"SD  {fmt(sd, 2)}", RIGHT_EDGE, self.spread_y, 27, ADJUSTED,
+                     align="right", bold=True)
+
+    def set_weight(self, weight):
+        self.weight = weight
+        x = self.axis.x
+        estimates = [row.u - weight * row.d for row in self.rows]
+        for row, value, y, path, dot in zip(self.rows, estimates, self.y, self.forecasts, self.dots):
+            # U - wD = (U - D) + (1 - w)D. Only the amber term changes.
+            forecast_arrow(path, x(row.v), x(value), y)
+            dot.move_to(p(x(value), y))
+        self.focus.move_to(self.dots[self.ac_index])
+        self.knob.move_to(p(self.slider_x(weight), 3.52))
+        sd = sqrt(variance(estimates))
+        low, high, y = x(float(self.truth) - sd), x(float(self.truth) + sd), self.spread_y
+        self.spread[0].set_points_as_corners([p(low, y), p(high, y)])
+        for endpoint, cap in zip((low, high), self.spread[1:]):
+            cap.set_points_as_corners([p(endpoint, y - 0.072), p(endpoint, y + 0.072)])
+
+    def move_to_weight(self, scene, target, duration):
+        start = self.weight
+        scene.play(UpdateFromAlphaFunc(self.moving, lambda _, alpha:
+                                       self.set_weight(start + (target - start) * alpha)),
+                   run_time=duration)
 
 
-def trajectory(before, after):
-    start, end = before.get_center(), after.get_center()
-    unit = (end - start) / dist(start, end)
-    start, end = start + 0.14 * unit, end - 0.14 * unit
-    return arrow(*start[:2], *end[:2], ADJUSTED, 3)
-
-
-def dot_value(dot, value, *, above):
-    return label(fmt(value, signed=True), dot.get_x(), dot.get_y() + (0.39 if above else -0.40),
-                 34, RAW if above else ADJUSTED, bold=True)
-
-
-def pair_badge(pair, index):
-    x, y = -2.98 + 1.61 * index, 1.97
-    return VGroup(
-        box(x, y, 1.13, 0.56, border=TREATMENT, fill=BG, radius=0.09),
-        label(pair[0], x - 0.19, y, 30, TREATMENT, bold=True),
-        label(pair[1], x + 0.19, y, 30, TREATMENT, bold=True),
-    )
-
-
-class ExactEnumeration(NarratedScene):
-    number = "04"
+class PredictableError(NarratedScene):
+    number = "03"
 
     def chapter(self):
         people = trial()
         truth = average_effect(people)
-        rows = enumerate_assignments(people)
-        pairs = {"".join(row.treated): row for row in rows}
-        ab, ac = pairs["AB"], pairs["AC"]
-        self.add(header(self.timeline["title"], "Same four patients  /  Two assigned to transfusion"))
-
-        card_x = (-2.58, 0, 2.58, 5.16)
-        frames = VGroup(*(box(x, 0.65, 2.03, 2.63) for x in card_x))
-        names = {patient.id: label(patient.id, x, 1.50, 39, INK, bold=True)
-                 for x, patient in zip(card_x, people)}
-        headings = VGroup(label("○  Usual care", LEFT_EDGE, 0.58, 29, CONTROL, align="left"),
-                          label("■  Transfusion", LEFT_EDGE, -0.25, 29, TREATMENT, align="left"))
-        units = label("Follow-up hemoglobin (g/dL)", 0, -1.37, 34, MUTED)
-        usual = [label(fmt(patient.y0), x, 0.58, 42, CONTROL) for x, patient in zip(card_x, people)]
-        treated = [label(fmt(patient.y1), x, -0.25, 42, TREATMENT) for x, patient in zip(card_x, people)]
-        self.add(frames, *names.values(), headings, units)
+        allocations = enumerate_assignments(people)
+        draw = allocations[0]
+        x_columns = (-2.27, 0.37, 3.01, 5.65)
+        title = label(self.timeline["title"], LEFT_EDGE, 3.50, 32, INK, align="left", bold=True)
+        table = VGroup(
+            label("Follow-up hemoglobin (g/dL)", LEFT_EDGE, 2.36, 33, MUTED, align="left"),
+            label("Patient", LEFT_EDGE, 1.53, 30, MUTED, align="left"),
+            label("Usual care", LEFT_EDGE, 0.56, 34, CONTROL, align="left"),
+            label("Transfusion", LEFT_EDGE, -0.22, 34, TREATMENT, align="left"),
+            line(LEFT_EDGE, 1.11, RIGHT_EDGE, 1.11),
+            *(label(patient.id, x, 1.53, 35, INK, bold=True) for patient, x in zip(people, x_columns)),
+        )
+        observed, hidden = [], []
+        for patient, x in zip(people, x_columns):
+            usual = label(fmt(patient.y0), x, 0.56, 39, CONTROL)
+            treated = label(fmt(patient.y1), x, -0.22, 39, TREATMENT)
+            if patient.id in draw.treated:
+                observed.append(treated)
+                hidden.append(usual)
+            else:
+                observed.append(usual)
+                hidden.append(treated)
+        effect = label(f"Effect in each patient   {fmt(truth, signed=True)} g/dL",
+                       LEFT_EDGE, -1.36, 34, TRUTH, align="left", bold=True)
+        draw_note = label(f"{' and '.join(draw.treated)} assigned to transfusion",
+                          LEFT_EDGE, -1.36, 32, MUTED, align="left")
+        self.add(title, table)
         self.at("world")
-        self.show(*usual, *treated)
+        self.show(*observed, *hidden)
         self.mark("potential-outcomes-both-values")
         self.at("world", 1)
-        effect = mathrow(-1.38, "Each patient's effect", (fmt(truth, signed=True) + " g/dL", TRUTH), size=42)
-        self.swap(units, effect)
+        self.show(effect)
         self.mark("potential-outcomes-true-effect")
-
-        self.at("assigned")
-        self.play(*(Indicate(names[patient], color=TREATMENT) for patient in ab.treated), run_time=0.70)
-        self.at("assigned", 1)
-        observed, hidden = [], []
-        for i, patient in enumerate(people):
-            measured, missing = (treated[i], usual[i]) if patient.id in ab.treated else (usual[i], treated[i])
-            observed.append(measured)
-            hidden.append(missing)
-        observed_units = label("Observed follow-up hemoglobin (g/dL)", 0, -1.37, 34, MUTED)
-        self.play(*(FadeOut(value) for value in hidden), FadeOut(effect), FadeIn(observed_units),
-                  run_time=0.43)
+        self.at("world", 2)
+        self.play(*(FadeOut(cell) for cell in hidden), FadeOut(effect), FadeIn(draw_note),
+                  run_time=0.57)
         self.mark("one-outcome-observed-per-patient")
 
-        plot = AssignmentPlot(truth)
-        raw, adjusted = plot.points(rows, adjusted=False), plot.points(rows, adjusted=True)
-        badges = {pair: pair_badge(pair, i) for i, pair in enumerate(pairs)}
-        pair_title = label("Treated pair", LEFT_EDGE, 1.97, 32, MUTED, align="left")
-        self.at("assigned", 2)
-        self.play(FadeOut(frames), FadeOut(headings), *(FadeOut(value) for value in observed),
-                  *(FadeOut(names[patient]) for patient in ab.control),
-                  *(ReplacementTransform(names[patient], badges["AB"][i + 1])
-                    for i, patient in enumerate(ab.treated)),
-                  FadeIn(badges["AB"][0]), FadeIn(pair_title), FadeIn(plot.guide),
-                  FadeOut(observed_units), FadeIn(plot.truth), run_time=0.85)
-        self.add(badges["AB"], plot.truth)
-        self.mark("known-effect-reference-line")
-
-        ab_raw = dot_value(raw["AB"], ab.u, above=True)
-        ab_adjusted = dot_value(adjusted["AB"], ab.v, above=False)
-        ab_path = trajectory(raw["AB"], adjusted["AB"])
-        treated_mean, control_mean = ab.outcome_means
-        ab_observed = label(f"{fmt(treated_mean, 2)} − {fmt(control_mean, 2)} = {fmt(ab.u, 2)} g/dL",
-                            RIGHT_EDGE, 1.97, 32, RAW, align="right")
-        ab_forecast = label(f"Forecast gap  {fmt(ab.d)}", RIGHT_EDGE, 1.97, 32, FORECAST, align="right")
-        self.at("ab")
-        self.play(TransformFromCopy(badges["AB"], raw["AB"]), FadeIn(ab_raw), FadeIn(ab_observed),
-                  run_time=0.66)
-        self.mark("ab-unadjusted")
-        self.at("ab", 1)
-        self.swap(ab_observed, ab_forecast)
-        self.at("ab", 2)
-        self.play(TransformFromCopy(raw["AB"], adjusted["AB"]), FadeIn(ab_path), run_time=0.86)
-        self.show(ab_adjusted, duration=0.24)
-        self.mark("ab-adjusted-closer")
-
-        ac_raw = dot_value(raw["AC"], ac.u, above=True).shift(p(-0.20, 0))
-        ac_adjusted = dot_value(adjusted["AC"], ac.v, above=False)
-        ac_path = trajectory(raw["AC"], adjusted["AC"])
-        ac_forecast = label(f"Forecast gap  {fmt(ac.d)}", RIGHT_EDGE, 1.97, 32, FORECAST, align="right")
-        old_error, new_error = abs(ac.u - truth), abs(ac.v - truth)
-        error = label(f"Distance from truth  {fmt(old_error)} to {fmt(new_error)}", RIGHT_EDGE, 1.97, 32,
-                      FORECAST, align="right")
-        self.at("ac")
-        self.play(*(FadeOut(obj) for obj in (ab_raw, ab_adjusted, ab_path, ab_forecast)),
-                  *(obj.animate.set_opacity(0.27) for obj in (badges["AB"], raw["AB"], adjusted["AB"])),
-                  FadeIn(badges["AC"]), run_time=0.35)
-        self.play(TransformFromCopy(badges["AC"], raw["AC"]), FadeIn(ac_raw), run_time=0.67)
-        self.mark("ac-unadjusted")
-        self.at("ac", 1)
-        self.show(ac_forecast)
-        self.at("ac", 2)
-        self.play(TransformFromCopy(raw["AC"], adjusted["AC"]), FadeIn(ac_path), run_time=0.92)
-        self.show(ac_adjusted, duration=0.23)
-        self.mark("ac-adjusted-farther")
-        self.at("ac", 3)
-        self.swap(ac_forecast, error)
-        self.mark("ac-absolute-error-grows")
-
-        remaining = [key for key in pairs if key not in {"AB", "AC"}]
-        all_pairs_title = label("Treated pairs", LEFT_EDGE, 1.97, 32, MUTED, align="left")
-        self.at("six")
-        self.play(*(FadeOut(obj) for obj in (ac_raw, ac_adjusted, ac_path, error)),
-                  ReplacementTransform(pair_title, all_pairs_title),
-                  *(obj.animate.set_opacity(1) for obj in (badges["AB"], raw["AB"], adjusted["AB"])),
-                  *(FadeIn(badges[key]) for key in remaining), run_time=0.42)
-        self.play(LaggedStart(*(TransformFromCopy(badges[key], raw[key]) for key in remaining),
-                              lag_ratio=0.28), run_time=1.05)
-        self.at("six", 1)
-        self.play(LaggedStart(*(TransformFromCopy(raw[key], adjusted[key]) for key in remaining),
-                              lag_ratio=0.24), run_time=1.02)
+        plot = AssignmentErrors(allocations, truth)
+        opening_index = plot.rows.index(draw)
+        opening_dot_value = label(fmt(draw.u, 2, signed=True), plot.axis.x(draw.u) - 0.14,
+                                  plot.y[opening_index] + 0.05, 29, RAW, align="right", bold=True)
+        self.at("pairs")
+        self.play(FadeOut(table), FadeOut(draw_note), *(FadeOut(cell) for cell in observed),
+                  FadeIn(plot.guides), FadeIn(plot.dots), FadeIn(plot.dot_key),
+                  FadeIn(plot.slider), FadeIn(plot.knob), FadeIn(opening_dot_value), run_time=0.73)
         self.mark("six-equally-weighted-assignments")
-        self.at("six", 2)
-        tied = [key for key, row in pairs.items() if row.d == 0]
-        self.play(*(Indicate(obj, color=TRUTH, scale_factor=1.2)
-                    for key in tied for obj in (badges[key], raw[key], adjusted[key])), run_time=0.67)
-        self.mark("stacked-tied-assignments")
+        self.at("pairs", 1)
+        self.play(FadeIn(plot.reference), run_time=0.55)
+        self.bring_to_front(plot.dots)
+        self.mark("common-mean-reference")
+        self.at("parts")
+        self.play(FadeOut(opening_dot_value), FadeIn(plot.fixed_key), FadeIn(plot.fixed), run_time=0.46)
+        self.mark("fixed-remaining-error")
+        self.at("parts", 1)
+        sd = plot.sd_label(0)
+        self.show(plot.forecast_key, plot.forecasts, plot.spread, plot.spread_label, sd)
+        self.bring_to_front(plot.dots)
+        self.mark("signed-forecast-arrows")
 
-        errors = [(abs(row.u - truth), abs(row.v - truth)) for row in rows]
-        closer = sum(after < before for before, after in errors)
-        farther = sum(after > before for before, after in errors)
-        unchanged = len(rows) - closer - farther
-        counts = label(f"{closer} closer    ·    {farther} farther    ·    {unchanged} unchanged",
-                       0, 1.97, 34, INK)
-        self.at("spread")
-        self.play(*(FadeOut(badge) for badge in badges.values()), FadeOut(all_pairs_title), FadeIn(counts),
-                  run_time=0.45)
-        extremes = (min(pairs, key=lambda key: pairs[key].u), max(pairs, key=lambda key: pairs[key].u))
-        paths = VGroup(*(trajectory(raw[key], adjusted[key]) for key in extremes))
-        tips = VGroup(*(label(f"{key} started {direction}", raw[key].get_x(), plot.raw_y + 0.43, 28, FORECAST)
-                        for key, direction in zip(extremes, ("lower", "higher"))))
-        self.at("spread", 1)
-        self.show(tips, duration=0.26)
-        self.grow(*paths)
-        self.mark("forecast-imbalance-explains-extremes")
-        self.at("spread", 2)
-        center = label(f"Both averages  {fmt(mean(row.u for row in rows), signed=True)} g/dL",
-                       LEFT_EDGE, 1.97, 35, TRUTH, align="left", bold=True)
-        self.play(FadeOut(tips), FadeOut(paths), FadeOut(counts), FadeIn(center), run_time=0.46)
-        self.mark("both-means-at-truth")
-        self.at("spread", 3)
-        self.show(plot.sd((row.u for row in rows), adjusted=False))
-        self.mark("unadjusted-standard-deviation")
-        self.at("spread", 4)
-        adjusted_sd = plot.sd((row.v for row in rows), adjusted=True)
-        self.show(adjusted_sd)
-        self.mark("standard-deviations-on-common-scale")
+        ac = plot.rows[plot.ac_index]
+        ac_y = plot.y[plot.ac_index]
+        annotation_x = plot.axis.x(ac.v) + 0.72
+        ac_note = VGroup(
+            line(plot.axis.x(ac.v) + 0.17, ac_y, annotation_x - 0.13, ac_y, ADJUSTED, 2),
+            label(f"{fmt(ac.u, signed=True)}  →  {fmt(ac.v, signed=True)}",
+                  annotation_x, ac_y + 0.21, 30, ADJUSTED, align="left", bold=True),
+            label(f"Absolute error  {fmt(abs(ac.u - truth))} → {fmt(abs(ac.v - truth))}",
+                  annotation_x, ac_y - 0.19, 26, MUTED, align="left"),
+        )
+        self.at("once")
+        self.play(FadeIn(plot.focus), plot.names[plot.ac_index].animate.set_color(ADJUSTED),
+                  FadeOut(sd), run_time=0.34)
+        self.add(plot.moving)
+        self.at("once", 0, offset=0.52)
+        plot.move_to_weight(self, 1, 2.25)
+        sd = plot.sd_label(1)
+        self.show(sd, duration=0.22)
+        self.mark("onefold-standard-deviation")
+        self.at("once", 1)
+        self.show(ac_note, duration=0.42)
+        self.mark("ac-absolute-error-grows")
+        self.at("once", 2)
+        self.play(FadeOut(ac_note), plot.names[plot.ac_index].animate.set_color(INK),
+                  plot.focus.animate.set_stroke(opacity=0), run_time=0.55)
+        self.mark("six-draws-contract")
 
-        triple = enumerate_assignments(people, b=3)
-        tripled = plot.points(triple, adjusted=True)
-        triple_rule = label("Subtract 3 × the forecast gap", RIGHT_EDGE, 1.97, 32, FORECAST, align="right")
         self.at("triple")
-        self.play(FadeOut(adjusted_sd), FadeIn(triple_rule), run_time=0.26)
-        self.play(*(Transform(adjusted[key], tripled[key]) for key in pairs), run_time=1.36)
-        self.mark("triple-correction")
+        self.play(FadeOut(sd), run_time=0.22)
+        self.at("triple", 0, offset=0.47)
+        plot.move_to_weight(self, 3, 2.55)
+        self.mark("triple-direction-reversal")
         self.at("triple", 1)
-        self.show(plot.sd((row.v for row in triple), adjusted=True))
+        sd = plot.sd_label(3)
+        self.show(sd, duration=0.32)
         self.mark("triple-standard-deviation")
+        self.at("again")
+        self.play(FadeOut(sd), run_time=0.22)
+        plot.move_to_weight(self, 1, 2.20)
+        self.show(plot.sd_label(1), duration=0.24)
+        self.mark("onefold-restored")

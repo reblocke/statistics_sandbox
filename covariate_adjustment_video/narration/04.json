@@ -1,62 +1,37 @@
 {
-  "title": "What changes across six assignments?",
+  "title": "What can prognosis add to a trial?",
   "beats": [
     {
-      "id": "world",
+      "id": "size",
       "cues": [
-        "For these four invented patients, we can specify both outcomes.",
-        "Transfusion raises hemoglobin by one gram per deciliter in all four."
+        "Consider a balanced trial with a continuous outcome like hemoglobin.",
+        "Suppose baseline information explains half the variation within each arm.",
+        "With a common additive effect, an adjusted trial of a thousand patients",
+        "can be about as precise as an unadjusted trial of two thousand."
       ]
     },
     {
-      "id": "assigned",
+      "id": "prognosis",
       "cues": [
-        "Give A and B the transfusion.",
-        "In a real trial, we see just the outcome under each patient's assignment.",
-        "Here we know the true average effect. The vertical line marks plus one."
+        "In sepsis, we may care about death within twenty-eight days.",
+        "Before assignment, ask the enrolling clinician for a forecast under usual care.",
+        "One patient has a single failing organ.",
+        "Another has frailty and several failing organs.",
+        "A prediction model could supply the same kind of forecast."
       ]
     },
     {
-      "id": "ab",
+      "id": "arms",
       "cues": [
-        "Their unadjusted estimate is minus zero point one.",
-        "Their lower starting hemoglobin predicted a gap in that direction.",
-        "Follow the same draw to its adjusted estimate, plus zero point nine."
+        "By chance, patients assigned to treatment had higher predicted mortality.",
+        "Yet slightly fewer of them died."
       ]
     },
     {
-      "id": "ac",
+      "id": "correct",
       "cues": [
-        "Now give A and C the transfusion. Their estimate is plus zero point eight.",
-        "Subtract their forecast gap of minus a half.",
-        "Adjustment carries the estimate past the truth to plus one point three.",
-        "This time the error grows from two tenths to three tenths."
-      ]
-    },
-    {
-      "id": "six",
-      "cues": [
-        "Add the four remaining treated pairs. Each assignment is equally likely.",
-        "Each dot represents an estimate from one assignment of the same four patients.",
-        "Where two assignments give the same estimate, the dots are stacked."
-      ]
-    },
-    {
-      "id": "spread",
-      "cues": [
-        "Two draws moved closer to the truth, two moved farther, and two stayed put.",
-        "At both extremes, the baseline gap explains much of the error.",
-        "Across all six assignments, both rows average exactly one.",
-        "The unadjusted standard deviation is zero point six five.",
-        "With adjustment, it falls to zero point one eight grams per deciliter."
-      ]
-    },
-    {
-      "id": "triple",
-      "cues": [
-        "Tripling the correction keeps the mean at one.",
-        "The standard deviation rises to one point three three,",
-        "wider than before adjustment. The correction was too large for the error."
+        "The gap between those contrasts now points toward lower mortality.",
+        "The adjusted estimate is six fewer deaths per hundred patients."
       ]
     }
   ]

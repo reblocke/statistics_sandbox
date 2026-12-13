@@ -1,12 +1,12 @@
 # Why adjust for covariates in a randomized trial?
 
-This narrated film for clinical trialists opens with a transfusion trial in which the unadjusted and adjusted hemoglobin estimates have opposite signs. The same four patients illustrate why a prespecified correction can preserve the average estimate across randomizations, how it can improve precision, and how it can move an individual estimate farther from the truth. The closing chapters apply the argument to a sepsis trial and show what a narrower mortality interval can tell a clinician. All patient examples are synthetic. [Production specification](tickets/00-master.md) · [Verification report](VERIFICATION.md)
+Four randomized patients finish a transfusion trial with nearly identical mean hemoglobin. Where did they start? This narrated film follows the same patients from their baseline forecasts to their observed outcomes, then shows how chance imbalances can widen the estimates from repeated randomizations. It closes with what a more precise mortality interval lets a trialist conclude. All examples are synthetic. [Production specification](tickets/00-master.md) · [Verification report](VERIFICATION.md)
 
 ## Watch the film
 
-The six chapters run **6:35.367**. Both movies use the same narration. The transcript, chapter times and subtitles are also available in a checkout without generated media. [Clean movie](build/deliverables/covariate-adjustment.mp4) · [Movie with burned captions](build/deliverables/covariate-adjustment.captioned.mp4) · [Transcript](evidence/six-chapter/transcript.md) · [Chapter times](evidence/six-chapter/chapters.md) · [SRT](evidence/six-chapter/covariate-adjustment.srt) · [WebVTT](evidence/six-chapter/covariate-adjustment.vtt)
+The five sequences run **4:32.667**. [Clean movie](build/deliverables/covariate-adjustment.mp4) · [Movie with burned captions](build/deliverables/covariate-adjustment.captioned.mp4) · [Transcript](evidence/intuition-first/transcript.md) · [Chapter times](evidence/intuition-first/chapters.md) · [SRT](evidence/intuition-first/covariate-adjustment.srt) · [WebVTT](evidence/intuition-first/covariate-adjustment.vtt)
 
-The written companion derives the continuous-outcome example with 1,000 versus 2,000 participants. The optional physician pilot includes seven questions and a facilitator’s scoring key. [Sample-size companion](COMPANION.md) · [Physician pilot](LEARNER-PILOT.md)
+The companion explains the fixed-score result, its boundary for trial-fitted models and the illustrative 1,000-versus-2,000 sample-size comparison. The physician pilot includes three open-ended teach-back questions and a facilitator’s key. [Statistical companion](COMPANION.md) · [Physician pilot](LEARNER-PILOT.md)
 
 ## Reproduce the build
 
@@ -18,7 +18,7 @@ Run the commands from this directory. The tested environment uses Python 3.11, u
 | Run numerical and production tests | `uv run --locked python -m unittest discover -s tests -v` |
 | List the current chapters | `uv run --locked python scripts/build.py list` |
 | Generate and measure narration | `uv run --locked python scripts/build.py audio` |
-| Render narrated previews of the mathematical argument | `uv run --locked python scripts/build.py render --quality preview 01 02 03 04` |
+| Render narrated previews of the mathematical argument | `uv run --locked python scripts/build.py render --quality preview 01 02 03` |
 | Render all narrated previews | `uv run --locked python scripts/build.py render --quality preview` |
 | Render, assemble and check both final movies | `uv run --locked python scripts/build.py build --decode` |
 | Recheck the delivery | `uv run --locked python scripts/build.py verify --decode` |
@@ -31,7 +31,7 @@ For an optional offline speech-recognition audit, run `python scripts/check_inte
 
 Both `build` and `assemble` verify a complete candidate before replacing `build/deliverables/`. `build --decode` also decodes both full movies before installation. Writers share a lock per build directory. Replacing an existing delivery uses a same-filesystem atomic directory exchange on macOS or Linux. If that operation fails, the previous release stays installed.
 
-The six-chapter film must fit within 6:45. Both signed opening estimates must appear by 0:05 and be spoken with their units by 0:20. `verification.json` records the measured runtime and each opening reveal and speech time. Each delivery keeps its reference recordings, scripts, measured timings and render marks under `.verification-inputs/`. Include that directory when copying a delivery for verification. A delivery made by the earlier builder needs one `build --decode` to create these references. The first render after the upgrade regenerates chapter caches whose stamps lack picture or mark hashes.
+The five-sequence film has a 5:00 ceiling. Its opening must show follow-up on the first frame, baseline and follow-up together by 0:15 and the adjusted arm contrast by 0:55. The verification report records all three measured reveal times. Each delivery keeps its reference recordings, scripts, measured timings and render marks under `.verification-inputs/`. Include that directory when copying a delivery for verification. A delivery made by the earlier builder needs one `build --decode` to create these references. The first render after the upgrade regenerates chapter caches whose stamps lack picture or mark hashes.
 
 To audit one chapter in the delivered film, append its number to the speech-audit command, for example `02`. The audit reads that chapter’s start and end from the movie. With no chapter numbers, it checks the entire film. Add `--wav` to check individual working recordings before assembly.
 
@@ -43,9 +43,9 @@ To audit one chapter in the delivered film, append its number to the speech-audi
 
 ## Replay the review
 
-The six-chapter verification report links the movie hashes to the narration, visual review and playback checks. The earlier 8:05.700 edition and its verification inputs are preserved locally under `build/editions/8m05/deliverables/`. [Six-chapter verification](VERIFICATION.md) · [Previous film](build/editions/8m05/deliverables/covariate-adjustment.captioned.mp4) · [Previous verification](VERIFICATION-8m05.md) · [Earlier evidence](evidence/6acde80/README.md)
+The two previous releases retain their separate verification inputs. [Current verification](VERIFICATION.md) · [6:35 film](build/editions/6m35/deliverables/covariate-adjustment.captioned.mp4) · [6:35 verification](VERIFICATION-6m35.md) · [8:05 film](build/editions/8m05/deliverables/covariate-adjustment.captioned.mp4) · [8:05 verification](VERIFICATION-8m05.md)
 
-Run these commands from this directory to generate new measurements in `build/review/replay/`. Set `CA_BUILD_DIR` consistently when using a separate build directory. Reveal and speech comparisons read the installed release’s own timings. The original `6acde80` captioned film predates retained inputs and can also be checked using its matching build caches. The joined preview uses the first four rendered chapter previews.
+Run these commands from this directory to generate new measurements in `build/review/replay/`. Set `CA_BUILD_DIR` consistently when using a separate build directory. Reveal and speech comparisons read the installed release’s own timings. The original `6acde80` captioned film predates retained inputs and can also be checked using its matching build caches. The joined preview uses the first three narrated chapter previews.
 
 | Check | Command | Result |
 |---|---|---|
@@ -53,7 +53,7 @@ Run these commands from this directory to generate new measurements in `build/re
 | Check the selected reveals | `uv run --locked python scripts/replay_review.py reveals` | Settled animation times, authored cues, decoded picture times and a contact sheet per chapter |
 | Compare all delivered speech cues with their source WAVs | `uv run --locked python scripts/replay_review.py audio` | Cue-level RMS-envelope correlations and measured lags on a 5 ms grid |
 | Play the clean film through at native speed | `uv run --locked python scripts/replay_review.py playback` | Elapsed decoding time, the movie hash and one picture every three seconds |
-| Join chapters 01–04 after rendering their previews | `uv run --locked python scripts/replay_review.py prototype` | Narrated `first-four.mp4` and `first-four.captioned.mp4` |
+| Join chapters 01–03 after rendering their previews | `uv run --locked python scripts/replay_review.py prototype` | Narrated `first-three.mp4` and `first-three.captioned.mp4` |
 
 The full-picture scan and optional offline speech-recognition commands are listed under [Reproduce the build](#reproduce-the-build). A viewer assessing a different film should identify its media hashes in the new review.
 

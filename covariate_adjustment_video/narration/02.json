@@ -1,42 +1,47 @@
 {
-  "title": "What did baseline hemoglobin predict?",
+  "title": "Why can we subtract the forecast gap?",
   "beats": [
     {
-      "id": "observed",
+      "id": "fixed",
       "cues": [
-        "Both arms supplied these outcomes."
+        "Could a bad forecast bias the answer? Hide the outcomes."
       ]
     },
     {
-      "id": "baseline",
+      "id": "first",
       "cues": [
-        "By chance, the treated patients started one gram per deciliter lower."
+        "With A and B treated, the gap is minus one."
       ]
     },
     {
-      "id": "predict",
-      "hold": 1.3,
+      "id": "reverse",
       "cues": [
-        "Under usual care, who would you expect to finish lower?"
+        "Reverse their assignments. The forecast gap becomes plus one."
       ]
     },
     {
-      "id": "forecast",
+      "id": "pairs",
       "cues": [
-        "We chose baseline hemoglobin as our usual-care forecast before the draw."
+        "Both draws are equally likely. The other pairs cancel too."
       ]
     },
     {
-      "id": "correct",
+      "id": "arbitrary",
       "cues": [
-        "Subtract the forecast gap.",
-        "That leaves a positive difference of nine tenths of a gram per deciliter."
+        "Even arbitrary fixed scores give a group difference averaging zero."
       ]
     },
     {
-      "id": "objection",
+      "id": "mean",
       "cues": [
-        "What if our forecasts were wrong?"
+        "Across randomizations, the observed difference averages to the true effect",
+        "in these four patients."
+      ]
+    },
+    {
+      "id": "subtract",
+      "cues": [
+        "Subtracting a fixed multiple of a zero-average gap preserves that mean."
       ]
     }
   ]

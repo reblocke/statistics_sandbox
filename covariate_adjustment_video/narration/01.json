@@ -1,23 +1,57 @@
 {
-  "title": "Same trial, opposite signs",
+  "title": "Where did these patients start?",
   "beats": [
     {
-      "id": "opening-raw",
+      "id": "followup",
       "cues": [
-        "In this randomized transfusion trial, the unadjusted hemoglobin difference",
-        "is minus a tenth of a gram per deciliter."
+        "The transfusion arm finished a tenth of a gram lower than usual care."
       ]
     },
     {
-      "id": "opening-adjusted",
+      "id": "bedside",
+      "hold": 0.95,
       "cues": [
-        "With adjustment, it's plus nine tenths of a gram per deciliter."
+        "At the bedside, you'd ask where each patient started."
       ]
     },
     {
-      "id": "same-patients",
+      "id": "baseline",
       "cues": [
-        "Both analyses use the same outcomes. Why did the sign change?"
+        "By chance, the transfusion group started a full gram lower."
+      ]
+    },
+    {
+      "id": "forecast",
+      "cues": [
+        "Before randomization, we chose baseline hemoglobin",
+        "to forecast follow-up under usual care."
+      ]
+    },
+    {
+      "id": "distance",
+      "cues": [
+        "Keep the measurements in view. Call each patient's own forecast zero.",
+        "Above forecast is positive, and below is negative."
+      ]
+    },
+    {
+      "id": "treated",
+      "cues": [
+        "Transfusion patients averaged zero point nine five above forecast."
+      ]
+    },
+    {
+      "id": "control",
+      "cues": [
+        "Of the other two, one finished above forecast and one below.",
+        "Their mean was just zero point zero five above."
+      ]
+    },
+    {
+      "id": "adjusted",
+      "cues": [
+        "The difference is plus nine tenths of a gram per deciliter.",
+        "Both randomized groups supplied the measured outcomes."
       ]
     }
   ]

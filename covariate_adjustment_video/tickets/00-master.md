@@ -1,27 +1,26 @@
 # Why adjust for covariates in a randomized trial?
 
-This specification governs the six-chapter film for critical care trialists and fellows. The twelve individual tickets retain the original storyboard. The six current chapter titles and their order are in the [chapter manifest](../chapters.json).
+This five-sequence film is for physicians interpreting randomized trials. Its starting question is whether nearly identical follow-up hemoglobin means imply that a transfusion had little effect. The twelve scene tickets preserve the original storyboard. The [chapter manifest](../chapters.json) defines the current film.
 
 ## Editorial sequence
 
-Aim for 6:30 at the existing speaking pace, with a 6:45 ceiling. Show the two estimates from the same trial by 0:05 and finish saying both signed values and their units by 0:20. Give the viewer time to predict the baseline gap, reverse an assignment and work out the mean after subtracting a zero-average correction.
+Aim for 4:30 at the existing speaking rate, with a ceiling of 5:00. Give the viewer time to notice where the patients started, follow the changing error on one assignment, and read the closing interval.
 
-| Chapter | Target start | What to show |
-|---|---:|---|
-| 01 | 0:00 | Open with the same hypothetical trial yielding −0.1 and +0.9 g/dL. Label both estimates and keep both groups visible. Ask how incorporating baseline information can change the sign. |
-| 02 | 0:18 | Reveal follow-up hemoglobin, then baseline measurements on the same four patients. Draw the signed distance from the fixed usual-care forecast gap of −1.0 to the observed gap of −0.1. |
-| 03 | 0:45 | Keep forecasts attached to patients when assignment reverses. Move equally likely opposite gaps to zero. Repeat with arbitrary fixed scores in their own units. Carry that zero into the expectation of the adjusted estimator. |
-| 04 | 2:20 | Reveal both outcomes in the hypothetical cohort, then hide the outcome each assignment would conceal. Carry the treated pairs into six equally likely estimates on one axis. Follow AB closer to the truth and AC farther away. Compare both standard deviations and briefly triple the correction on the same scale. |
-| 05 | 4:15 | Reuse the forecast-to-observed arrow in sepsis. Keep 29% and 30% observed mortality visible. The +5 percentage-point forecast difference and −1-point observed difference give −6 points. |
-| 06 | 5:15 | Explain why a model fitted to trial outcomes needs its own justification. Keep the marginal mortality contrast and design-appropriate interval. Close on a separate randomized trial with two zero estimates, 95% intervals of ±6 and ±4.2, and clinical thresholds of ±5 deaths per 100. |
+| Sequence | Visual and scientific purpose |
+|---|---|
+| 01 · Bedside question | Open on four observed outcomes and arm means of 8.20 and 8.30 g/dL. Show baseline beside follow-up within 15 seconds. Translate copies of the patients’ trajectories to a common forecast zero, retaining the observed outcomes and both randomized arms. Reveal the adjusted difference of +0.90 g/dL by 0:55. |
+| 02 · Randomization | Reverse the assignment of the fixed forecasts. Cancel the equally likely opposite gaps, then show the other complementary pairs. Explain in words why subtracting a contrast that averages to zero preserves the average treatment estimate. Give the conditions for the exact result. |
+| 03 · Precision | Introduce the known effect in the invented cohort. Give each of the six equally likely assignments a lane, grouping complementary draws. On a common scale, show the remaining error from the truth to the once-adjusted estimate, then the signed forecast contribution from there to the current estimate. Change the multiplier from zero to one to three and back to one. Follow AC as it crosses the truth. Compare the spreads and keep the reference fixed. |
+| 04 · Trial planning and prognosis | First show how explaining 50% of within-arm continuous outcome variance in the stated setting can give 1,000 adjusted participants about the precision of 2,000 unadjusted. Then show an enrolling clinician’s forecasts for two illustrative patients in sepsis, 10% and 70%. Relate the separate cohort’s +5-point forecast difference and −1-point observed difference to its −6-point adjusted mortality estimate. |
+| 05 · Clinical inference | Give the prespecification, marginal risk difference and uncertainty guidance in one sentence. In a separate trial with both point estimates at zero, shrink the interval from ±6 to ±4.2 per 100 around the fixed center. Keep the original visible. Let the reader compare both intervals with the prespecified thresholds of ±5. |
 
-Reserve the narrowing distribution for treatment-effect estimates across assignments. Give every treated pair its own dot, including at tied estimates. Keep patient outcomes and forecasts on patient cards and retain treatment and control symbols across scenes. State the complete narration in the subtitle track and use figure text for units, labels and visual comparisons.
+Use small contextual labels and reserve the bottom band for complete subtitles. Keep the randomized arms distinct in shape and text. Patient measurements, fixed individual forecasts and estimates across randomizations use distinct representations. The [companion](../COMPANION.md) treats trial-fitted estimators and the continuous-outcome planning approximation.
 
 ## Statistical checks
 
 Fix the four patients and both potential outcomes for each. Assign two patients to each group with every treated pair equally likely. With consistency, complete ascertainment and no interference, the observed difference in arm means is unbiased for the fixed cohort’s average assignment effect. A fixed pretreatment score contrast averages to zero over randomizations. Neither the score’s accuracy nor equality of individual effects is required for that result. The equal-probability reversal used in the animation relies on the balanced design.
 
-For the three estimates below, use the observed contrast minus a fixed multiplier times the forecast contrast. All amounts are in g/dL. Each row has probability 1/6.
+For the estimates below, use the observed contrast minus a fixed multiplier times the forecast contrast. All amounts are in g/dL. Each row has probability 1/6.
 
 | Treated | Forecast contrast | Raw | Adjusted | Triple correction |
 |---|---:|---:|---:|---:|
@@ -32,17 +31,15 @@ For the three estimates below, use the observed contrast minus a fixed multiplie
 | BD | 0.5 | 1.2 | 0.7 | −0.3 |
 | CD | 1.0 | 2.1 | 1.1 | −0.9 |
 
-All three averages are +1. Their population variances are 5/12, 1/30 and 53/30 (g/dL)². The adjusted estimates move farther from the truth in AC and BD. The two mortality examples are independent hypothetical illustrations. Keep mortality contrasts on the percentage-point scale.
+At every fixed multiplier the average estimate is +1 g/dL. Their population variances are 5/12, 1/30 and 53/30 (g/dL)². The adjusted estimates move farther from the truth in AC and BD. The two mortality examples are independent hypothetical illustrations. Keep mortality contrasts on the percentage-point scale.
 
 ## Production acceptance
 
-1. **Statistics.** Check the exact estimates, variances and signed changes against independent arithmetic. Preserve coverage of arbitrary fixed forecasts, heterogeneous effects and unequal fixed arm sizes.
-2. **Teaching.** Review the first four chapters as a continuous narrated preview. Inspect the sign change, reversal, worsening draw and overcorrection. Review all six chapters for pacing, continuity, the fitted-regression boundary and the closing clinical interpretation.
-3. **Engineering.** The local build uses locked dependencies and individually renderable chapters. Test rejection of swapped captioned media and missing or stale chapter indexes. Confirm a retry regenerates truncated or same-length altered narration.
-4. **Picture.** Review decoded final frames and transitions at delivery resolution. Check quantitative reveals against their spoken cues, use shape and labels as well as color, and maintain a clear caption band.
-5. **Sound and captions.** Check speech intelligibility, clipping, timing and both subtitle formats. Keep captions within two lines, 42 characters per line and 17 characters per second. Sample the first, middle and last cue boundaries of every chapter against the delivered audio, with a 200 ms tolerance.
-6. **Delivery.** Produce clean and burned-caption 1080p/30 H.264 movies with matching AAC narration, six chapter markers and audio/video durations within one frame. Include SRT, WebVTT, transcript, both chapter indexes, the sample-size companion, the physician pilot and its key, verification evidence and checksums. Validate the replacement at its final local path. Record observed outcomes in the [verification report](../VERIFICATION.md).
+1. **Statistics.** Check exact estimates, signed component lengths and variances by independent enumeration. Include the intermediate half correction and the cases with arbitrary fixed forecasts, heterogeneous effects and unequal fixed arm sizes. Check both mortality examples and the sample-size illustration independently.
+2. **Teaching.** Join the first three sequences, replay the narrated prototype at normal speed, and inspect the movement without captions. Correct presentation defects. Compare the final film with the archived 6:35 cut. Use the optional [physician pilot](../LEARNER-PILOT.md) to distinguish demonstrated comprehension from the editorial assessment.
+3. **Engineering.** Run the locked build and tests through normal entry points. Exercise stale or corrupt caches, the historical release verifiers, the five-minute ceiling and the opening deadlines. Keep the earlier editions available for comparison.
+4. **Picture.** Inspect decoded final frames and all cuts, and check quantitative reveals against the spoken cues. Keep important marks legible at video size and clear of captions.
+5. **Sound and captions.** Check speech intelligibility, clipping, timing, SRT and WebVTT. Limit captions to two lines, 42 characters per line and 17 characters per second. Check measured caption boundaries against delivered speech with a 200 ms tolerance.
+6. **Delivery.** Produce clean and burned-caption 1080p/30 H.264 movies with matching AAC narration, five chapter markers and audio/video durations within one frame. Include subtitle files, transcript, both chapter indexes, companion, physician pilot, verification report and checksums. Validate the release at its final path and record results in the [verification report](../VERIFICATION.md).
 
-Use the [continuous-outcome companion](../COMPANION.md) for the sample-size calculation. The [optional physician pilot](../LEARNER-PILOT.md) measures comprehension and perceived pace when viewer responses are available.
-
-The signed number lines, reused patient positions and linked representations follow the visual approach of the repository’s [diagnostic reasoning notebook](../../diagnosis_llms/notebooks/display_reasoning.ipynb) and [continuous multiclass notebook](../../diagnosis_llms/notebooks/multi_class_cont.ipynb).
+The signed number lines, stable patient positions and linked representations follow the repository’s [diagnostic reasoning notebook](../../diagnosis_llms/notebooks/display_reasoning.ipynb) and [continuous multiclass notebook](../../diagnosis_llms/notebooks/multi_class_cont.ipynb).

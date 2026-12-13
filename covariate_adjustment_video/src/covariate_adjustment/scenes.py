@@ -1,29 +1,25 @@
-"""Manim entry points for the six chapters in production order."""
+"""Manim entry points for the five sequences of the intuition-first film."""
 
-from covariate_adjustment.central import BaselineForecast, ReverseRandomization, SameTrial
-from covariate_adjustment.precision import ExactEnumeration
+from covariate_adjustment.central import ClinicalIntuition, FixedForecasts
 from covariate_adjustment.implications import ClinicalInterpretation, MortalityRisk
+from covariate_adjustment.precision import PredictableError
 
 
-class CA01(SameTrial):
+class CA01(ClinicalIntuition):
     pass
 
 
-class CA02(BaselineForecast):
+class CA02(FixedForecasts):
     pass
 
 
-class CA03(ReverseRandomization):
+class CA03(PredictableError):
     pass
 
 
-class CA04(ExactEnumeration):
+class CA04(MortalityRisk):
     pass
 
 
-class CA05(MortalityRisk):
-    pass
-
-
-class CA06(ClinicalInterpretation):
+class CA05(ClinicalInterpretation):
     pass

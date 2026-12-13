@@ -303,6 +303,7 @@ def repeated_example() -> RepeatedExample:
 class MortalityExample:
     predicted: tuple[Fraction, Fraction]
     observed: tuple[Fraction, Fraction]
+    illustrative_forecasts: tuple[tuple[str, Fraction], ...] = ()
 
     @property
     def d(self) -> Fraction:
@@ -326,6 +327,8 @@ def mortality_example() -> MortalityExample:
             Fraction(treatment["deaths"], treatment["patients"]),
             Fraction(control["deaths"], control["patients"]),
         ),
+        tuple((item["presentation"], exact(item["usual_care_risk"]))
+              for item in data["illustrative_forecasts"]),
     )
 
 

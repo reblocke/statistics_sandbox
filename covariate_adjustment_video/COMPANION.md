@@ -13,6 +13,18 @@ Here σ² is the within-arm variance of individual outcomes before adjustment. T
 
 The film’s sepsis example illustrates subtraction on the mortality risk-difference scale. To plan a mortality trial, the relevant quantities include arm risks, the prognostic information available at baseline, the chosen estimator, and the randomization design. The continuous-outcome calculation above applies to its own setting.
 
-## How this relates to the four patients
+## What did the four patients contribute?
 
-The four-patient example asks a different question. With those patients fixed, each of six possible assignments produces one treatment-effect estimate. The forecast difference averages to zero under randomization. A rule and weight fixed in advance therefore preserve the mean estimate, even with poor forecasts. Precision depends on how well the correction tracks the error in the unadjusted difference. Fitting coefficients to outcomes from the trial requires a justification for the fitted estimator and its uncertainty. [Lin on regression adjustment in randomized experiments](https://doi.org/10.1214/12-AOAS583)
+The prespecified forecast in the transfusion example is each patient's baseline hemoglobin. When A and B receive transfusion, the observed follow-up measurements exceed their forecasts by 1.1 and 0.8 g/dL. For C and D under usual care, the differences are +0.2 and −0.1 g/dL. Comparing the randomized groups gives 0.95 − 0.05 = +0.90 g/dL. Each patient contributes one observed outcome. An individual change from baseline can also reflect the course of illness or measurement variation.
+
+Random assignment identifies the comparison of treatment strategies. With a fixed cohort, complete randomization and follow-up, consistency and no interference between patients, the observed difference in arm means is unbiased for the cohort's average effect of assignment. In this balanced trial each assignment and its equally probable reverse have opposite differences in mean baseline forecast. Subtracting a fixed multiple of that difference preserves the expected estimate, even if every patient's forecast is inaccurate.
+
+The six moving dots are six estimates from the same four hypothetical patients. Write the observed difference as the true average effect plus the difference in forecasts plus the remaining error. A correction of size *w* leaves the remaining error and (1 − *w*) times the forecast difference. Those two components can point in opposite directions. The adjusted AC estimate moves farther from the truth even though the six estimates as a group have a smaller standard deviation. The film can draw the truth line because the example specifies both potential outcomes for each patient. The calculation of each estimate uses only observed outcomes and fixed forecasts.
+
+## How would this work in a mortality trial?
+
+Record usual-care risk forecasts using information available before treatment assignment. The film’s 10% and 70% forecasts illustrate two clinical presentations. The hypothetical 100-patient treatment and control arms have mean forecasts of 35% and 30% and observed mortality of 29% and 30%. The target is the difference in 28-day mortality risk across all randomized patients. The fixed-score estimate subtracts the five-percentage-point forecast gap from the observed difference of −1 percentage point.
+
+Prespecify the prognostic measurements, target effect, estimator and confidence interval. A regression that learns its coefficients from trial outcomes can yield different coefficients under another assignment. Its finite-sample bias and confidence interval require their own justification given the estimator and randomization design. [Lin on regression adjustment in randomized experiments](https://doi.org/10.1214/12-AOAS583)
+
+In the separate closing example both risk-difference estimates are zero. The 95% interval from −6 to +6 deaths per 100 includes the prespecified clinically important thresholds of ±5. The interval from −4.2 to +4.2 excludes effects of that size in either direction. It remains compatible with zero and with smaller benefits or harms.
