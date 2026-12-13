@@ -1,0 +1,12 @@
+{
+  "filename": "first-four.captioned.mp4",
+  "movie_sha256": "05dafa3dfc37a679a070df433073506f31bc29f550b2ffd5d402737a9ceef009",
+  "frames": 7579,
+  "media_seconds": 252.633333,
+  "sound": "aac",
+  "chapters": 4,
+  "decode_elapsed_seconds": 252.17,
+  "ordered_samples": 85,
+  "sample_period_seconds": 3,
+  "playback_rate": 1
+}

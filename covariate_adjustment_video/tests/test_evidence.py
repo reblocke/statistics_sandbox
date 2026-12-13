@@ -1,4 +1,4 @@
-"""Regression checks for the historical review in a checkout without generated media."""
+"""Check that each archived review identifies its exact local delivery."""
 
 import hashlib
 import json
@@ -10,14 +10,15 @@ from urllib.parse import urlsplit
 
 PROJECT = Path(__file__).resolve().parents[1]
 EVIDENCE = PROJECT / "evidence" / "6acde80"
+SIX = PROJECT / "evidence" / "six-chapter"
 
 
 def read_json(name):
     return json.loads((EVIDENCE / name).read_text(encoding="utf-8"))
 
 
-def checksums(name):
-    rows = (EVIDENCE / name).read_text(encoding="utf-8").splitlines()
+def checksums(name, directory=EVIDENCE):
+    rows = (directory / name).read_text(encoding="utf-8").splitlines()
     return {path: digest for digest, path in (row.split("  ", 1) for row in rows)}
 
 
@@ -56,8 +57,46 @@ class ReviewedFilmEvidence(unittest.TestCase):
         self.assertEqual(read_json("viewer/final-all-cues.json")["cues"], release["spoken_cues"])
         self.assertEqual(report["cues"], release["spoken_cues"])
 
-    def test_historical_report_links_resolve_without_the_build_directory(self):
-        for doc in (PROJECT / "VERIFICATION.md", EVIDENCE / "README.md"):
+    def test_six_chapter_review_covers_the_same_installed_pictures_audio_and_sidecars(self):
+        delivery = checksums("delivery.sha256", SIX)
+        release = json.loads((SIX / "release.json").read_text())
+        report = json.loads((SIX / "verification.json").read_text())
+        playback = json.loads((SIX / "playback.json").read_text())
+        envelopes = json.loads((SIX / "final-all-cues.json").read_text())
+        asr = json.loads((SIX / "asr-delivered.json").read_text())
+        clean, captioned = "covariate-adjustment.mp4", "covariate-adjustment.captioned.mp4"
+        self.assertEqual(len(delivery), 10)
+        for name in set(delivery) - {clean, captioned}:
+            with self.subTest(name=name):
+                self.assertEqual(digest(SIX / name), delivery[name])
+        self.assertEqual(delivery[clean], release["clean_mp4_sha256"])
+        self.assertEqual(delivery[clean], playback["movie_sha256"])
+        self.assertEqual(delivery[captioned], release["captioned_mp4_sha256"])
+        self.assertEqual(delivery[captioned], envelopes["captioned_mp4_sha256"])
+        self.assertEqual(report["captioned_and_clean_audio_fingerprint"], asr["audio_fingerprint"])
+        self.assertEqual(asr["audio_fingerprint"], "SHA256=" + release["aac_payload_sha256"])
+        editorial = (SIX / "editorial.md").read_text()
+        self.assertIn(delivery[captioned], editorial)
+        self.assertIn(release["aac_payload_sha256"], editorial)
+        self.assertEqual(playback["frames"], report["burned_caption_scan"]["frames_scanned"])
+        self.assertEqual(envelopes["cues"], report["cues"])
+        self.assertEqual(report["chapters"], len(asr["chapters"]))
+        self.assertEqual(report["chapters"], 6)
+        self.assertLessEqual(report["duration"], 405)
+        opening = report["editorial_timing"]["opening_estimates"]
+        self.assertEqual(set(opening), {"unadjusted", "adjusted"})
+        for row in opening.values():
+            self.assertLessEqual(row["reveal_seconds"], 5)
+            self.assertLessEqual(row["speech_end_seconds"], 20)
+        inventory = checksums("evidence.sha256", SIX)
+        files = {p.relative_to(SIX).as_posix() for p in SIX.rglob("*") if p.is_file()}
+        self.assertEqual(set(inventory), files - {"evidence.sha256"})
+        for name, expected in inventory.items():
+            with self.subTest(evidence=name):
+                self.assertEqual(digest(SIX / name), expected)
+
+    def test_report_links_resolve_without_the_build_directory(self):
+        for doc in (PROJECT / "VERIFICATION.md", PROJECT / "VERIFICATION-8m05.md", EVIDENCE / "README.md"):
             for link in re.findall(r"\[[^\]]*\]\(([^)]+)\)", doc.read_text(encoding="utf-8")):
                 url = urlsplit(link)
                 if url.scheme or not url.path:

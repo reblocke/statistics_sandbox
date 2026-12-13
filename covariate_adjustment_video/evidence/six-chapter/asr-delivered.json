@@ -1,0 +1,433 @@
+{
+  "model": "ggml-base.en-q5_1.bin",
+  "model_sha256": "4baf70dd0d7c4247ba2b81fafd9c01005ac77c2f9ef064e00dcf195d0e2fdd2f",
+  "audio_fingerprint": "SHA256=a073a7c8b2b72f76da09c24fbb5fbfac58f7486f1ad949655ae27f17d0af2bad",
+  "chapters": [
+    {
+      "chapter": "01",
+      "input": "deliverables/covariate-adjustment.mp4",
+      "input_start_seconds": 0.0,
+      "input_end_seconds": 18.6,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 7.8,
+          "text": "In this randomized transfusion trial, the unadjusted hemoglobin difference is minus a tenth of a gram per deciliter."
+        },
+        {
+          "start": 7.8,
+          "end": 12.8,
+          "text": "With adjustment, it's plus nine tenths of a gram per deciliter."
+        },
+        {
+          "start": 12.8,
+          "end": 18.4,
+          "text": "Both analyses use the same outcomes. Why did the sign change?"
+        }
+      ],
+      "recognized": "In this randomized transfusion trial, the unadjusted hemoglobin difference is minus a tenth of a gram per deciliter. With adjustment, it's plus nine tenths of a gram per deciliter. Both analyses use the same outcomes. Why did the sign change?",
+      "authored": "In this randomized transfusion trial, the unadjusted hemoglobin difference is minus a tenth of a gram per deciliter. With adjustment, it's plus nine tenths of a gram per deciliter. Both analyses use the same outcomes. Why did the sign change?",
+      "token_match_ratio": 1.0
+    },
+    {
+      "chapter": "02",
+      "input": "deliverables/covariate-adjustment.mp4",
+      "input_start_seconds": 18.6,
+      "input_end_seconds": 48.433333,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 8.64,
+          "text": "Both arms supply these outcomes. By chance, the treated patients started 1g/dL lower."
+        },
+        {
+          "start": 8.64,
+          "end": 12.56,
+          "text": "Under usual care, who would you expect to finish lower?"
+        },
+        {
+          "start": 14.08,
+          "end": 20.0,
+          "text": "We chose baseline hemoglobin as our usual care forecast before the draw."
+        },
+        {
+          "start": 20.0,
+          "end": 25.92,
+          "text": "Subtract the forecast gap that leaves a positive difference of 9/10 of a gram per"
+        },
+        {
+          "start": 25.92,
+          "end": 29.36,
+          "text": "deciliter. What if our forecasts were wrong?"
+        }
+      ],
+      "recognized": "Both arms supply these outcomes. By chance, the treated patients started 1g/dL lower. Under usual care, who would you expect to finish lower? We chose baseline hemoglobin as our usual care forecast before the draw. Subtract the forecast gap that leaves a positive difference of 9/10 of a gram per deciliter. What if our forecasts were wrong?",
+      "authored": "Both arms supplied these outcomes. By chance, the treated patients started one gram per deciliter lower. Under usual care, who would you expect to finish lower? We chose baseline hemoglobin as our usual-care forecast before the draw. Subtract the forecast gap. That leaves a positive difference of nine tenths of a gram per deciliter. What if our forecasts were wrong?",
+      "token_match_ratio": 0.9
+    },
+    {
+      "chapter": "03",
+      "input": "deliverables/covariate-adjustment.mp4",
+      "input_start_seconds": 48.433333,
+      "input_end_seconds": 146.733333,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 9.6,
+          "text": "Hold the forecasts fixed. Each pair had the same chance of treatment. What happens to the forecast gap if we reverse the assignments?"
+        },
+        {
+          "start": 11.04,
+          "end": 26.88,
+          "text": "The forecasts stay with the patients. The arm means trade places. Minus 1 becomes plus 1. Their average is 0. Every draw in this balanced trial has an equally likely reverse. The next pair cancels."
+        },
+        {
+          "start": 26.88,
+          "end": 46.48,
+          "text": "2. The last pair has no gap. Tri-arbitrary scores. Fixed before randomization. With A and B treated, their group scores 3 points lower. With C and D treated, the treated mean is 3 points higher. An unrelated score gap averages to 0."
+        },
+        {
+          "start": 46.48,
+          "end": 58.64,
+          "text": "2. It can still add noise. For hemoglobin, randomization makes the observed difference unbiased for the average effect of assignment in these four patients."
+        },
+        {
+          "start": 58.64,
+          "end": 68.6,
+          "text": "We follow all four. Each outcome corresponds to the treatment assigned. And one patient's assignment does not affect another's outcome."
+        },
+        {
+          "start": 68.6,
+          "end": 83.92,
+          "text": "We fixed the forecasting rule and its multiplier before randomization. Now subtract that multiple of the forecast gap from the observed difference. What happens to the mean of the treatment estimates?"
+        },
+        {
+          "start": 83.92,
+          "end": 98.8,
+          "text": "The observed difference averages to the true effect. The correction averages to 0. So the adjusted estimate has the same mean. We can see what happens to its spread by trying all six assignments."
+        }
+      ],
+      "recognized": "Hold the forecasts fixed. Each pair had the same chance of treatment. What happens to the forecast gap if we reverse the assignments? The forecasts stay with the patients. The arm means trade places. Minus 1 becomes plus 1. Their average is 0. Every draw in this balanced trial has an equally likely reverse. The next pair cancels. 2. The last pair has no gap. Tri-arbitrary scores. Fixed before randomization. With A and B treated, their group scores 3 points lower. With C and D treated, the treated mean is 3 points higher. An unrelated score gap averages to 0. 2. It can still add noise. For hemoglobin, randomization makes the observed difference unbiased for the average effect of assignment in these four patients. We follow all four. Each outcome corresponds to the treatment assigned. And one patient's assignment does not affect another's outcome. We fixed the forecasting rule and its multiplier before randomization. Now subtract that multiple of the forecast gap from the observed difference. What happens to the mean of the treatment estimates? The observed difference averages to the true effect. The correction averages to 0. So the adjusted estimate has the same mean. We can see what happens to its spread by trying all six assignments.",
+      "authored": "Hold the forecasts fixed. Each pair had the same chance of treatment. What happens to the forecast gap if we reverse the assignments? The forecasts stay with the patients. The arm means trade places. Minus one becomes plus one. Their average is zero. Every draw in this balanced trial has an equally likely reverse. The next pair cancels, too. The last pair has no gap. Try arbitrary scores, fixed before randomization. With A and B treated, their group scores three points lower. With C and D treated, the treated mean is three points higher. An unrelated score gap averages to zero, too. It can still add noise. For hemoglobin, randomization makes the observed difference unbiased for the average effect of assignment in these four patients. We follow all four. Each outcome corresponds to the treatment assigned, and one patient's assignment does not affect another's outcome. We fixed the forecasting rule and its multiplier before randomization. Now subtract that multiple of the forecast gap from the observed difference. What happens to the mean of the treatment estimates? The observed difference averages to the true effect. The correction averages to zero, so the adjusted estimate has the same mean. We can see what happens to its spread by trying all six assignments.",
+      "token_match_ratio": 0.9528
+    },
+    {
+      "chapter": "04",
+      "input": "deliverables/covariate-adjustment.mp4",
+      "input_start_seconds": 146.733333,
+      "input_end_seconds": 257.566667,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 5.34,
+          "text": "For these four invented patients, we can specify both outcomes."
+        },
+        {
+          "start": 5.34,
+          "end": 10.98,
+          "text": "Transfusion raises hemoglobin by 1 gram per deciliter in all four."
+        },
+        {
+          "start": 10.98,
+          "end": 13.26,
+          "text": "Give A and B the transfusion."
+        },
+        {
+          "start": 13.26,
+          "end": 18.62,
+          "text": "In a real trial, we see just the outcome under each patient's assignment."
+        },
+        {
+          "start": 18.62,
+          "end": 21.3,
+          "text": "Here we know the true average effect."
+        },
+        {
+          "start": 21.3,
+          "end": 24.18,
+          "text": "The vertical line marks plus one."
+        },
+        {
+          "start": 24.18,
+          "end": 32.72,
+          "text": "There unadjusted estimate is minus 0.1, their lower starting hemoglobin predicted a gap in that direction."
+        },
+        {
+          "start": 32.72,
+          "end": 38.5,
+          "text": "Follow the same draw to its adjusted estimate, plus 0.9."
+        },
+        {
+          "start": 38.5,
+          "end": 41.3,
+          "text": "Now give A and C the transfusion."
+        },
+        {
+          "start": 41.3,
+          "end": 44.08,
+          "text": "Their estimate is plus 0.8."
+        },
+        {
+          "start": 44.08,
+          "end": 47.38,
+          "text": "Subtract their forecast gap of minus a half."
+        },
+        {
+          "start": 47.38,
+          "end": 52.38,
+          "text": "Adjustment carries the estimate past the truth to plus 1.3."
+        },
+        {
+          "start": 52.38,
+          "end": 56.66,
+          "text": "This time the error grows from 2/10 to 3/10."
+        },
+        {
+          "start": 56.66,
+          "end": 59.36,
+          "text": "Add the four remaining treated pairs."
+        },
+        {
+          "start": 59.36,
+          "end": 61.88,
+          "text": "Each assignment is equally likely."
+        },
+        {
+          "start": 61.88,
+          "end": 67.4,
+          "text": "Each dot represents an estimate from one assignment of the same four patients,"
+        },
+        {
+          "start": 67.4,
+          "end": 70.54,
+          "text": "where two assignments give the same estimate."
+        },
+        {
+          "start": 70.54,
+          "end": 72.2,
+          "text": "The dots are stacked."
+        },
+        {
+          "start": 72.2,
+          "end": 75.2,
+          "text": "Two draws moved closer to the truth."
+        },
+        {
+          "start": 75.2,
+          "end": 79.94,
+          "text": "Two moved farther, and two stayed put at both extremes."
+        },
+        {
+          "start": 79.94,
+          "end": 83.32,
+          "text": "The baseline gap explains much of the error."
+        },
+        {
+          "start": 83.32,
+          "end": 88.34,
+          "text": "Across all six assignments, both rows average exactly one."
+        },
+        {
+          "start": 88.34,
+          "end": 92.78,
+          "text": "The unadjusted standard deviation is 0.65."
+        },
+        {
+          "start": 92.78,
+          "end": 98.5,
+          "text": "With adjustment, it falls to 0.18 grams per deciliter."
+        },
+        {
+          "start": 98.5,
+          "end": 101.5,
+          "text": "Tripling the correction keeps the mean at one."
+        },
+        {
+          "start": 101.5,
+          "end": 107.66,
+          "text": "The standard deviation rises to 1.33, wider than before adjustment."
+        },
+        {
+          "start": 107.66,
+          "end": 110.66,
+          "text": "The correction was too large for the error."
+        }
+      ],
+      "recognized": "For these four invented patients, we can specify both outcomes. Transfusion raises hemoglobin by 1 gram per deciliter in all four. Give A and B the transfusion. In a real trial, we see just the outcome under each patient's assignment. Here we know the true average effect. The vertical line marks plus one. There unadjusted estimate is minus 0.1, their lower starting hemoglobin predicted a gap in that direction. Follow the same draw to its adjusted estimate, plus 0.9. Now give A and C the transfusion. Their estimate is plus 0.8. Subtract their forecast gap of minus a half. Adjustment carries the estimate past the truth to plus 1.3. This time the error grows from 2/10 to 3/10. Add the four remaining treated pairs. Each assignment is equally likely. Each dot represents an estimate from one assignment of the same four patients, where two assignments give the same estimate. The dots are stacked. Two draws moved closer to the truth. Two moved farther, and two stayed put at both extremes. The baseline gap explains much of the error. Across all six assignments, both rows average exactly one. The unadjusted standard deviation is 0.65. With adjustment, it falls to 0.18 grams per deciliter. Tripling the correction keeps the mean at one. The standard deviation rises to 1.33, wider than before adjustment. The correction was too large for the error.",
+      "authored": "For these four invented patients, we can specify both outcomes. Transfusion raises hemoglobin by one gram per deciliter in all four. Give A and B the transfusion. In a real trial, we see just the outcome under each patient's assignment. Here we know the true average effect. The vertical line marks plus one. Their unadjusted estimate is minus zero point one. Their lower starting hemoglobin predicted a gap in that direction. Follow the same draw to its adjusted estimate, plus zero point nine. Now give A and C the transfusion. Their estimate is plus zero point eight. Subtract their forecast gap of minus a half. Adjustment carries the estimate past the truth to plus one point three. This time the error grows from two tenths to three tenths. Add the four remaining treated pairs. Each assignment is equally likely. Each dot represents an estimate from one assignment of the same four patients. Where two assignments give the same estimate, the dots are stacked. Two draws moved closer to the truth, two moved farther, and two stayed put. At both extremes, the baseline gap explains much of the error. Across all six assignments, both rows average exactly one. The unadjusted standard deviation is zero point six five. With adjustment, it falls to zero point one eight grams per deciliter. Tripling the correction keeps the mean at one. The standard deviation rises to one point three three, wider than before adjustment. The correction was too large for the error.",
+      "token_match_ratio": 0.8971
+    },
+    {
+      "chapter": "05",
+      "input": "deliverables/covariate-adjustment.mp4",
+      "input_start_seconds": 257.566667,
+      "input_end_seconds": 318.866667,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 5.76,
+          "text": "Consider a randomized sepsis trial measuring mortality at 28 days."
+        },
+        {
+          "start": 5.76,
+          "end": 11.6,
+          "text": "Before assignment, we fix a score using age and organ failure at enrollment."
+        },
+        {
+          "start": 11.6,
+          "end": 16.16,
+          "text": "It forecasts each patient's risk of death under usual care."
+        },
+        {
+          "start": 16.16,
+          "end": 22.88,
+          "text": "The average forecast is 35% in the treatment arm and 30% in control."
+        },
+        {
+          "start": 22.88,
+          "end": 28.4,
+          "text": "By chance, the treatment group starts 5 percentage points higher."
+        },
+        {
+          "start": 28.4,
+          "end": 30.16,
+          "text": "Now count the deaths."
+        },
+        {
+          "start": 30.16,
+          "end": 36.16,
+          "text": "Each group has 100 patients, 29-dye in treatment and 30 in control."
+        },
+        {
+          "start": 36.16,
+          "end": 40.32,
+          "text": "The observed difference is -1 percentage point."
+        },
+        {
+          "start": 40.32,
+          "end": 44.32,
+          "text": "Follow the arrow from the forecast gap to the observed gap."
+        },
+        {
+          "start": 44.32,
+          "end": 49.04,
+          "text": "-1 - 5 gives -6 percentage points."
+        },
+        {
+          "start": 49.04,
+          "end": 51.92,
+          "text": "The adjusted estimate favors treatment."
+        },
+        {
+          "start": 51.92,
+          "end": 55.6,
+          "text": "Both randomized groups supply the observed deaths."
+        },
+        {
+          "start": 55.6,
+          "end": 61.28,
+          "text": "Imperfect forecasts can still track chance differences in prognosis."
+        }
+      ],
+      "recognized": "Consider a randomized sepsis trial measuring mortality at 28 days. Before assignment, we fix a score using age and organ failure at enrollment. It forecasts each patient's risk of death under usual care. The average forecast is 35% in the treatment arm and 30% in control. By chance, the treatment group starts 5 percentage points higher. Now count the deaths. Each group has 100 patients, 29-dye in treatment and 30 in control. The observed difference is -1 percentage point. Follow the arrow from the forecast gap to the observed gap. -1 - 5 gives -6 percentage points. The adjusted estimate favors treatment. Both randomized groups supply the observed deaths. Imperfect forecasts can still track chance differences in prognosis.",
+      "authored": "Consider a randomized sepsis trial measuring mortality at twenty-eight days. Before assignment, we fix a score using age and organ failure at enrollment. It forecasts each patient's risk of death under usual care. The average forecast is thirty-five percent in the treatment arm and thirty percent in control. By chance, the treatment group starts five percentage points higher. Now count the deaths. Each group has a hundred patients. Twenty-nine die in treatment and thirty in control. The observed difference is minus one percentage point. Follow the arrow from the forecast gap to the observed gap. Minus one minus five gives minus six percentage points. The adjusted estimate favors treatment. Both randomized groups supplied the observed deaths. Imperfect forecasts can still track chance differences in prognosis.",
+      "token_match_ratio": 0.8548
+    },
+    {
+      "chapter": "06",
+      "input": "deliverables/covariate-adjustment.mp4",
+      "input_start_seconds": 318.866667,
+      "input_end_seconds": 395.366667,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 4.0,
+          "text": "Choose prognostic measurements taken before assignment."
+        },
+        {
+          "start": 4.0,
+          "end": 5.76,
+          "text": "Keep the same target."
+        },
+        {
+          "start": 5.76,
+          "end": 10.96,
+          "text": "The difference in mortality risk across all randomized patients"
+        },
+        {
+          "start": 10.96,
+          "end": 14.0,
+          "text": "are proof-kept the scores and their weights fixed."
+        },
+        {
+          "start": 14.0,
+          "end": 17.84,
+          "text": "If a regression fits its weights to the trial outcomes,"
+        },
+        {
+          "start": 17.84,
+          "end": 20.88,
+          "text": "another assignment can give different weights."
+        },
+        {
+          "start": 20.88,
+          "end": 25.76,
+          "text": "Use an interval justified for that estimator and randomization."
+        },
+        {
+          "start": 25.76,
+          "end": 28.48,
+          "text": "In a separate mortality trial,"
+        },
+        {
+          "start": 28.48,
+          "end": 32.0,
+          "text": "both analyses estimate zero difference."
+        },
+        {
+          "start": 32.0,
+          "end": 37.6,
+          "text": "Before seeing the results, clinicians chose five fewer deaths per hundred"
+        },
+        {
+          "start": 37.6,
+          "end": 42.32,
+          "text": "as an important benefit, and five more as important harm."
+        },
+        {
+          "start": 42.32,
+          "end": 49.6,
+          "text": "The unadjusted 95% interval spans minus six to plus six deaths per hundred."
+        },
+        {
+          "start": 49.6,
+          "end": 53.44,
+          "text": "With adjustment, the point estimates stays at zero."
+        },
+        {
+          "start": 53.44,
+          "end": 59.92,
+          "text": "The interval now runs from minus 4.2 to plus 4.2 deaths per hundred."
+        },
+        {
+          "start": 59.92,
+          "end": 64.88,
+          "text": "The wider interval allows both an important benefit and important harm."
+        },
+        {
+          "start": 64.88,
+          "end": 69.52,
+          "text": "The narrower interval excludes effects that large in either direction,"
+        },
+        {
+          "start": 69.52,
+          "end": 75.04,
+          "text": "a smaller benefit, a smaller harm, and zero all remain compatible with the data."
+        }
+      ],
+      "recognized": "Choose prognostic measurements taken before assignment. Keep the same target. The difference in mortality risk across all randomized patients are proof-kept the scores and their weights fixed. If a regression fits its weights to the trial outcomes, another assignment can give different weights. Use an interval justified for that estimator and randomization. In a separate mortality trial, both analyses estimate zero difference. Before seeing the results, clinicians chose five fewer deaths per hundred as an important benefit, and five more as important harm. The unadjusted 95% interval spans minus six to plus six deaths per hundred. With adjustment, the point estimates stays at zero. The interval now runs from minus 4.2 to plus 4.2 deaths per hundred. The wider interval allows both an important benefit and important harm. The narrower interval excludes effects that large in either direction, a smaller benefit, a smaller harm, and zero all remain compatible with the data.",
+      "authored": "Choose prognostic measurements taken before assignment. Keep the same target, the difference in mortality risk across all randomized patients. Our proof kept the scores and their weights fixed. If a regression fits its weights to the trial outcomes, another assignment can give different weights. Use an interval justified for that estimator and randomization. In a separate mortality trial, both analyses estimate zero difference. Before seeing the results, clinicians chose five fewer deaths per hundred as an important benefit, and five more as important harm. The unadjusted ninety-five percent interval spans minus six to plus six deaths per hundred. With adjustment, the point estimate stays at zero. The interval now runs from minus four point two to plus four point two deaths per hundred. The wider interval allows both an important benefit and important harm. The narrower interval excludes effects that large in either direction. A smaller benefit, a smaller harm, and zero all remain compatible with the data.",
+      "token_match_ratio": 0.9427
+    }
+  ]
+}
