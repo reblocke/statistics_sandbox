@@ -1,68 +1,72 @@
 {
-  "title": "How much do six estimates vary?",
+  "title": "Why does the correction cancel?",
   "beats": [
     {
-      "id": "world",
+      "id": "swap",
+      "hold": 1.6,
       "cues": [
-        "We can answer that exactly for these four invented patients.",
-        "Each has two follow-up values, one with and one without transfusion.",
-        "In our example, transfusion adds one gram per deciliter for every patient."
+        "Hold the forecasts fixed. Each pair had the same chance of treatment.",
+        "What happens to the forecast gap if we reverse the assignments?"
       ]
     },
     {
-      "id": "axis",
+      "id": "reverse",
       "cues": [
-        "In a real trial we see only the outcome under the treatment assigned.",
-        "Here we can work out the outcomes for all six draws.",
-        "The vertical line marks the true average effect, plus one."
+        "The forecasts stay with the patients. The arm means trade places.",
+        "Minus one becomes plus one.",
+        "Their average is zero."
       ]
     },
     {
-      "id": "ab",
+      "id": "pairs",
       "cues": [
-        "Start with our opening draw, A and B treated.",
-        "The circle shows the observed difference, minus zero point one.",
-        "Subtract the forecast gap and follow that draw to plus zero point nine.",
-        "Here adjustment brings the estimate close to the truth."
+        "Every draw in this balanced trial has an equally likely reverse.",
+        "The next pair cancels, too. The last pair has no gap."
       ]
     },
     {
-      "id": "ac",
-      "hold": 2,
+      "id": "arbitrary",
       "cues": [
-        "Now give A and C the transfusion. The raw estimate is zero point eight.",
-        "Their forecast gap is minus a half. Where will the correction put them?"
+        "Try arbitrary scores, fixed before randomization.",
+        "With A and B treated, their group scores three points lower."
       ]
     },
     {
-      "id": "ac_move",
+      "id": "reswap",
       "cues": [
-        "The estimate crosses the true effect and lands at one point three.",
-        "Its distance from the truth grew from two tenths to three tenths."
+        "With C and D treated, the treated mean is three points higher.",
+        "An unrelated score gap averages to zero, too. It can still add noise."
       ]
     },
     {
-      "id": "others",
+      "id": "target",
       "cues": [
-        "Add the remaining draws. Each dot in a row is equally likely.",
-        "Equal estimates appear one above the other.",
-        "Two estimates got closer, two went farther, and two stayed put."
+        "For hemoglobin, randomization makes the observed difference unbiased",
+        "for the average effect of assignment in these four patients."
       ]
     },
     {
-      "id": "extremes",
+      "id": "conditions",
       "cues": [
-        "At the two extremes, one transfusion group started lower and the other higher.",
-        "Subtracting the forecast gaps pulls both extreme estimates toward the center."
+        "We follow all four. Each outcome corresponds to the treatment assigned,",
+        "and one patient's assignment does not affect another's outcome."
       ]
     },
     {
-      "id": "spread",
+      "id": "subtract",
+      "hold": 1.6,
       "cues": [
-        "Average all six estimates in either row. Both averages are exactly one.",
-        "The unadjusted standard deviation is zero point six five.",
-        "With adjustment, it falls to zero point one eight grams per deciliter.",
-        "That spread tells us how sensitive our result is to who drew treatment."
+        "We fixed the forecasting rule and its multiplier before randomization.",
+        "Now subtract that multiple of the forecast gap from the observed difference.",
+        "What happens to the mean of the treatment estimates?"
+      ]
+    },
+    {
+      "id": "answer",
+      "cues": [
+        "The observed difference averages to the true effect.",
+        "The correction averages to zero, so the adjusted estimate has the same mean.",
+        "We can see what happens to its spread by trying all six assignments."
       ]
     }
   ]

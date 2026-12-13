@@ -4,7 +4,7 @@ from manim import Create, FadeIn, FadeOut, Indicate, VGroup
 
 from covariate_adjustment.statistics import mortality_example, mortality_intervals
 from covariate_adjustment.style import (
-    ADJUSTED, BORDER, CONTROL, FORECAST, INK, LEFT_EDGE, MUTED, RAW, TREATMENT,
+    ADJUSTED, CONTROL, FORECAST, INK, LEFT_EDGE, MUTED, RAW, TREATMENT,
     TRUTH, DifferenceAxis, NarratedScene, arrow, box, fmt, header, label,
     line, marker,
 )
@@ -117,105 +117,56 @@ class MortalityRisk(NarratedScene):
         self.mark("observed-trial-risks-retained")
 
 
-class Rigor(NarratedScene):
+class ClinicalInterpretation(NarratedScene):
     number = "06"
 
     def chapter(self):
-        self.add(header(self.timeline["title"], "Regression adjustment  /  Repeating random assignment"))
-        x_plan, x_draw, x_fit = -4.66, -0.18, 4.35
-        upper, lower = 0.90, -0.30
-        headings = VGroup(*(
-            label(title, x, 1.91, 32, MUTED, bold=True)
-            for title, x in (("Before assignment", x_plan), ("Possible draw", x_draw),
-                             ("Adjustment", x_fit))
-        ))
-        protocol = node("Same trial plan", x_plan, 0.30, 3.22, color=FORECAST)
-        draws = VGroup(node("Assignment A", x_draw, upper, 3.06),
-                       node("Assignment B", x_draw, lower, 3.06))
-        split = VGroup(
-            arrow(-3.00, 0.38, -1.76, upper, MUTED, 3),
-            arrow(-3.00, 0.22, -1.76, lower, MUTED, 3),
-        )
-        converge = VGroup(
-            arrow(1.42, upper, 2.35, 0.44, MUTED, 3),
-            arrow(1.42, lower, 2.35, 0.14, MUTED, 3),
-        )
-        fixed = node("Same patient scores", x_fit, 0.30, 3.86, color=FORECAST)
-        all_fixed = node("Same scores\nand multiplier", x_fit, 0.30, 3.86,
-                         color=FORECAST, height=1.05)
-        self.at("fixed")
-        self.show(headings, protocol)
-        self.at("fixed", 1)
-        self.grow(*split)
-        self.show(draws)
-        self.at("fixed", 2)
-        self.grow(*converge)
-        self.show(fixed)
-        self.at("fixed", 3)
-        self.swap(fixed, all_fixed)
-        self.mark("same-correction-rule-across-assignments")
-
-        self.at("refit")
-        prespecified = node("Predictors and\nregression model", x_plan, 0.30, 3.22,
-                            color=FORECAST, height=1.11)
-        self.play(FadeOut(all_fixed), FadeOut(converge), run_time=0.31)
-        self.swap(protocol, prespecified)
-        self.at("refit", 1)
-        refit_paths = VGroup(
-            arrow(1.43, upper, 2.35, upper, MUTED, 3),
-            arrow(1.43, lower, 2.35, lower, MUTED, 3),
-        )
-        fits = VGroup(node("Fit to outcomes A", x_fit, upper, 3.85, color=ADJUSTED),
-                      node("Fit to outcomes B", x_fit, lower, 3.85, color=ADJUSTED))
-        self.grow(*refit_paths)
-        self.show(fits)
-        self.at("refit", 3)
-        fit_note = label("The fitted coefficients can vary across assignments.",
-                         0, -1.43, 35, ADJUSTED, bold=True)
-        self.show(fit_note)
-        self.mark("refitting-can-change-coefficients")
-
-        self.at("boundary")
-        picture = VGroup(headings, prespecified, split, draws, refit_paths, fits, fit_note)
-        self.play(FadeOut(picture), run_time=0.30)
-        rule = label("Fixed scores and multiplier", LEFT_EDGE, 1.40, 39, FORECAST,
-                     align="left", bold=True)
-        exact = label("Exactly unbiased in the randomized example", LEFT_EDGE, 0.75, 36,
-                      INK, align="left")
-        self.show(rule, exact)
-        self.at("boundary", 1)
-        divider = line(LEFT_EDGE, 0.21, 6.23, 0.21, BORDER)
-        fitted = label("Regression fitted to trial outcomes", LEFT_EDGE, -0.35, 39,
-                       ADJUSTED, align="left", bold=True)
-        inference = label("Justification depends on the estimator and trial design",
-                          LEFT_EDGE, -1.00, 36, INK, align="left")
-        self.show(divider, fitted, inference)
-        self.mark("finite-sample-proof-boundary")
-
+        first_title = header("How will you analyze the trial?", "Sepsis  /  Before looking at outcomes")
+        self.add(first_title)
+        left = node("Age and organ failure\nat enrollment", -3.82, 0.28, 4.20,
+                    color=FORECAST, height=1.16)
         self.at("plan")
-        self.play(FadeOut(VGroup(rule, exact, divider, fitted, inference)), run_time=0.32)
-        rows = (
-            ("Predictors", "Prognostic measurements at baseline"),
-            ("Target", "28-day risk difference in all randomized patients"),
-            ("Uncertainty", "Confidence interval for this estimator and design"),
-        )
-        for (name, detail), cue, y in zip(rows, (0, 1, 3), (1.31, 0.21, -0.89)):
-            if cue:
-                self.at("plan", cue)
-            self.show(line(LEFT_EDGE, y + 0.48, 6.25, y + 0.48),
-                      label(name, LEFT_EDGE, y, 38, FORECAST if cue == 0 else INK,
-                            align="left", bold=True),
-                      label(detail, -3.14, y, 32, INK, align="left"))
-        self.mark("prespecified-trial-analysis")
+        self.show(left)
+        self.mark("baseline-predictors")
+        self.at("plan", 1)
+        target = label("28-day mortality risk difference", 0, 1.72, 40, INK, bold=True)
+        population = label("All randomized patients", 0, 1.13, 30, MUTED)
+        self.show(target)
+        self.at("plan", 2)
+        self.show(population)
+        self.mark("marginal-risk-target")
 
+        self.at("fit")
+        fixed = node("Fixed scores and weight", 3.58, 0.28, 4.45, color=FORECAST)
+        connector = arrow(-1.62, 0.28, 1.26, 0.28, FORECAST, 3.3)
+        self.grow(connector, duration=0.4)
+        self.show(fixed, duration=0.36)
+        self.mark("fixed-score-boundary")
 
-class ValueOfPrecision(NarratedScene):
-    number = "07"
+        self.at("fit", 1)
+        fit_a = node("Weights from draw A", 3.64, 0.22, 4.4, color=ADJUSTED, height=0.70)
+        fit_b = node("Weights from draw B", 3.64, -0.80, 4.4, color=ADJUSTED, height=0.70)
+        path_a = arrow(-1.62, 0.28, 1.34, 0.22, ADJUSTED, 3.2)
+        path_b = arrow(-1.62, 0.28, 1.34, -0.80, ADJUSTED, 3.2)
+        self.play(FadeOut(connector), FadeOut(fixed), run_time=0.25)
+        self.grow(path_a, duration=0.4)
+        self.show(fit_a, duration=0.29)
+        self.at("fit", 2)
+        self.grow(path_b, duration=0.4)
+        self.show(fit_b, duration=0.29)
+        self.mark("coefficients-can-change")
+        self.at("fit", 3)
+        uncertainty = label("Confidence interval for this estimator and trial design",
+                            0, -1.73, 34, INK)
+        self.show(uncertainty)
+        self.mark("design-based-interval")
 
-    def chapter(self):
+        self.at("trial")
+        previous = VGroup(first_title, left, target, population, path_a, path_b, fit_a, fit_b, uncertainty)
         case = mortality_intervals()
-        self.add(header(self.timeline["title"],
-                        f"Separate hypothetical mortality trial  /  {fmt(case.confidence_level * 100, 0)}% confidence intervals"))
+        title = header(self.timeline["title"],
+                       f"Separate hypothetical mortality trial  /  {fmt(case.confidence_level * 100, 0)}% confidence intervals")
+        self.play(FadeOut(previous), FadeIn(title), run_time=0.4)
         ax = DifferenceAxis(-8, 8, (-8, -6, -4, -2, 0, 2, 4, 6, 8), -1.27,
                             left=-4.21, right=6.15)
         caption = label("Mortality risk difference (deaths per 100, treatment minus control)",
@@ -229,12 +180,10 @@ class ValueOfPrecision(NarratedScene):
             label("Unadjusted", LEFT_EDGE, raw_y, 35, RAW, align="left", bold=True),
             label("Adjusted", LEFT_EDGE, adjusted_y, 35, ADJUSTED, align="left", bold=True),
         )
-        self.at("trial")
         self.show(ax, caption)
         at_number(self, "trial", 0, 0.76)
         self.show(centers, duration=0.28)
         self.mark("same-mortality-point-estimate")
-        thresholds = []
         for cue, x, title, bound, sign in (
             (0, lo, "Important benefit", case.thresholds[0], "≤"),
             (1, hi, "Important harm", case.thresholds[1], "≥"),
@@ -246,7 +195,6 @@ class ValueOfPrecision(NarratedScene):
                       x - 0.30 if cue == 0 else x + 0.20, 1.91, 31, TRUTH, bold=True),
             )
             self.show(threshold)
-            thresholds.append(threshold)
             self.mark(("benefit", "harm")[cue] + "-threshold")
 
         def half_interval(y, bound, color, places):
@@ -257,7 +205,7 @@ class ValueOfPrecision(NarratedScene):
             return path, endpoint
 
         for beat, limits, y, color, places, anchors in (
-            ("wide", case.unadjusted, raw_y, RAW, 0, ((1, 0.16), (1, 0.34))),
+            ("wide", case.unadjusted, raw_y, RAW, 0, ((0, 0.79), (1, 0.20))),
             ("narrow", case.adjusted, adjusted_y, ADJUSTED, 1, ((1, 0.73), (2, 0.08))),
         ):
             for bound, (cue, fraction) in zip(limits, anchors):
@@ -267,17 +215,13 @@ class ValueOfPrecision(NarratedScene):
             self.bring_to_front(centers)
             self.mark(beat + "-confidence-limits")
 
-        self.at("ask")
-        self.play(Indicate(thresholds[1][1], color=TRUTH, scale_factor=1.045), run_time=0.72)
-        self.mark("read-harm-threshold")
         self.at("read")
-        self.grow(line(hi, raw_y, ax.x(case.unadjusted[1]), raw_y, TRUTH, 7), duration=0.50)
-        self.at("read", 1)
-        self.grow(line(ax.x(case.unadjusted[0]), raw_y, lo, raw_y, TRUTH, 7), duration=0.50)
+        self.grow(line(hi, raw_y, ax.x(case.unadjusted[1]), raw_y, TRUTH, 7),
+                  line(ax.x(case.unadjusted[0]), raw_y, lo, raw_y, TRUTH, 7), duration=0.60)
         self.mark("wide-interval-reaches-both-important-effects")
-        self.at("read", 2)
+        self.at("read", 1)
         inside = line(ax.x(case.adjusted[0]), adjusted_y, ax.x(case.adjusted[1]),
                       adjusted_y, ADJUSTED, 7)
-        self.grow(inside, duration=0.72)
+        self.grow(inside, duration=0.65)
         self.bring_to_front(centers)
         self.mark("narrow-interval-ends-inside-both-thresholds")

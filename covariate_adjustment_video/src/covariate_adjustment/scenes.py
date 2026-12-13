@@ -1,24 +1,23 @@
-"""Manim CLI entry point for the seven individually renderable chapters."""
+"""Manim entry points for the six chapters in production order."""
 
-from covariate_adjustment.central import (
-    ExactEnumeration, Overcorrection, PredictBeforeTreatment, ReverseRandomization,
-)
-from covariate_adjustment.implications import MortalityRisk, Rigor, ValueOfPrecision
+from covariate_adjustment.central import BaselineForecast, ReverseRandomization, SameTrial
+from covariate_adjustment.precision import ExactEnumeration
+from covariate_adjustment.implications import ClinicalInterpretation, MortalityRisk
 
 
-class CA01(PredictBeforeTreatment):
+class CA01(SameTrial):
     pass
 
 
-class CA02(ReverseRandomization):
+class CA02(BaselineForecast):
     pass
 
 
-class CA03(ExactEnumeration):
+class CA03(ReverseRandomization):
     pass
 
 
-class CA04(Overcorrection):
+class CA04(ExactEnumeration):
     pass
 
 
@@ -26,9 +25,5 @@ class CA05(MortalityRisk):
     pass
 
 
-class CA06(Rigor):
-    pass
-
-
-class CA07(ValueOfPrecision):
+class CA06(ClinicalInterpretation):
     pass

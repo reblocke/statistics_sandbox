@@ -1,37 +1,32 @@
 [
   {
     "id": "01",
-    "title": "Why did the estimate change sign?",
+    "title": "Same trial, opposite signs",
     "scene": "CA01"
   },
   {
     "id": "02",
-    "title": "What cancels under randomization?",
+    "title": "What did baseline hemoglobin predict?",
     "scene": "CA02"
   },
   {
     "id": "03",
-    "title": "How much do six estimates vary?",
+    "title": "Why does the correction cancel?",
     "scene": "CA03"
   },
   {
     "id": "04",
-    "title": "What if the correction is too large?",
+    "title": "What changes across six assignments?",
     "scene": "CA04"
   },
   {
     "id": "05",
-    "title": "From hemoglobin to mortality risk",
+    "title": "The same calculation in sepsis",
     "scene": "CA05"
   },
   {
     "id": "06",
-    "title": "What changes with a fitted regression?",
+    "title": "Which effects can the trial exclude?",
     "scene": "CA06"
-  },
-  {
-    "id": "07",
-    "title": "Which effects does the interval exclude?",
-    "scene": "CA07"
   }
 ]

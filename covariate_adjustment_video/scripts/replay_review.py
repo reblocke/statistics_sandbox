@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Replay the quantitative, picture and sound checks for the seven-chapter film."""
+"""Replay the quantitative, picture and sound checks for either reviewed cut."""
 
 import argparse
 from fractions import Fraction
@@ -30,7 +30,7 @@ CLEAN = build.OUT / f"{build.NAME}.mp4"
 CAPTIONED = build.OUT / f"{build.NAME}.captioned.mp4"
 
 # Each completed picture state corresponds to this authored beat and zero-based cue.
-REVEALS = {
+SEVEN_CHAPTER_REVEALS = {
     "01": [
         ("observed-arm-means", "observed", 1), ("observed-difference", "observed", 2),
         ("baseline-gap", "starting", 0), ("prespecified-forecast", "forecast", 0),
@@ -66,6 +66,51 @@ REVEALS = {
         ("harm-threshold", "threshold", 1), ("wide-confidence-limits", "wide", 1),
         ("narrow-confidence-limits", "narrow", 2), ("wide-interval-reaches-both-important-effects", "read", 1),
         ("narrow-interval-ends-inside-both-thresholds", "read", 2),
+    ],
+}
+
+REVEALS = {
+    "01": [
+        ("opening-unadjusted", "opening-raw", -1), ("opening-adjusted", "opening-adjusted", -1),
+        ("same-four-observed-outcomes", "same-patients", 0),
+    ],
+    "02": [
+        ("observed-arm-means", "observed", 0), ("baseline-gap", "baseline", 0),
+        ("prespecified-forecast", "forecast", 0), ("forecast-to-observed-distance", "correct", 1),
+        ("fixed-forecasts-for-reversal", "objection", 0),
+    ],
+    "03": [
+        ("negative-forecast-gap", "swap", 0), ("positive-forecast-gap", "reverse", 1),
+        ("pair-midpoint-zero", "reverse", 2), ("all-pairs-cancel", "pairs", 1),
+        ("arbitrary-negative-gap", "arbitrary", 1), ("arbitrary-positive-gap", "reswap", 0),
+        ("arbitrary-cancellation", "reswap", 1), ("observed-difference-target", "target", 1),
+        ("design-assumptions", "conditions", 1), ("mean-adjusted-question", "subtract", 2),
+        ("same-mean-effect", "answer", 1), ("six-possible-treated-pairs", "answer", 2),
+    ],
+    "04": [
+        ("potential-outcomes-both-values", "world", 0), ("potential-outcomes-true-effect", "world", 1),
+        ("one-outcome-observed-per-patient", "assigned", 1), ("known-effect-reference-line", "assigned", 2),
+        ("ab-unadjusted", "ab", 0), ("ab-adjusted-closer", "ab", 2),
+        ("ac-unadjusted", "ac", 0), ("ac-adjusted-farther", "ac", 2),
+        ("ac-absolute-error-grows", "ac", 3), ("six-equally-weighted-assignments", "six", 1),
+        ("stacked-tied-assignments", "six", 2), ("forecast-imbalance-explains-extremes", "spread", 1),
+        ("both-means-at-truth", "spread", 2), ("unadjusted-standard-deviation", "spread", 3),
+        ("standard-deviations-on-common-scale", "spread", 4),
+        ("triple-correction", "triple", 0), ("triple-standard-deviation", "triple", 1),
+    ],
+    "05": [
+        ("risk-rule-fixed-before-randomization", "trial", 2), ("forecast-risk-difference", "forecast", 2),
+        ("observed-risk-difference", "observe", 2), ("adjusted-risk-difference", "correct", 1),
+        ("observed-trial-risks-retained", "interpret", 1),
+    ],
+    "06": [
+        ("baseline-predictors", "plan", 0), ("marginal-risk-target", "plan", 2),
+        ("fixed-score-boundary", "fit", 0), ("coefficients-can-change", "fit", 2),
+        ("design-based-interval", "fit", 3), ("same-mortality-point-estimate", "trial", 0),
+        ("benefit-threshold", "threshold", 0), ("harm-threshold", "threshold", 1),
+        ("wide-confidence-limits", "wide", 1), ("narrow-confidence-limits", "narrow", 2),
+        ("wide-interval-reaches-both-important-effects", "read", 0),
+        ("narrow-interval-ends-inside-both-thresholds", "read", 1),
     ],
 }
 
@@ -110,13 +155,17 @@ def arithmetic():
 def release_chapters():
     """Use the installed edition's own markers, timings and reference WAVs."""
     snapshot = build.OUT / build.INPUTS
-    retained = snapshot if snapshot.exists() else None
-    if retained is None:
+    if snapshot.is_dir():
+        inputs = snapshot
+        receipts = build.measured_chapters(snapshot)
+    else:
         historical = build.read_json(build.ROOT / "evidence" / "6acde80" / "release.json")
         if build.file_sha256(CAPTIONED) != historical["captioned_mp4_sha256"]:
             raise ValueError("Missing release timing and WAVs. Rebuild with scripts/build.py build --decode.")
-    inputs = retained or build.BUILD
-    receipts = build.measured_chapters(retained)
+        inputs = build.BUILD
+        receipts = [build.timing(item["chapter"]) for item in build.seven_chapter_index()]
+        if not build.is_seven_chapter_edition(receipts):
+            raise ValueError("Working timing receipts do not belong to the reviewed seven-chapter film.")
     ranges = delivered_ranges(CAPTIONED, {row["chapter"]: row["title"] for row in receipts})
     for timing in receipts:
         chapter = timing["chapter"]
@@ -128,18 +177,27 @@ def release_chapters():
 
 def reveals():
     rows = []
-    for chapter, start, timing, inputs in release_chapters():
+    chapters = list(release_chapters())
+    previous = build.is_seven_chapter_edition([timing for _, _, timing, _ in chapters])
+    reveal_map = SEVEN_CHAPTER_REVEALS if previous else REVEALS
+    for chapter, start, timing, inputs in chapters:
         marks = build.read_json(inputs / "marks" / f"{chapter}-1080p.json")
         mark_times = {entry["name"]: entry["time"] for entry in marks}
         if len(mark_times) != len(marks):
             raise ValueError(f"Chapter {chapter} repeated a reveal mark.")
         cues = {beat["id"]: beat["cues"] for beat in timing["beats"]}
         by_frame = {}
-        for name, beat, i in REVEALS[chapter]:
+        for name, beat, i in reveal_map[chapter]:
             when, cue = mark_times[name], cues[beat][i]
-            if not cue["start"] - 1 / build.FPS <= when <= cue["end"] + 1 / build.FPS:
-                raise ValueError(f"Chapter {chapter} reveal {name} falls outside its narration cue.")
-            desired = min(when + 0.10, cue["end"] - 0.04)
+            if chapter == "01" and name in ("opening-unadjusted", "opening-adjusted"):
+                # Both figures are deliberately visible together before their separate spoken cues.
+                if not 0 <= when <= min(5, cue["end"]):
+                    raise ValueError(f"The opening {name} missed its five-second visual deadline.")
+                desired = when
+            else:
+                if not cue["start"] - 1 / build.FPS <= when <= cue["end"] + 1 / build.FPS:
+                    raise ValueError(f"Chapter {chapter} reveal {name} falls outside its narration cue.")
+                desired = min(when + 0.10, cue["end"] - 0.04)
             frame_number = math.ceil((desired - 0.002) * build.FPS)
             by_frame.setdefault(frame_number, []).append({
                 "chapter": chapter, "reveal": name, "cue": cue["text"],

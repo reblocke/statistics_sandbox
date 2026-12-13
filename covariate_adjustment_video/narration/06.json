@@ -1,39 +1,58 @@
 {
-  "title": "What changes with a fitted regression?",
+  "title": "Which effects can the trial exclude?",
   "beats": [
-    {
-      "id": "fixed",
-      "cues": [
-        "Suppose your trial protocol calls for regression adjustment.",
-        "Which parts of that analysis would stay the same if you randomized again?",
-        "In our example, each patient's prognostic score was fixed in advance.",
-        "We also fixed how much of the score difference to subtract."
-      ]
-    },
-    {
-      "id": "refit",
-      "cues": [
-        "A trial can name the predictors and the regression in advance,",
-        "then estimate the coefficients from the trial outcomes.",
-        "A different assignment can reveal different outcomes for the same patients.",
-        "The fitted coefficients can change with them."
-      ]
-    },
-    {
-      "id": "boundary",
-      "cues": [
-        "The exact unbiasedness proof depended on keeping the scores and multiplier fixed.",
-        "For a fitted regression, the justification depends on the estimator and design.",
-        "Some methods rely on an approximation that improves with sample size."
-      ]
-    },
     {
       "id": "plan",
       "cues": [
-        "For the sepsis trial, choose predictors measured before randomization.",
-        "Specify how the analysis will estimate the difference in mortality risk",
-        "across all randomized patients.",
-        "Use a confidence interval that accounts for the estimator and the trial design."
+        "Choose prognostic measurements taken before assignment.",
+        "Keep the same target, the difference in mortality risk",
+        "across all randomized patients."
+      ]
+    },
+    {
+      "id": "fit",
+      "cues": [
+        "Our proof kept the scores and their weights fixed.",
+        "If a regression fits its weights to the trial outcomes,",
+        "another assignment can give different weights.",
+        "Use an interval justified for that estimator and randomization."
+      ]
+    },
+    {
+      "id": "trial",
+      "cues": [
+        "In a separate mortality trial, both analyses estimate zero difference."
+      ]
+    },
+    {
+      "id": "threshold",
+      "cues": [
+        "Before seeing the results, clinicians chose five fewer deaths per hundred",
+        "as an important benefit, and five more as important harm."
+      ]
+    },
+    {
+      "id": "wide",
+      "cues": [
+        "The unadjusted ninety-five percent interval spans minus six",
+        "to plus six deaths per hundred."
+      ]
+    },
+    {
+      "id": "narrow",
+      "cues": [
+        "With adjustment, the point estimate stays at zero.",
+        "The interval now runs from minus four point two",
+        "to plus four point two deaths per hundred."
+      ]
+    },
+    {
+      "id": "read",
+      "hold": 2,
+      "cues": [
+        "The wider interval allows both an important benefit and important harm.",
+        "The narrower interval excludes effects that large in either direction.",
+        "A smaller benefit, a smaller harm, and zero all remain compatible with the data."
       ]
     }
   ]

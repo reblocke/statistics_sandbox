@@ -1,12 +1,12 @@
 {
-  "title": "From hemoglobin to mortality risk",
+  "title": "The same calculation in sepsis",
   "beats": [
     {
       "id": "trial",
       "cues": [
-        "Consider a randomized sepsis trial. The outcome is death by day twenty-eight.",
-        "Before randomization, we choose a rule that uses age and baseline organ failure",
-        "to forecast each patient's risk of death under usual care."
+        "Consider a randomized sepsis trial measuring mortality at twenty-eight days.",
+        "Before assignment, we fix a score using age and organ failure at enrollment.",
+        "It forecasts each patient's risk of death under usual care."
       ]
     },
     {
@@ -14,30 +14,30 @@
       "cues": [
         "The average forecast is thirty-five percent in the treatment arm",
         "and thirty percent in control.",
-        "By chance, the treatment arm starts five percentage points higher."
+        "By chance, the treatment group starts five percentage points higher."
       ]
     },
     {
       "id": "observe",
       "cues": [
-        "Now look at the deaths we observe in those same patients.",
-        "Mortality is twenty-nine percent in treatment and thirty percent in control.",
+        "Now count the deaths. Each group has a hundred patients.",
+        "Twenty-nine die in treatment and thirty in control.",
         "The observed difference is minus one percentage point."
       ]
     },
     {
       "id": "correct",
       "cues": [
-        "Subtract the forecast gap from the observed gap.",
-        "Minus one minus five gives an adjusted difference of minus six percentage points."
+        "Follow the arrow from the forecast gap to the observed gap.",
+        "Minus one minus five gives minus six percentage points."
       ]
     },
     {
       "id": "interpret",
       "cues": [
-        "The estimate favors treatment.",
-        "Both randomized arms supplied the observed deaths.",
-        "Their baseline risks tell us how much of a gap to expect under usual care."
+        "The adjusted estimate favors treatment.",
+        "Both randomized groups supplied the observed deaths.",
+        "Imperfect forecasts can still track chance differences in prognosis."
       ]
     }
   ]

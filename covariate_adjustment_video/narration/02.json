@@ -1,62 +1,42 @@
 {
-  "title": "What cancels under randomization?",
+  "title": "What did baseline hemoglobin predict?",
   "beats": [
     {
-      "id": "draw",
+      "id": "observed",
       "cues": [
-        "Set the measured outcomes aside. Keep just the four baseline forecasts.",
-        "Each pair had the same chance of receiving transfusion."
+        "Both arms supplied these outcomes."
       ]
     },
     {
-      "id": "swap",
-      "hold": 1.6,
+      "id": "baseline",
       "cues": [
-        "With A and B treated, the forecast difference was minus one.",
-        "What if the other two patients drew treatment?"
+        "By chance, the treated patients started one gram per deciliter lower."
       ]
     },
     {
-      "id": "reverse",
+      "id": "predict",
+      "hold": 1.3,
       "cues": [
-        "The forecasts stay with the patients. The group means trade places.",
-        "The difference becomes plus one. These two draws cancel on average."
+        "Under usual care, who would you expect to finish lower?"
       ]
     },
     {
-      "id": "pairs",
+      "id": "forecast",
       "cues": [
-        "Every draw here has an equally likely reverse.",
-        "The next pair cancels too. The last pair has no forecast gap."
+        "We chose baseline hemoglobin as our usual-care forecast before the draw."
       ]
     },
     {
-      "id": "fixed",
+      "id": "correct",
       "cues": [
-        "Even a poor forecast cancels as long as it stays fixed across assignments.",
-        "Multiplying that gap by a fixed number still gives an average of zero."
+        "Subtract the forecast gap.",
+        "That leaves a positive difference of nine tenths of a gram per deciliter."
       ]
     },
     {
-      "id": "target",
+      "id": "objection",
       "cues": [
-        "Randomization gives us the treatment comparison.",
-        "Across assignments, the observed difference averages to the mean effect",
-        "of assignment for these four patients."
-      ]
-    },
-    {
-      "id": "conditions",
-      "cues": [
-        "We follow all four. Each outcome corresponds to the patient's assignment,",
-        "and one patient's assignment has no effect on another's outcome."
-      ]
-    },
-    {
-      "id": "subtract",
-      "cues": [
-        "Subtracting a correction that averages to zero preserves that same mean.",
-        "What happens to the spread of the estimates?"
+        "What if our forecasts were wrong?"
       ]
     }
   ]

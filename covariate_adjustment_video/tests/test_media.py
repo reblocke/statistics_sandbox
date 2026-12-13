@@ -68,8 +68,8 @@ class CaptionTests(unittest.TestCase):
         self.assertTrue(build.subtitle(cues, "vtt").startswith("WEBVTT\n\n00:00:00.100"))
         self.assertIn("00:00:01.766 --> 00:00:02.767", build.subtitle(cues, "vtt"))
 
-    def test_manifest_has_seven_ordered_scenes(self):
-        self.assertEqual(build.CHAPTERS, tuple(f"{num:02d}" for num in range(1, 8)))
+    def test_manifest_has_six_ordered_scenes(self):
+        self.assertEqual(build.CHAPTERS, tuple(f"{num:02d}" for num in range(1, 7)))
         self.assertEqual([item["scene"] for item in build.manifest()], [f"CA{n}" for n in build.CHAPTERS])
 
 
@@ -163,7 +163,7 @@ class DeliveryVerificationTests(unittest.TestCase):
         root = Path(directory.name)
         scratch = root / "build"
         size = (854, 480)
-        change = patch.multiple(build, ROOT=root, BUILD=scratch, OUT=scratch / "deliverables",
+        change = patch.multiple(build, ROOT=root, BUILD=scratch, OUT=scratch / "deliverables", REQUIRED_CHAPTERS=1,
                                 SIZES={"preview": size, "final": size})
         change.start()
         self.addCleanup(change.stop)
@@ -183,9 +183,13 @@ class DeliveryVerificationTests(unittest.TestCase):
     def prepare_chapter(self, title):
         chapter = {"id": "01", "scene": "CA01", "title": title}
         texts = ["One test caption.", "Read this value."]
+        beat_ids = ("opening-raw", "opening-adjusted")
         build.write_json(build.ROOT / "chapters.json", [chapter])
-        build.write_json(build.ROOT / "narration/01.json",
-                         {"title": title, "beats": [{"id": "correction", "cues": texts}]})
+        build.write_json(build.ROOT / "narration/01.json", {"title": title, "beats": [
+            {"id": key, "cues": [text], "hold": 0.15} for key, text in zip(beat_ids, texts)
+        ]})
+        for name in build.COMPANIONS:
+            build.write_text(build.ROOT / name, f"{name} for {title}.")
         wav = build.BUILD / "audio/01.wav"
         build.write_wave(wav, build.silence(0.15) + voiced_signal(1.1) + build.silence(0.2)
                          + voiced_signal(1.15) + build.silence(0.4))
@@ -194,11 +198,13 @@ class DeliveryVerificationTests(unittest.TestCase):
                 for text, start, end in zip(texts, (0.15, 1.45), (1.25, 2.6))]
         receipt = {"title": title, "chapter": "01", "duration": 3.0, "frames": 90,
                    "backend": "test tone", "wav_sha256": build.file_sha256(wav),
-                   "beats": [{"id": "correction", "start": 0, "end": 3.0, "cues": cues}]}
+                   "beats": [{"id": key, "start": start, "end": end, "cues": [cue]}
+                             for key, start, end, cue in zip(beat_ids, (0, 1.45), (1.45, 3.0), cues)]}
         build.write_json(build.BUILD / "timing/01.json", receipt)
         raw = build.raw_video("01", "final")
         marks = build.render_marks("01", "final")
-        build.write_json(marks, [{"name": "adjusted-estimate", "time": 1.5}])
+        build.write_json(marks, [{"name": "opening-unadjusted", "time": 0.0},
+                                 {"name": "opening-adjusted", "time": 1.5}])
         build.write_json(raw.with_suffix(".json"), {"source": build.render_source("01", "final"),
                          "video_sha256": build.file_sha256(raw), "marks_sha256": build.file_sha256(marks),
                          "frames": 90, "manim_frames": 90})
@@ -220,7 +226,7 @@ class DeliveryVerificationTests(unittest.TestCase):
         self.assertEqual(report["burned_caption_scan"]["cues_checked"], 2)
         manifest = build.OUT / "SHA256SUMS"
         checksums = manifest.read_bytes()
-        self.assertEqual(len(checksums.splitlines()), 8)
+        self.assertEqual(len(checksums.splitlines()), 10)
         shutil.copyfile(self.clean, self.captioned)
         for decode in (False, True):
             with self.subTest(decode=decode):
@@ -266,7 +272,26 @@ class DeliveryVerificationTests(unittest.TestCase):
         self.assertEqual((build.OUT / "local-notes.txt").read_text(), "Keep these notes.")
         self.assertEqual(build.read_json(build.OUT / "verification.json")["editorial_timing"], {
             "runtime_seconds": 3.0, "opening_speech_end_seconds": 2.6, "opening_reveal_seconds": 1.5,
+            "opening_estimates": {"unadjusted": {"speech_end_seconds": 1.25, "reveal_seconds": 0.0},
+                                  "adjusted": {"speech_end_seconds": 2.6, "reveal_seconds": 1.5}},
         })
+
+    def test_standalone_verification_detects_missing_or_edited_companions(self):
+        self.install()
+        manifest = (build.OUT / "SHA256SUMS").read_bytes()
+        for name in build.COMPANIONS:
+            with self.subTest(name=name):
+                path = build.OUT / name
+                original = path.read_bytes()
+                self.assertEqual(original, (build.ROOT / name).read_bytes())
+                path.unlink()
+                with self.assertRaisesRegex(ValueError, name):
+                    build.verify()
+                path.write_text("Changed after assembly.")
+                with self.assertRaisesRegex(ValueError, "Companion documents"):
+                    build.verify(decode=True)
+                self.assertEqual((build.OUT / "SHA256SUMS").read_bytes(), manifest)
+                path.write_bytes(original)
 
     def test_late_checksum_failure_does_not_install_partial_results(self):
         self.install()

@@ -1,40 +1,23 @@
 {
-  "title": "Why did the estimate change sign?",
+  "title": "Same trial, opposite signs",
   "beats": [
     {
-      "id": "observed",
+      "id": "opening-raw",
       "cues": [
-        "We randomize four patients to transfusion or usual care.",
-        "Mean follow-up hemoglobin in the transfusion arm",
-        "is a tenth of a gram per deciliter lower."
+        "In this randomized transfusion trial, the unadjusted hemoglobin difference",
+        "is minus a tenth of a gram per deciliter."
       ]
     },
     {
-      "id": "starting",
+      "id": "opening-adjusted",
       "cues": [
-        "That arm started a full gram lower."
+        "With adjustment, it's plus nine tenths of a gram per deciliter."
       ]
     },
     {
-      "id": "forecast",
+      "id": "same-patients",
       "cues": [
-        "Before randomization, we chose baseline hemoglobin",
-        "to forecast follow-up under usual care."
-      ]
-    },
-    {
-      "id": "correction",
-      "cues": [
-        "Subtract that forecast gap.",
-        "The adjusted estimate is plus zero point nine grams per deciliter."
-      ]
-    },
-    {
-      "id": "interpretation",
-      "cues": [
-        "The groups finished much closer together than their forecasts suggested.",
-        "Both groups supplied the outcomes we used for the comparison.",
-        "Why trust an adjustment that changes the sign of a randomized result?"
+        "Both analyses use the same outcomes. Why did the sign change?"
       ]
     }
   ]

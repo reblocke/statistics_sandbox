@@ -1,35 +1,62 @@
 {
-  "title": "What if the correction is too large?",
+  "title": "What changes across six assignments?",
   "beats": [
     {
-      "id": "scale",
+      "id": "world",
       "cues": [
-        "How much of the forecast gap should we subtract?",
-        "Suppose the protocol had specified three times the gap.",
-        "Keep the same patients, forecasts and assignments."
+        "For these four invented patients, we can specify both outcomes.",
+        "Transfusion raises hemoglobin by one gram per deciliter in all four."
       ]
     },
     {
-      "id": "move",
+      "id": "assigned",
       "cues": [
-        "Watch the six adjusted estimates as we increase the correction.",
-        "Four move farther out. The two draws with no forecast gap stay put."
+        "Give A and B the transfusion.",
+        "In a real trial, we see just the outcome under each patient's assignment.",
+        "Here we know the true average effect. The vertical line marks plus one."
+      ]
+    },
+    {
+      "id": "ab",
+      "cues": [
+        "Their unadjusted estimate is minus zero point one.",
+        "Their lower starting hemoglobin predicted a gap in that direction.",
+        "Follow the same draw to its adjusted estimate, plus zero point nine."
+      ]
+    },
+    {
+      "id": "ac",
+      "cues": [
+        "Now give A and C the transfusion. Their estimate is plus zero point eight.",
+        "Subtract their forecast gap of minus a half.",
+        "Adjustment carries the estimate past the truth to plus one point three.",
+        "This time the error grows from two tenths to three tenths."
+      ]
+    },
+    {
+      "id": "six",
+      "cues": [
+        "Add the four remaining treated pairs. Each assignment is equally likely.",
+        "Each dot represents an estimate from one assignment of the same four patients.",
+        "Where two assignments give the same estimate, the dots are stacked."
       ]
     },
     {
       "id": "spread",
       "cues": [
-        "The standard deviation is now one point three three grams per deciliter.",
-        "That's wider than the original unadjusted spread.",
-        "The average stays at plus one."
+        "Two draws moved closer to the truth, two moved farther, and two stayed put.",
+        "At both extremes, the baseline gap explains much of the error.",
+        "Across all six assignments, both rows average exactly one.",
+        "The unadjusted standard deviation is zero point six five.",
+        "With adjustment, it falls to zero point one eight grams per deciliter."
       ]
     },
     {
-      "id": "precision",
+      "id": "triple",
       "cues": [
-        "We gain precision when the forecast gap tracks the estimation error",
-        "and we subtract it at a sensible scale.",
-        "An irrelevant forecast can add noise too."
+        "Tripling the correction keeps the mean at one.",
+        "The standard deviation rises to one point three three,",
+        "wider than before adjustment. The correction was too large for the error."
       ]
     }
   ]

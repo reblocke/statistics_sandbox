@@ -28,6 +28,7 @@ else:
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = Path(os.environ.get("CA_BUILD_DIR", ROOT / "build")).resolve()
 FPS = 30
+REQUIRED_CHAPTERS = 6
 SAMPLE_RATE = 48_000
 FRAME_SAMPLES = SAMPLE_RATE // FPS
 MAX_LINES = 2
@@ -39,6 +40,7 @@ OUT = BUILD / "deliverables"
 MOVIES = (f"{NAME}.mp4", f"{NAME}.captioned.mp4")
 DELIVERY_FILES = (*MOVIES, f"{NAME}.srt", f"{NAME}.vtt",
                   "transcript.md", "chapters.md", "chapters.json")
+COMPANIONS = ("COMPANION.md", "LEARNER-PILOT.md")
 INPUTS = ".verification-inputs"
 
 
@@ -391,7 +393,12 @@ def audio_filters(frames):
 
 def render_source(chapter, quality):
     width, height = SIZES[quality]
-    scene_group = "central.py" if chapter in {"01", "02", "03", "04"} else "implications.py"
+    if chapter == "04":
+        scene_group = "precision.py"
+    elif chapter in {"01", "02", "03"}:
+        scene_group = "central.py"
+    else:
+        scene_group = "implications.py"
     package = ROOT / "src" / "covariate_adjustment"
     sources = [package / name for name in ("scenes.py", "statistics.py", "style.py", scene_group)]
     sources += sorted((ROOT / "data").glob("*.json"))
@@ -446,6 +453,39 @@ def check_marks(marks, duration):
 NO_RENDER_YET = object()
 
 
+def seven_chapter_index():
+    return read_json(ROOT / "evidence" / "6acde80" / "chapters.json")
+
+
+def is_seven_chapter_edition(receipts):
+    if len(receipts) != 7:
+        return False
+    actual = [(row.get("chapter"), row.get("title")) for row in receipts]
+    return actual == [(row["chapter"], row["title"]) for row in seven_chapter_index()]
+
+
+def opening_estimate_timing(opening, marks, *, beat_id, cue_index, mark_name, speech_limit, visual_limit):
+    duration = opening["frames"] / FPS
+    try:
+        beat, = [beat for beat in opening["beats"] if beat["id"] == beat_id]
+        speech_end = beat["cues"][cue_index]["speech_end"]
+    except (IndexError, KeyError, TypeError, ValueError) as error:
+        raise ValueError(f"CA-01 needs one {beat_id!r} beat with a measured answer cue.") from error
+    if type(speech_end) not in (int, float) or not 0 <= speech_end <= duration:
+        raise ValueError(f"Invalid CA-01 {beat_id} speech end: {speech_end!r}")
+    if speech_end > speech_limit:
+        raise ValueError(f"CA-01 {beat_id} speech finishes at {speech_end:.6f} s, after {speech_limit} s.")
+    reveal = None
+    if marks is not NO_RENDER_YET:
+        times = [mark["time"] for mark in marks if mark["name"] == mark_name]
+        if len(times) != 1:
+            raise ValueError(f"Expected one CA-01 {mark_name} render mark.")
+        reveal, = times
+        if reveal > visual_limit:
+            raise ValueError(f"CA-01 {mark_name} reveal settles at {reveal:.6f} s, after {visual_limit} s.")
+    return {"speech_end_seconds": speech_end, "reveal_seconds": reveal}
+
+
 def check_editorial_timing(receipts, marks=NO_RENDER_YET):
     """Measure the complete film and the spoken and settled visual answers in CA-01."""
     if not receipts or not all(isinstance(receipt, dict) for receipt in receipts):
@@ -455,32 +495,30 @@ def check_editorial_timing(receipts, marks=NO_RENDER_YET):
     counts = [receipt.get("frames") for receipt in receipts]
     if any(type(count) is not int or count <= 0 for count in counts):
         raise ValueError("Expected a positive integer frame count for every chapter.")
-    total_frames = sum(counts)
-    if total_frames > 525 * FPS:
-        raise ValueError(f"Film runs {total_frames / FPS:.3f} s, exceeding 8:45 (525 s).")
-
-    try:
-        correction, = [beat for beat in receipts[0]["beats"] if beat["id"] == "correction"]
-        speech_end = correction["cues"][1]["speech_end"]
-    except (IndexError, KeyError, TypeError, ValueError) as error:
-        raise ValueError("Expected the CA-01 correction beat and the speech end of its second cue.") from error
-    opening_duration = counts[0] / FPS
-    if type(speech_end) not in (int, float) or not 0 <= speech_end <= opening_duration:
-        raise ValueError(f"Invalid CA-01 opening answer speech end: {speech_end!r}")
-    if speech_end > 30:
-        raise ValueError(f"CA-01 spoken answer finishes at {speech_end:.6f} s, after 0:30.")
-
-    reveal = None
+    previous = is_seven_chapter_edition(receipts)
+    limit = 525 if previous else 405
+    frames = sum(counts)
+    if frames > limit * FPS:
+        raise ValueError(f"Film runs {frames / FPS:.3f} s, exceeding {limit // 60}:{limit % 60:02} ({limit} s).")
+    if not previous and len(receipts) != REQUIRED_CHAPTERS:
+        raise ValueError(f"The current cut requires {REQUIRED_CHAPTERS} chapters, found {len(receipts)}.")
     if marks is not NO_RENDER_YET:
-        check_marks(marks, opening_duration)
-        times = [mark["time"] for mark in marks if mark["name"] == "adjusted-estimate"]
-        if len(times) != 1:
-            raise ValueError("Expected one CA-01 adjusted-estimate render mark.")
-        reveal = times[0]
-        if reveal > 30:
-            raise ValueError(f"CA-01 adjusted-estimate reveal settles at {reveal:.6f} s, after 0:30.")
-    return {"runtime_seconds": total_frames / FPS, "opening_speech_end_seconds": speech_end,
-            "opening_reveal_seconds": reveal}
+        check_marks(marks, counts[0] / FPS)
+    if previous:
+        result = opening_estimate_timing(receipts[0], marks, beat_id="correction", cue_index=1,
+                                         mark_name="adjusted-estimate", speech_limit=30, visual_limit=30)
+        return {"runtime_seconds": frames / FPS, "opening_speech_end_seconds": result["speech_end_seconds"],
+                "opening_reveal_seconds": result["reveal_seconds"]}
+    estimates = {
+        name: opening_estimate_timing(receipts[0], marks, beat_id=beat, cue_index=-1,
+                                      mark_name=f"opening-{name}", speech_limit=20, visual_limit=5)
+        for name, beat in (("unadjusted", "opening-raw"), ("adjusted", "opening-adjusted"))
+    }
+    return {"runtime_seconds": frames / FPS,
+            "opening_speech_end_seconds": max(row["speech_end_seconds"] for row in estimates.values()),
+            "opening_reveal_seconds": (None if marks is NO_RENDER_YET else
+                                       max(row["reveal_seconds"] for row in estimates.values())),
+            "opening_estimates": estimates}
 
 
 def render_video(chapter, quality):
@@ -795,16 +833,24 @@ def assemble(*, decode=False):
     receipts = measured_chapters()
     check_frame_timing(receipts)
     check_editorial_timing(receipts)
-    managed = (*DELIVERY_FILES, "verification.json", "SHA256SUMS", INPUTS)
+    managed = (*DELIVERY_FILES, *COMPANIONS, "verification.json", "SHA256SUMS", INPUTS)
     with staged_delivery(OUT, replacing=managed) as candidate:
         inputs = retain_inputs(candidate, receipts)
         opening_marks = render_marks("01", "final").name
         check_editorial_timing(receipts, read_json(inputs / "marks" / opening_marks))
+        companion_hashes = {}
+        if not is_seven_chapter_edition(receipts):
+            for name in COMPANIONS:
+                shutil.copyfile(ROOT / name, candidate / name)
+                companion_hashes[name] = file_sha256(candidate / name)
         assemble_candidate(candidate, receipts, inputs)
-        write_json(inputs / "hashes.json", {
+        sealed = {
             "references": reference_hashes(inputs),
             "movies": {name: file_sha256(candidate / name) for name in MOVIES},
-        })
+        }
+        if companion_hashes:
+            sealed["companions"] = companion_hashes
+        write_json(inputs / "hashes.json", sealed)
         verify_candidate(candidate, decode=decode)
     print(f"Installed verified delivery in {OUT}", flush=True)
 
@@ -955,6 +1001,14 @@ def verify_candidate(output, *, decode):
     if not isinstance(sealed, dict) or reference_hashes(inputs) != sealed.get("references"):
         raise ValueError("Retained verification inputs differ from the assembled release.")
     receipts = measured_chapters(inputs)
+    companions = {}
+    if not is_seven_chapter_edition(receipts):
+        for name in COMPANIONS:
+            if not (output / name).is_file() or (output / name).stat().st_size == 0:
+                raise ValueError(f"Missing or empty companion document: {name}")
+            companions[name] = file_sha256(output / name)
+        if companions != sealed.get("companions"):
+            raise ValueError("Companion documents differ from the assembled release.")
     check_frame_timing(receipts, inputs)
     opening = inputs / "marks" / render_marks("01", "final").name
     if file_sha256(opening) != read_json(inputs / "renders" / "01.json")["marks_sha256"]:
@@ -1037,6 +1091,7 @@ def verify_candidate(output, *, decode):
         "media": info,
     }
     hashes = {name: file_sha256(output / name) for name in DELIVERY_FILES}
+    hashes.update(companions)
     if {name: hashes[name] for name in MOVIES} != sealed.get("movies"):
         raise ValueError("Movie fingerprints differ from the release bound to the verification inputs.")
     report_text = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
