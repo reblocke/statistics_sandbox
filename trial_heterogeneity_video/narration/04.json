@@ -4,10 +4,10 @@
     {
       "id": "1",
       "cues": [
-        "Each collection has five trials. Three show significant benefit.",
-        "Both estimate five fewer deaths per hundred, on average.",
-        "Trial precision also matches. How much could the estimates still spread?",
-        "Watch the estimates in B move apart."
+        "Now compare two groups of five trials. Three in each find significant benefit.",
+        "Both average five fewer deaths per hundred. Trial precision matches too.",
+        "How much spread would sampling alone predict under one common effect?",
+        "First, watch the estimates in collection B move apart."
       ],
       "pauses": {"3": 0.85},
       "hold": 0.55

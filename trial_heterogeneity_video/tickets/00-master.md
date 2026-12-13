@@ -1,6 +1,6 @@
 # TH-00 — Master implementation ticket: Conflicting trials or conflicting interpretations?
 
-This is the original ten-chapter planning specification. The current five-chapter film follows one journal-club claim from its initial verdicts through a direct comparison and a quantitative prediction for sampling variation. The [verification report](../QA.md) maps the original tickets to the finished chapters and records the six acceptance gates.
+This is the original ten-chapter planning specification. The current five-chapter film opens on the observed sepsis trial results, contrasts two pairs of trials and asks how much spread sampling alone would predict. The [verification report](../QA.md) maps the original tickets to the finished chapters and records the six acceptance gates.
 
 Audience: acute-care clinicians, critical care fellows, trialists. Goal: one continuous original Manim-style narrated educational video, with subtitles matching narration. Ten chapters, nominal 10:40 (target 10–12 minutes, not an artificial duration target). Use the same question-first, geometric visual approach as the covariate-adjustment explainer. Complete only when the actual video and verification artifacts exist.
 

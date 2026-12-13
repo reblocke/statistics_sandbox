@@ -1,6 +1,6 @@
 [
-  {"id": "01", "title": "The journal-club claim", "scene": "TH01"},
-  {"id": "02", "title": "Compare the trial effects", "scene": "TH02"},
+  {"id": "01", "title": "Two sepsis trials at journal club", "scene": "TH01"},
+  {"id": "02", "title": "Which pair needs an explanation?", "scene": "TH02"},
   {"id": "03", "title": "Repeating a trial with one fixed effect", "scene": "TH03"},
   {"id": "04", "title": "How much spread would sampling predict?", "scene": "TH04"},
   {"id": "05", "title": "What needs explaining?", "scene": "TH05"}

@@ -4,15 +4,16 @@
     {
       "id": "1",
       "cues": [
-        "Back at journal club, both trials estimated five fewer deaths per hundred.",
-        "Their different precision explains the two verdicts.",
-        "How much spread would sampling predict under one common effect?",
-        "The rarer the spread, the more reason to investigate.",
-        "Could bias, understated uncertainty, or differing effects explain the excess?",
-        "Independent evidence may link benefit to severity even if one effect fits."
+        "Back at journal club, precision explains the different verdicts for A and B.",
+        "Could treatment timing explain the nine-point gap between C and D?",
+        "Bias can shift the estimates.",
+        "Understating uncertainty makes the same gap look rarer.",
+        "Separate evidence can show that timing changes benefit even when estimates agree.",
+        "If statistical chance alone is a sufficient explanation",
+        "for a group of results,",
+        "then we don't need to invoke differences between the trials to explain it."
       ],
-      "pauses": {"3": 0.8},
-      "hold": 0.45
+      "hold": 0.8
     },
     {
       "id": "2",

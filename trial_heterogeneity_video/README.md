@@ -1,6 +1,6 @@
 # Conflicting trials or conflicting interpretations?
 
-A five-chapter narrated Manim film for clinical trialists, running **4:20**. In journal club, one sepsis trial is called positive and another negative. Does that establish that the treatment worked differently? Two pairs of trials show what comparing the estimates adds. Repeated experiments then show how much the estimates can move when the true effect stays fixed. The closing returns to the proposed clinical explanations and asks what the trials actually support.
+A five-chapter narrated Manim film for clinical trialists, running **4:27.5**. Two hypothetical sepsis trials each estimate five fewer deaths by day 28 per 100 patients assigned to treatment. Only the more precise trial’s confidence interval excludes zero. In a second pair, both trials report nonsignificant results, yet nine percentage points separate their estimates. Which pair gives the journal club a difference worth investigating? Repeating trials with one fixed effect shows how much spread sampling alone can explain.
 
 ## Build and inspect
 

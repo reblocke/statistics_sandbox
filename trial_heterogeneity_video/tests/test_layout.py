@@ -12,10 +12,10 @@ from scripts import check_layout
 from trial_heterogeneity.forest_chapters import (
     RULER_FRACTION, interpolated_collection, panel_compare, tail_readout, vote_summary,
 )
-from trial_heterogeneity.journal_club import JournalClaim, verdict_pair
-from trial_heterogeneity.model import SAMPLING_SE, Z
-from trial_heterogeneity.pairs import (
-    CONTRAST_Y, ROWS, comparison_row, comparison_scale, decision, study_rows, study_scale,
+from trial_heterogeneity.journal_club import TH01
+from trial_heterogeneity.model import SAMPLING_SE, TRIALS, Z
+from trial_heterogeneity.pair_plots import (
+    ROWS, PairResults, comparison_row, comparison_scale, study_scale,
 )
 from trial_heterogeneity.sampling_chapters import rejection_regions
 from trial_heterogeneity.style import RAW, label, mortality_axis
@@ -37,14 +37,34 @@ class LayoutTests(unittest.TestCase):
         }), patch.object(check_layout.scenes, "TH99", Dissolve, create=True), redirect_stdout(StringIO()):
             self.assertEqual(check_layout.inspect_chapter("99"), 1)
 
-    def test_shared_verdict_cards_and_highlight_clear_the_claim(self):
-        diagram = JournalClaim()
-        for card, opening_card in zip(verdict_pair(), diagram.verdicts):
-            self.assertAlmostEqual(card.get_x(), opening_card.get_x())
-            _, trial, verdict = card
-            self.assertGreater(trial.get_bottom()[1] - verdict.get_top()[1], .05)
-        self.assertGreater(diagram.assumption.get_bottom()[1] - diagram.claim.get_top()[1], .05)
-        self.assertGreater(diagram.assumption.get_left()[0] - diagram.inference[-1].get_x(), .12)
+    def test_first_frame_shows_both_estimates_before_any_colleague_or_verdict(self):
+        opening = TH01()
+        opening.reveals = []
+        with patch.object(opening, "at", side_effect=StopIteration), self.assertRaises(StopIteration):
+            opening.chapter()
+        self.assertEqual(opening.renderer.time, 0)
+        labels = list(check_layout.text_nodes(opening.mobjects))
+        for y in ROWS:
+            self.assertTrue(any(node.original_text == "−5" and y < node.get_y() < y+.5
+                                for node in labels))
+        texts = [node.original_text for node in labels]
+        self.assertIn("−8.9 to −1.1", texts)
+        self.assertIn("−10.9 to +0.9", texts)
+        self.assertFalse(any("colleague" in text.lower() or "significant" in text.lower()
+                             for text in texts))
+
+    def test_opening_rows_show_both_observed_intervals_in_their_actual_positions(self):
+        axis, _ = study_scale()
+        pair = PairResults(axis, "AB")
+        for name, (row, value, bounds) in zip("AB", pair.estimates):
+            trial = TRIALS[name]
+            self.assertAlmostEqual(row.center_x, axis.x(trial.value))
+            self.assertAlmostEqual(row.interval.get_left()[0], axis.x(trial.interval[0]))
+            self.assertAlmostEqual(row.interval.get_right()[0], axis.x(trial.interval[1]))
+            self.assertEqual(value.original_text, "−5")
+            self.assertIn(" to ", bounds.original_text)
+        self.assertLess(pair.estimates[0][0].interval.get_right()[0], axis.x(0))
+        self.assertGreater(pair.estimates[1][0].interval.get_right()[0], axis.x(0))
 
     def test_q_tail_percentages_clear_their_labels(self):
         for name, decimals in (("A", 1), ("B", 5)):
@@ -56,19 +76,20 @@ class LayoutTests(unittest.TestCase):
     def test_trial_values_clear_dots_and_verdicts(self):
         axis, frame = study_scale()
         for names in ("AB", "CD"):
-            plot, values = study_rows(axis, names)
-            for y, trial, row, value in zip(ROWS, plot.trials, plot.rows, values):
-                with self.subTest(position=trial.value):
+            pair = PairResults(axis, names)
+            for y, (row, value, bounds), verdict in zip(ROWS, pair.estimates, pair.verdicts):
+                with self.subTest(pair=names, y=y):
                     self.assertGreater(value.get_bottom()[1] - row.estimate_dot.get_top()[1], .02)
-                    self.assertGreater(decision(trial, y).get_left()[0] - row.get_right()[0], .15)
-                    self.assertGreater(frame[-2].get_bottom()[1] - value.get_top()[1], .03)
+                    self.assertGreater(verdict.get_left()[0] - row.get_right()[0], .15)
+                    self.assertGreater(bounds.get_bottom()[1] - verdict.get_top()[1], .02)
+                    self.assertGreater(frame[-1].get_bottom()[1] - bounds.get_top()[1], .03)
 
     def test_direct_contrasts_keep_guides_and_numbers_in_separate_areas(self):
-        axis, guide, headings = comparison_scale()
-        self.assertGreater(headings[0].get_bottom()[1] - guide.get_top()[1], .05)
+        axis, frame = comparison_scale()
+        self.assertGreater(frame[2].get_bottom()[1] - frame[1].get_top()[1], .02)
         for names in ("AB", "CD"):
             with self.subTest(pair=names):
-                _, _, value, interval = comparison_row(axis, *names, CONTRAST_Y, RAW)
+                _, _, value, interval = comparison_row(axis, *names)
                 self.assertGreater(min(value.get_left()[0], interval.get_left()[0]) - axis.right, .2)
                 self.assertGreater(value.get_bottom()[1] - interval.get_top()[1], .02)
 

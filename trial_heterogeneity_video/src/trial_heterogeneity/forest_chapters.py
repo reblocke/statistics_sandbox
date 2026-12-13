@@ -140,8 +140,20 @@ class TH04(NarratedScene):
     def chapter(self):
         plot_a, plot_b, guides, keys = panel_compare()
         votes, fit_a, fit_b = vote_summary()
-        self.add(guides, keys, plot_a.group, plot_b.group, votes, fit_a, fit_b)
+        benefit, _, _ = vote_counts(plot_a.trials)
+        upper_limit = plot_a.trials[2].interval[1]
+        limit_note = label(f"{benefit} of {len(plot_a.trials)} significant for benefit"
+                           f"   ·   Trial 3 upper 95% limit  {fmt(upper_limit, 1)} pp",
+                           0, -2.03, 37, INK, bold=True, max_width=12.36)
+        # At this scale the third interval ends only two pixels from the zero line.
+        caps = VGroup(*(plot.rows[2].interval[2].copy().set_color(AMBER)
+                        for plot in (plot_a, plot_b)))
+        self.add(guides, keys, plot_a.group, plot_b.group, fit_a, fit_b, caps, limit_note)
         self.mark("two-matched-five-trial-collections")
+        self.at(1, 1)
+        self.hide(caps, limit_note, duration=.19)
+        self.show(votes, duration=.32)
+        self.mark("matched-counts-and-precision")
         self.at(1, 3)
         midpoint = interpolated_collection(RULER_FRACTION)
         self.move_forest(plot_b, midpoint, 2.2)

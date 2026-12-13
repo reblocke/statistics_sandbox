@@ -1,37 +1,34 @@
 {
-  "title": "Compare the trial effects",
+  "title": "Which pair needs an explanation?",
   "beats": [
     {
       "id": "1",
       "cues": [
-        "Both trials estimate five fewer deaths per hundred.",
-        "Start B at A's precision. Now widen its interval.",
-        "It crosses zero while both estimates stay put.",
-        "B minus A is zero.",
-        "Differences of about seven points either way still fit these data."
+        "B minus A is zero. Precision explains the different verdicts.",
+        "The interval still allows differences of about seven points either way."
       ],
       "hold": 0.7
     },
     {
       "id": "2",
       "cues": [
-        "Now both trials are nonsignificant.",
-        "Their estimates point in opposite directions.",
+        "Now imagine two other trials. Both report nonsignificant results.",
+        "How close are their estimates?",
+        "Trial C estimates four and a half fewer deaths per hundred treated.",
+        "Trial D estimates four and a half more.",
         "Measure from C to D. Nine percentage points separate them.",
-        "The interval runs from about two to sixteen points.",
-        "Equal effects fit these data poorly."
+        "The interval for that difference runs from about two to sixteen points.",
+        "A common effect fits this pair poorly. This gap deserves an explanation."
       ],
       "pauses": {
-        "1": 0.55
+        "2": 1.15
       },
       "hold": 0.55
     },
     {
       "id": "3",
       "cues": [
-        "Verdicts made identical estimates sound different,",
-        "and opposite estimates sound alike.",
-        "How far could estimates differ if the underlying effect stayed the same?"
+        "How far apart could estimates land if the treatment effect stayed the same?"
       ],
       "hold": 0.85
     }

@@ -116,9 +116,9 @@ class CacheTests(unittest.TestCase):
                 self.assertNotEqual(build.render_source("05", "preview"), closing_before)
             self.assertEqual(len({original, new_fixture, new_timing}), 3)
 
-    def test_shared_journal_diagram_invalidates_its_three_chapters(self):
+    def test_shared_pair_plots_invalidate_the_three_chapters_that_display_them(self):
         self.assertEqual({chapter for chapter, files in build.CHAPTER_PICTURE_FILES.items()
-                          if "journal_club.py" in files}, {"01", "02", "05"})
+                          if "pair_plots.py" in files}, {"01", "02", "05"})
 
 
 @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "ffmpeg tools are unavailable")

@@ -1,17 +1,17 @@
 {
-  "title": "The journal-club claim",
+  "title": "Two sepsis trials at journal club",
   "beats": [
     {
       "id": "1",
       "cues": [
-        "Two randomized trials of the same sepsis treatment come up at journal club.",
-        "Only trial A reports a significant difference in deaths by day twenty-eight.",
-        "A colleague concludes that the treatment worked differently in the two trials.",
-        "Were patients sicker in one trial? Did treatment start later?",
-        "From those two verdicts, how far apart would you expect the estimates to be?"
+        "At journal club, compare two pairs of randomized trials of a sepsis treatment.",
+        "At day twenty-eight, trials A and B each estimated five fewer deaths per hundred.",
+        "A's confidence interval excluded zero, so its result was significant.",
+        "B's wider interval crossed zero.",
+        "A colleague asks whether A enrolled sicker patients who benefited more.",
+        "What difference between the estimates would that explain?"
       ],
-      "pauses": {"3": 0.4},
-      "hold": 2.7
+      "hold": 1.15
     }
   ]
 }
