@@ -1,41 +1,35 @@
 {
-  "title": "What can enrollment justify?",
+  "title": "Why should a smaller study justify more harm?",
   "beats": [
     {
-      "id": "planning",
+      "id": "budget",
       "cues": [
-        "Imagine a separate trial with a thousand people per arm.",
-        "Anticipate ten percent mortality in each group.",
-        "Expect a little over two and a half points on each side of the estimate.",
-        "That distance is the anticipated confidence interval half-width."
+        "Another approach starts with the available sample size.",
+        "At a thousand per arm, ninety percent power takes a margin over four points.",
+        "At four thousand, it takes just over two."
       ]
     },
     {
-      "id": "power",
+      "id": "harm",
       "cues": [
-        "Superiority trials often plan for a benefit and test against no difference.",
-        "Here we assume equal efficacy and ask how often we'd rule out a given loss.",
-        "A margin just over four points gives about ninety percent power."
+        "Why should patients tolerate more harm because our study is smaller?",
+        "The consequences for them haven't changed."
       ]
     },
     {
-      "id": "change",
+      "id": "precision",
       "cues": [
-        "Raise enrollment to four thousand per arm with the same assumed risks.",
-        "Now the interval extends about one and a third points on each side.",
-        "A margin just over two points gives the same power.",
-        "Whose preferences changed when recruitment rose?"
+        "We can design this trial without choosing a margin.",
+        "How precisely could we estimate the mortality difference?",
+        "At a thousand per arm, expect about two point six points on either side.",
+        "At four thousand, about one and a third."
       ]
     },
     {
-      "id": "objective",
+      "id": "worth",
       "cues": [
-        "The budget limits attainable precision.",
-        "Working backward ties the loss we allow to the research budget.",
-        "If no margin is clinically justified, choose a useful interval width.",
-        "Report the precision this budget can achieve under your assumptions.",
-        "Explain what uncertainty that would narrow.",
-        "The actual interval width can differ."
+        "Would that precision settle a question worth studying?",
+        "Choosing an easier test leaves the same uncertainty."
       ]
     }
   ]

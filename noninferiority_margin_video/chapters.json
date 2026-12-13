@@ -1,27 +1,27 @@
 [
   {
     "id": "03",
-    "title": "Why test this margin?",
+    "title": "What did the test teach us?",
     "scene": "NI03"
   },
   {
+    "id": "06",
+    "title": "When would a threshold matter?",
+    "scene": "NI06"
+  },
+  {
     "id": "04",
-    "title": "Change only untreated mortality",
+    "title": "Would the treatment choice change?",
     "scene": "NI04"
   },
   {
     "id": "05",
-    "title": "What can enrollment justify?",
+    "title": "Why should a smaller study justify more harm?",
     "scene": "NI05"
   },
   {
-    "id": "06",
-    "title": "When a margin earns its place",
-    "scene": "NI06"
-  },
-  {
     "id": "10",
-    "title": "What should the abstract say?",
+    "title": "What did we learn?",
     "scene": "NI10"
   }
 ]

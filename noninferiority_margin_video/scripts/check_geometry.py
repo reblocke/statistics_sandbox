@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Measure the fixed mortality evidence and planning distances in the decoded film."""
+"""Measure the interval, thresholds, risk bars and planning distances in the decoded film."""
 
 import argparse
 import json
@@ -8,7 +8,7 @@ import subprocess
 
 import numpy as np
 
-from build import BUILD, CHAPTERS, FPS, NAME, OUT
+from build import BUILD, CHAPTERS, FPS, NAME, OUT, manifest
 from review_frames import frames, load, review_path
 
 
@@ -16,11 +16,14 @@ CI_VALUES = (0.5, 2.0, 3.5)
 CI_LANDMARKS = {
     "03": ("fixed-trial-interval", "margin-3-settled", "margin-5-settled",
            "margin-8-settled", "margin-verdicts"),
+    "06": ("zero-reference", "patient-threshold", "protocol-and-patient", "measure-the-benefit"),
     "10": ("original-abstract", "estimate-led-abstract", "whole-interval-claims",
            "meaningful-boundary"),
 }
 MARGIN_MOVES = ((3, 5), (5, 8))
 MARGIN_LANDMARKS = {f"margin-{value}-settled": value for value in (3, 5, 8)}
+PATIENT_THRESHOLD = 3
+PROTOCOL_MARGIN = 5
 CHECKS = tuple(chapter for chapter in CHAPTERS if chapter in CI_LANDMARKS or chapter in {"04", "05"})
 # Tolerances are in 480p-equivalent pixels. Detection works at native resolution.
 POSITION_TOLERANCE = 3.2
@@ -30,46 +33,54 @@ BAR_COLOURS = {
     "standard": (149, 164, 173),
     "new": (124, 172, 239),
 }
-PLANNING_MARKS = ("power_margin", "anticipated_half_width", "shared_axis")
 # Numerical oracles from NI-00 and the independent calculation in tests/reference_oracles.R.
-PLANNING_DISTANCES = {
-    "1,000 per arm": (4.348949472067, 2.629567621730),
-    "4,000 per arm": (2.174474736034, 1.314783810865),
+PLANNING_MARGINS = {"reverse-margin-thousand": 4.348949472067,
+                    "reverse-margin-four-thousand": 2.174474736034}
+PRECISION_ROWS = {"1,000 per arm": (.83, 2.629567621730),
+                  "4,000 per arm": (-.31, 1.314783810865)}
+PRECISION_LANDMARKS = {
+    "precision-thousand": ("1,000 per arm",),
+    "precision-four-thousand": tuple(PRECISION_ROWS),
+    "report-feasible-precision": tuple(PRECISION_ROWS),
 }
+
+
+def marked_window(marks, name, minimum=0):
+    start, end = marks[f"{name}-start"], marks[f"{name}-end"]
+    if end <= start or end - start < minimum:
+        raise ValueError(f"{name}: window too short to inspect")
+    return start, end
 
 
 def sample_points(chapter, marks):
     if chapter in CI_LANDMARKS:
         points = [(name, marks[name] + 2 / FPS) for name in CI_LANDMARKS[chapter]]
+        if chapter in {"03", "10"}:
+            points.append(("opening-abstract", 0))
         if chapter == "03":
             for first, last in MARGIN_MOVES:
                 name = f"margin-{first}-to-{last}"
-                start, end = marks[f"{name}-start"], marks[f"{name}-end"]
-                if end - start < 4 / FPS:
-                    raise ValueError(f"{name}: too short to observe distinct motion frames")
+                start, end = marked_window(marks, name, 4 / FPS)
                 points.extend((f"{name}-motion-{i}", start + part * (end - start))
                               for i, part in enumerate((.25, .50, .75), 1))
-            start, end = marks["prediction-hold-start"], marks["prediction-hold-end"]
-            if start >= end:
-                raise ValueError("Invalid prediction hold markers")
+            start, end = marked_window(marks, "prediction-hold")
             points.append(("margin-prediction-hold", (start + end) / 2))
     elif chapter == "05":
-        transition = marks["enrollment-change"]
-        points = [
-            ("1,000 per arm", marks["reverse-margin-thousand"] + 2 / FPS),
-            *((f"enrollment transition {i}", transition - delay)
-              for i, delay in enumerate((.80, .52, .24), start=1)),
-            ("4,000 per arm", marks["n-4000-width-and-reverse-margin"] + 2 / FPS),
-        ]
+        start, end = marked_window(marks, "enrollment-change", 4 / FPS)
+        points = [(name, marks[name] + 2 / FPS)
+                  for name in (*PLANNING_MARGINS, *PRECISION_LANDMARKS)]
+        points.extend((f"enrollment transition {i}", start + part * (end - start))
+                      for i, part in enumerate((.25, .50, .75), 1))
     else:
-        a = marks["world-a-preservation-and-toxicity"]
-        b = marks["world-b-active-bars-fixed"]
+        start, end = marked_window(marks, "untreated-change", 5 / FPS)
+        hold_start, hold_end = marked_window(marks, "world-b-prediction-hold")
         points = [
-            ("world A", a + 2 / FPS),
-            *((f"untreated transition {i}", b - delay)
-              for i, delay in enumerate((0.93, 0.76, 0.59, 0.42), start=1)),
-            ("world B", b + 2 / FPS),
-            ("world B prediction", marks["world-b-question"] + 2 / FPS),
+            ("world A", marks["world-a-preservation-and-toxicity"] + 2 / FPS),
+            *((f"untreated transition {i}", start + part * (end - start))
+              for i, part in enumerate((.2, .4, .6, .8), 1)),
+            ("world B", marks["world-b-active-bars-fixed"] + 2 / FPS),
+            ("world B prediction hold", (hold_start + hold_end) / 2),
+            ("world B verdict", marks["opposite-rule-verdicts"] + 2 / FPS),
         ]
     by_frame = {}
     for name, timestamp in points:
@@ -115,7 +126,11 @@ def ci_marks(rgb):
     return np.array(marks)
 
 
-def mortality_axis_marks(rgb):
+def teal_ink(r, g, b):
+    return (g > 140) & (b > 130) & (g - r > 42) & (b - r > 34)
+
+
+def mortality_axis_marks(rgb, *, patient_crossing=False):
     height, width = rgb.shape[:2]
     center = round(y_pixel(-.70, height))
     radius = max(2, round(3 * height / 480))
@@ -123,8 +138,19 @@ def mortality_axis_marks(rgb):
     patch = rgb[top:center + radius + 1]
     r, g, b = patch.transpose(2, 0, 1)
     ink = (r > 90) & (g > 105) & (b > 115) & (np.ptp(patch, axis=2) < 55)
-    # The amber guide can obscure a few neutral pixels where it crosses the axis.
-    left, stop = horizontal_span(ink, "mortality axis", max_gap=round(2 * height / 480))
+    span_ink = ink
+    if patient_crossing:
+        # Count the solid guide only at its marked crossing and on the axis rows.
+        x = round(mortality_x(PATIENT_THRESHOLD, width, height))
+        crossing = slice(x - radius, x + radius + 1)
+        row_counts = ink.sum(axis=1)
+        axis_rows = row_counts > row_counts.max() * .5
+        span_ink = ink.copy()
+        span_ink[:, crossing] |= axis_rows[:, None] & teal_ink(
+            r[:, crossing], g[:, crossing], b[:, crossing],
+        )
+    # The dashed amber guide can obscure a few neutral pixels at the axis.
+    left, stop = horizontal_span(span_ink, "mortality axis", max_gap=round(2 * height / 480))
     counts = ink[:, left:stop].sum(axis=1)
     axis_y = top + np.average(np.arange(len(counts)), weights=counts)
 
@@ -141,21 +167,55 @@ def mortality_axis_marks(rgb):
     return np.array([(left, axis_y), (stop - 1, axis_y), (zero_x, axis_y)])
 
 
-def margin_position(rgb):
-    """Read the dashed amber guide below the interval, away from the numeric labels."""
+def vertical_guide(rgb, colour):
+    """Read one vertical guide below the interval, clear of its numeric labels."""
     height, width = rgb.shape[:2]
     top, bottom = round(y_pixel(-.38, height)), round(y_pixel(-.66, height))
     r, g, b = rgb[top:bottom].transpose(2, 0, 1)
-    counts = ((r > 135) & (g > 95) & (r - b > 45) & (g - b > 20)).sum(axis=0)
+    if colour == "teal":
+        ink = teal_ink(r, g, b)
+    else:
+        ink = (r > 135) & (g > 95) & (r - b > 45) & (g - b > 20)
+    counts = ink.sum(axis=0)
     columns = np.flatnonzero(counts >= max(2, counts.max() * .30))
     if not len(columns):
-        raise ValueError("no amber margin guide in the plot")
+        return None
     if np.ptp(columns) * 480 / height > 4:
-        raise ValueError("more than one amber guide appears in the plot")
+        raise ValueError(f"more than one {colour} guide appears in the plot")
     xpos = np.average(columns, weights=counts[columns])
     left = mortality_x(-4, width, height)
     pp = -4 + (xpos - left) * 13 / (mortality_x(9, width, height) - left)
-    return float(xpos), float(pp)
+    coverage = ink[:, columns].any(axis=1).mean()
+    return float(xpos), float(pp), float(coverage)
+
+
+def patient_thresholds(rgb, name, errors):
+    height, width = rgb.shape[:2]
+    guides = {}
+    expected = {
+        "teal": None if name == "zero-reference" else PATIENT_THRESHOLD,
+        "amber": PROTOCOL_MARGIN if name in {"protocol-and-patient", "measure-the-benefit"} else None,
+    }
+    for colour, target in expected.items():
+        guide = vertical_guide(rgb, colour)
+        if guide is None and target is not None:
+            errors.append(f"{name}: {colour} guide missing from the plot")
+        elif guide is not None and target is None:
+            errors.append(f"{name}: {colour} guide appeared before its reveal")
+        if guide is None or target is None:
+            continue
+        x, pp, coverage = guide
+        deviation = abs(x - mortality_x(target, width, height)) * 480 / height
+        guides[colour] = {"x_px": round(x, 3), "decoded_pp": round(pp, 4), "expected_pp": target,
+                          "stroke_coverage": round(coverage, 3),
+                          "position_error_480p_px": round(deviation, 3)}
+        if deviation > POSITION_TOLERANCE:
+            errors.append(f"{name}: {colour} guide at {pp:+.3f} pp, expected {target:+g} pp")
+        if colour == "teal" and coverage < .84:
+            errors.append(f"{name}: the teal guide is broken within the plot")
+        if colour == "amber" and coverage > .88:
+            errors.append(f"{name}: the amber guide has no visible dashes")
+    return guides
 
 
 def bar_edges(rgb):
@@ -183,57 +243,92 @@ def bar_edges(rgb):
     return np.array(marks)
 
 
-def planning_spans(rgb):
-    """Read the longest contiguous horizontal ink run at each planning row."""
-    height, width = rgb.shape[:2]
+def planning_span(rgb, y, colour, name, *, required=True):
+    """Read a horizontal planning mark, clear of its labels."""
+    height = rgb.shape[0]
     radius = max(2, round(3 * height / 480))
-    spans = []
-    for name, y in zip(PLANNING_MARKS, (.83, -.31, -1.19), strict=True):
-        center = round(y_pixel(y, height))
-        patch = rgb[center-radius:center+radius+1]
-        r, g, b = patch.transpose(2, 0, 1)
-        if name == "power_margin":
-            ink = (r > 150) & (g > 105) & (r - b > 55) & (g - b > 28)
-        elif name == "anticipated_half_width":
-            ink = (patch.min(axis=2) > 165) & (np.ptp(patch, axis=2) < 45)
-        else:
-            ink = (r > 90) & (g > 105) & (b > 115) & (np.ptp(patch, axis=2) < 55)
+    center = round(y_pixel(y, height))
+    patch = rgb[center - radius:center + radius + 1]
+    r, g, b = patch.transpose(2, 0, 1)
+    if colour == "amber":
+        ink = (r > 150) & (g > 105) & (r - b > 55) & (g - b > 28)
+    elif colour == "white":
+        ink = (patch.min(axis=2) > 165) & (np.ptp(patch, axis=2) < 45)
+    else:
+        ink = (r > 90) & (g > 105) & (b > 115) & (np.ptp(patch, axis=2) < 55)
+    if ink.any():
         left, stop = horizontal_span(ink, name)
-        if (stop - left) * 480 / height < 45:
-            raise ValueError(f"horizontal line missing or broken for {name}")
-        spans.append((left, stop - 1))
-    return np.array(spans, dtype=float)
+        if (stop - left) * 480 / height >= 45:
+            return np.array((left, stop - 1), dtype=float)
+    if required:
+        raise ValueError(f"horizontal line missing or broken for {name}")
+    return None
+
+
+def precision_dot_x(rgb, y, name):
+    height, width = rgb.shape[:2]
+    x, y = round(width / 2), round(y_pixel(y, height))
+    radius = round(8 * height / 480)
+    patch = rgb[y - radius:y + radius + 1, x - radius:x + radius + 1]
+    white = (patch.min(axis=2) > 165) & (np.ptp(patch, axis=2) < 45)
+    rows, columns = np.nonzero(white)
+    if not len(rows) or np.ptp(rows) < 6 * height / 480:
+        raise ValueError(f"center dot missing from interval for {name}")
+    return float(x - radius + columns.mean())
 
 
 def inspect_planning(rgb, name, reference, errors):
     height, width = rgb.shape[:2]
     factor = 480 / height
-    observed = planning_spans(rgb)
-    zero = x_pixel(-5.85, width, height)
-    six = x_pixel(5.85, width, height)
-    settled = PLANNING_DISTANCES.get(name)
-    coordinates = (observed[:, 0] - zero).tolist() + [observed[2, 1] - six]
-    if settled is not None:
-        expected_right = zero + np.array(settled) * (six-zero) / 6
-        coordinates.extend(observed[:2, 1] - expected_right)
+    axis = planning_span(rgb, -1.19, "neutral", "shared planning axis")
+    expected_axis = np.array([x_pixel(x, width, height) for x in (-5.85, 5.85)])
+    pixels_per_pp = np.ptp(expected_axis) / 6
+    coordinates = list(axis - expected_axis)
+    spans = {"shared_axis": axis.tolist()}
+    fields = {"planning_line_left_right_px": spans}
+    if name in PRECISION_LANDMARKS:
+        if planning_span(rgb, .83, "amber", "power margin", required=False) is not None:
+            errors.append(f"{name}: power margin remains visible during the precision comparison")
+        fixed = axis
+        fields.update({"decoded_half_widths_pp": {}, "expected_half_widths_pp": {},
+                       "precision_center_dots_x_px": {}})
+        for enrollment, (row, half_width) in PRECISION_ROWS.items():
+            if enrollment not in PRECISION_LANDMARKS[name]:
+                if planning_span(rgb, row, "white", enrollment, required=False) is not None:
+                    errors.append(f"{name}: precision interval for {enrollment} appeared before its reveal")
+                continue
+            observed = planning_span(rgb, row, "white", enrollment)
+            expected = width / 2 + half_width * pixels_per_pp * np.array([-1, 1])
+            dot_x = precision_dot_x(rgb, row, enrollment)
+            coordinates.extend(observed - expected)
+            coordinates.append(dot_x - width / 2)
+            spans[enrollment] = observed.tolist()
+            fields["precision_center_dots_x_px"][enrollment] = round(dot_x, 3)
+            fields["decoded_half_widths_pp"][enrollment] = round(np.ptp(observed) / (2 * pixels_per_pp), 4)
+            fields["expected_half_widths_pp"][enrollment] = half_width
+    else:
+        observed = planning_span(rgb, .83, "amber", "power margin")
+        for row in (.83, -.31):
+            if planning_span(rgb, row, "white", "precision interval", required=False) is not None:
+                errors.append(f"{name}: precision interval appears during the margin demonstration")
+        fixed = np.r_[axis, observed[0]]
+        spans["power_margin"] = observed.tolist()
+        zero = expected_axis[0]
+        coordinates.append(observed[0] - zero)
+        fields["decoded_power_margin_pp"] = round(np.ptp(observed) / pixels_per_pp, 4)
+        if name in PLANNING_MARGINS:
+            target = PLANNING_MARGINS[name]
+            coordinates.append(observed[1] - (zero + target * pixels_per_pp))
+            fields["expected_power_margin_pp"] = target
     position_error = float(np.max(np.abs(coordinates)) * factor)
-    fixed = np.r_[observed[:, 0], observed[2, 1]]
-    motion = (0.0 if reference is None else
-              float(np.max(np.abs(fixed - np.r_[reference[:, 0], reference[2, 1]])) * factor))
+    motion = 0.0 if reference is None else float(np.max(np.abs(fixed - reference)) * factor)
     if position_error > POSITION_TOLERANCE:
         errors.append(f"{name}: incorrect planning geometry by {position_error:.2f} px at 480p scale")
     if motion > MOTION_TOLERANCE:
         errors.append(f"{name}: planning origins or shared axis moved {motion:.2f} px at 480p scale")
-    lengths = (observed[:2, 1] - observed[:2, 0]) * 6 / (six-zero)
-    fields = {
-        "planning_line_left_right_px": dict(zip(PLANNING_MARKS, observed.tolist(), strict=True)),
-        "decoded_planning_distances_pp": lengths.round(4).tolist(),
-        "max_position_error_480p_px": round(position_error, 3),
-        "max_motion_of_fixed_evidence_480p_px": round(motion, 3),
-    }
-    if settled is not None:
-        fields["expected_planning_distances_pp"] = settled
-    return observed, fields
+    fields.update({"max_position_error_480p_px": round(position_error, 3),
+                   "max_motion_of_fixed_evidence_480p_px": round(motion, 3)})
+    return fixed, fields
 
 
 def inspect_frame(chapter, rgb, name, reference, errors):
@@ -243,7 +338,8 @@ def inspect_frame(chapter, rgb, name, reference, errors):
     factor = 480 / height
     if chapter in CI_LANDMARKS:
         ci = ci_marks(rgb)
-        axis = mortality_axis_marks(rgb)
+        patient_crossing = chapter == "06" and name != "zero-reference"
+        axis = mortality_axis_marks(rgb, patient_crossing=patient_crossing)
         observed = np.vstack((ci, axis))
         expected = np.array([
             (mortality_x(value, width, height), y_pixel(y, height))
@@ -254,7 +350,10 @@ def inspect_frame(chapter, rgb, name, reference, errors):
                   "mortality_axis_left_right_zero_xy_px": axis.round(2).tolist()}
         if chapter == "03" and (name in MARGIN_LANDMARKS or "-motion-" in name
                                 or name == "margin-prediction-hold"):
-            xpos, pp = margin_position(rgb)
+            guide = vertical_guide(rgb, "amber")
+            if guide is None:
+                raise ValueError("no amber margin guide in the plot")
+            xpos, pp, _ = guide
             target = MARGIN_LANDMARKS.get(name, 8 if name == "margin-prediction-hold" else None)
             fields.update({"amber_guide_x_px": round(xpos, 3), "decoded_margin_pp": round(pp, 4),
                            "expected_margin_pp": target})
@@ -263,6 +362,8 @@ def inspect_frame(chapter, rgb, name, reference, errors):
                 fields["margin_position_error_480p_px"] = round(deviation, 3)
                 if deviation > POSITION_TOLERANCE:
                     errors.append(f"{name}: margin at {pp:+.3f} pp, expected {target:+g} pp")
+        elif chapter == "06":
+            fields["threshold_guides"] = patient_thresholds(rgb, name, errors)
         fixed = slice(None)
     else:
         observed = bar_edges(rgb)
@@ -317,12 +418,46 @@ def check_margin_motion(samples, errors):
             errors.append(f"Margin reversed direction or overshot from +{start} to +{end} pp")
 
 
+def check_untreated_motion(samples, height, errors):
+    tops = {sample["landmark"]: sample["bar_left_right_top_bottom_px"]["untreated"][2] * 480 / height
+            for sample in samples if "bar_left_right_top_bottom_px" in sample}
+    names = ["world A", *(f"untreated transition {i}" for i in range(1, 5)), "world B"]
+    if any(name not in tops for name in names):
+        errors.append("Could not check the untreated bar in motion")
+        return
+    sequence = np.array([tops[name] for name in names])
+    before, *during, after = sequence
+    shift = after - before
+    if abs(shift - 2.01 * (20 - 13) / 25 * 60) > POSITION_TOLERANCE:
+        errors.append(f"untreated bar has wrong height change ({shift:.2f} px at 480p scale)")
+    if not any(before + MOTION_TOLERANCE < top < after - MOTION_TOLERANCE for top in during):
+        errors.append("no decoded frame shows the untreated bar between its endpoints")
+    if np.any(np.diff(sequence) < -MOTION_TOLERANCE):
+        errors.append("untreated bar moved in the wrong direction")
+
+
+def check_planning_motion(samples, errors):
+    distances = {sample["landmark"]: sample["decoded_power_margin_pp"]
+                 for sample in samples if "decoded_power_margin_pp" in sample}
+    names = ["reverse-margin-thousand", *(f"enrollment transition {i}" for i in range(1, 4)),
+             "reverse-margin-four-thousand"]
+    if any(name not in distances for name in names):
+        errors.append("Could not check the planning margin in motion")
+        return
+    sequence = np.array([distances[name] for name in names])
+    tolerance_pp = MOTION_TOLERANCE / (60 * 11.7 / 6)
+    before, *during, after = sequence
+    if not any(after + tolerance_pp < value < before - tolerance_pp for value in during):
+        errors.append("no decoded frame shows the planning margin between its endpoints")
+    if np.any(np.diff(sequence) > tolerance_pp):
+        errors.append("planning margin lengthened as enrollment increased")
+
+
 def inspect_chapter(chapter, video, start, quality):
     height = 480 if quality == "preview" else 1080
     receipt = BUILD / "marks" / f"{chapter}-{height}p.json"
     marks = {item["name"]: item["time"] for item in load(receipt)}
-    samples, errors, untreated_tops, planning_ends = [], [], [], []
-    reference = None
+    samples, errors, references = [], [], {}
     for number, timestamp, labels, picture in frames(video, start, sample_points(chapter, marks), quality):
         rgb = np.asarray(picture, dtype=np.int16)
         for name in labels:
@@ -331,36 +466,19 @@ def inspect_chapter(chapter, video, start, quality):
                 "video_s": round(timestamp, 3),
             }
             try:
-                observed, fields = inspect_frame(chapter, rgb, name, reference, errors)
+                phase = "precision" if chapter == "05" and name in PRECISION_LANDMARKS else "scene"
+                observed, fields = inspect_frame(chapter, rgb, name, references.get(phase), errors)
                 record.update(fields)
-                if reference is None:
-                    reference = observed
-                if chapter == "04":
-                    untreated_tops.append(float(observed[0, 2]) * 480 / height)
-                elif chapter == "05":
-                    planning_ends.append(observed[:2, 1] * 480 / height)
+                references.setdefault(phase, observed)
             except ValueError as error:
                 errors.append(f"{name}: {error}")
             samples.append(record)
     if chapter == "03":
         check_margin_motion(samples, errors)
-    if chapter == "04" and len(untreated_tops) == len(samples):
-        before, *during, after, _ = untreated_tops
-        shift = after - before
-        if abs(shift - 2.01 * (20 - 13) / 25 * 60) > POSITION_TOLERANCE:
-            errors.append(f"untreated bar has wrong height change ({shift:.2f} px at 480p scale)")
-        if not any(before + MOTION_TOLERANCE < top < after - MOTION_TOLERANCE for top in during):
-            errors.append("no decoded frame shows the untreated bar in motion")
-        if np.any(np.diff(untreated_tops) < -MOTION_TOLERANCE):
-            errors.append("untreated bar moved in the wrong direction")
-    if chapter == "05" and len(planning_ends) == len(samples):
-        ends = np.array(planning_ends)
-        before, after = ends[0], ends[-1]
-        interior = (ends[1:-1] < before - MOTION_TOLERANCE) & (ends[1:-1] > after + MOTION_TOLERANCE)
-        if not np.any(interior.all(axis=1)):
-            errors.append("no decoded frame shows both planning lines between their endpoints")
-        if np.any(np.diff(ends, axis=0) > MOTION_TOLERANCE):
-            errors.append("a planning line lengthened as enrollment increased")
+    elif chapter == "04":
+        check_untreated_motion(samples, height, errors)
+    elif chapter == "05":
+        check_planning_motion(samples, errors)
     return {
         "chapter": chapter, "video": review_path(video), "marks": review_path(receipt),
         "frames": samples, "errors": errors,
@@ -387,6 +505,8 @@ def main():
         if not metadata and len(chapters) == 1:
             starts = dict.fromkeys(chapters, 0)
         elif len(metadata) == len(CHAPTERS):
+            if [mark.get("tags", {}).get("title") for mark in metadata] != [item["title"] for item in manifest()]:
+                parser.error("The video's chapter titles/order differ from the current manifest.")
             starts = {chapter: float(mark["start_time"])
                       for chapter, mark in zip(CHAPTERS, metadata, strict=True)}
         else:

@@ -1,38 +1,30 @@
 {
-  "title": "Why test this margin?",
+  "title": "What did the test teach us?",
   "beats": [
     {
-      "id": "question",
+      "id": "abstract",
       "cues": [
-        "At one year, we estimate two more deaths per hundred on the new treatment.",
-        "Why would five extra deaths per hundred be the right cutoff for this trial?",
-        "The protocol set that noninferiority margin in advance.",
-        "The ninety-five percent interval runs from half a point to three and a half."
+        "The abstract says the new treatment was noninferior.",
+        "The same trial gives evidence that more patients die with it.",
+        "What did the test teach us? Does that word justify switching?"
       ]
     },
     {
       "id": "margins",
       "cues": [
-        "Keep the interval fixed. Start with a margin of three.",
-        "Move to the protocol's five.",
-        "Now try eight. Three and eight are here for comparison.",
-        "Which increases can the trial rule out?"
+        "We could try to rule out three extra deaths per hundred.",
+        "The protocol chose five.",
+        "We could test eight.",
+        "Which of these losses would matter to rule out?"
       ],
       "hold": 2.4
     },
     {
-      "id": "verdict",
-      "cues": [
-        "An increase of three is still compatible. Five and eight exceed the upper limit.",
-        "At zero, mortality is equal. Every value in this interval favors standard care."
-      ]
-    },
-    {
       "id": "reason",
       "cues": [
-        "A margin can matter if patients would accept that loss for another benefit.",
-        "The matching interval gives the test result for any margin, narrow or wide.",
-        "Running the test adds no clinical reason for choosing that boundary."
+        "Three remains compatible. Five and eight exceed the upper limit.",
+        "A statistical test cannot confer importance on its hypothesis.",
+        "We need an independent reason to care about the answer."
       ]
     }
   ]

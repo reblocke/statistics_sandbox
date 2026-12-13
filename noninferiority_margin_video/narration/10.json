@@ -1,37 +1,34 @@
 {
-  "title": "What should the abstract say?",
+  "title": "What did we learn?",
   "beats": [
     {
       "id": "label",
       "cues": [
-        "The abstract says the new treatment was noninferior.",
-        "A reader might take that as a reason to switch."
+        "What did this trial establish?"
       ]
     },
     {
       "id": "estimate",
       "cues": [
-        "We estimated two more deaths per hundred at one year with the new treatment.",
-        "The confidence interval runs from half a point to three and a half points higher.",
-        "Every value in that interval favors standard care for survival."
+        "We estimate two more deaths per hundred at one year.",
+        "The interval spans half a point to three and a half."
       ]
     },
     {
       "id": "claim",
       "cues": [
-        "An increase of five falls outside the interval.",
-        "An increase of three remains compatible with the data.",
-        "Whether that loss is acceptable depends on what patients gain in return."
+        "Five falls outside it. Three remains compatible.",
+        "What would patients gain in exchange?"
       ]
     },
     {
       "id": "closing",
       "cues": [
-        "If a threshold matters to that decision, explain why and test it.",
-        "Report the estimate and its uncertainty either way.",
+        "Report the estimate and interval. Test a threshold if its answer matters.",
+        "Without a meaningful threshold, we can leave the test out.",
         "A hypothesis test cannot make an arbitrary boundary meaningful."
       ],
-      "hold": 1.1
+      "hold": 1
     }
   ]
 }

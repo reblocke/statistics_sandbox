@@ -1,73 +1,53 @@
-"""Show what could justify a margin, then report the observed mortality difference."""
+"""Juxtapose a protocol result with the question it leaves open for a patient."""
 
-from manim import FadeOut, VGroup
+from manim import VGroup
 
 from .fixtures import ILLUSTRATIVE_MARGINS, OBSERVED, PRESPECIFIED_EXAMPLE_MARGIN
 from .observed import ORIGINAL_CONCLUSION, TRIAL, abstract_excerpt, trial_display
-from .style import MUTED, NarratedScene, fmt, header, label, panel, prompt
-
-
-def decision_card(x, heading, value):
-    return VGroup(
-        panel(x, .30, 5.92, 1.80),
-        label(heading, x - 2.70, .74, 34, MUTED, align="left", width=5.40),
-        label(value, x - 2.70, .08, 48, bold=True, align="left", width=5.40),
-    )
+from .style import AMBER, TEAL, NarratedScene, fmt, header, label, line, prompt
 
 
 class DecisionMargin(NarratedScene):
     def chapter(self):
-        self.add(header("When a margin earns its place", "Two decisions about a new treatment"))
-        switching = label("Should this patient switch treatments?", 0, 1.68, 49, bold=True)
-        outcomes = VGroup(decision_card(-3.16, "Possible loss", "Higher one-year mortality"),
-                          decision_card(3.16, "Proposed gain", "Fewer serious toxicities"))
-        self.add(switching, outcomes)
-        self.mark("switching-trade-off")
+        axis, zero, ci = trial_display()
+        reference = label("At zero, mortality is the same with either treatment", 0, 1.65, 43)
+        self.add(header("When would a threshold matter?", TRIAL), axis, zero, ci, reference)
+        self.mark("zero-reference")
 
-        self.at("tradeoff", 2)
-        rationale = prompt("How much loss would that benefit justify?", y=-1.44)
-        self.show(rationale)
-        self.mark("acceptable-loss-before-trial")
+        self.at("patient", 0)
+        proposal = label("Suppose a patient would switch for fewer serious toxicities",
+                         0, 1.72, 41, bold=True, width=12.12)
+        self.swap(reference, proposal)
+        self.at("patient", 1)
+        threshold = ILLUSTRATIVE_MARGINS[0]
+        patient_x = axis.x(threshold)
+        patient = VGroup(line(patient_x, axis.y, patient_x, .99, TEAL, 4.8),
+                         label(f"Patient’s limit   +{fmt(threshold)} pp", patient_x+.06, 1.14,
+                               34, TEAL, align="right", width=4.72, bold=True))
+        self.show(patient)
+        self.mark("patient-threshold")
 
-        self.at("evidence", 0)
-        measured = prompt("Did the new treatment reduce toxicity?", y=-1.44)
-        self.swap(rationale, measured)
+        self.at("contrast", 0)
+        protocol_x = axis.x(PRESPECIFIED_EXAMPLE_MARGIN)
+        protocol = VGroup(line(protocol_x, axis.y, protocol_x, .99, AMBER, 5.5, dashed=True),
+                          label(f"Protocol   +{fmt(PRESPECIFIED_EXAMPLE_MARGIN)} pp", protocol_x-.05,
+                                1.14, 34, AMBER, align="left", width=3.45, bold=True))
+        self.show(protocol)
+        self.mark("protocol-and-patient")
+        self.at("contrast", 1)
+        question = prompt(f"The interval still includes {fmt(threshold)} extra deaths per 100")
+        self.show(question)
+        self.at("gain", 0)
+        benefit = prompt("Did the trial establish the reduction in toxicity?")
+        self.swap(question, benefit)
         self.mark("measure-the-benefit")
-
-        self.at("access", 0)
-        access = label("What if standard care is unavailable?", 0, 1.68, 49, bold=True)
-        comparator = label("New treatment compared with no treatment", 0, .48, 50, bold=True)
-        self.play(FadeOut(outcomes), FadeOut(measured), FadeOut(switching), run_time=.30)
-        self.show(access, comparator)
-        self.mark("new-option-versus-no-treatment")
-
-        self.at("basis", 0)
-        applies = decision_card(-3.16, "Historical evidence", "Does the past benefit apply?")
-        detects = decision_card(3.16, "Today's trial", "Could it detect a difference?")
-        self.hide(comparator, seconds=.24)
-        self.show(applies)
-        self.at("basis", 1)
-        self.show(detects)
-        self.mark("applicability-and-detection")
-
-        self.at("basis", 2)
-        floor = prompt("Justify the retained benefit and assess safety.", y=-1.44)
-        self.show(floor)
-        self.at("basis", 3)
-        decisions = VGroup(
-            label("Which decision are we making?", 0, 1.68, 49, bold=True),
-            decision_card(-3.16, "Offer another option", "New drug vs no treatment"),
-            decision_card(3.16, "Replace standard care", "New drug vs standard care"),
-        )
-        self.swap(VGroup(access, applies, detects, floor), decisions)
-        self.mark("availability-and-switching")
 
 
 class Reporting(NarratedScene):
     def chapter(self):
         axis, zero, ci = trial_display()
         original = abstract_excerpt(ORIGINAL_CONCLUSION)
-        self.add(header("What should the abstract say?", TRIAL), axis, zero, ci, original)
+        self.add(header("What did we learn?", TRIAL), axis, zero, ci, original)
         self.mark("original-abstract")
 
         self.at("estimate", 0)
@@ -77,22 +57,19 @@ class Reporting(NarratedScene):
         self.swap(original, revised)
         self.mark("estimate-led-abstract")
 
-        self.at("estimate", 2)
-        direction = prompt("The entire interval favors standard care for survival")
-        self.show(direction)
         self.at("claim", 0)
-        excluded = prompt(f"An increase of {fmt(PRESPECIFIED_EXAMPLE_MARGIN)} pp lies outside the interval")
-        self.swap(direction, excluded)
-        self.at("claim", 1)
-        compatible = prompt(f"An increase of {fmt(ILLUSTRATIVE_MARGINS[0])} pp remains compatible")
-        self.swap(excluded, compatible)
+        claims = prompt(f"+{fmt(PRESPECIFIED_EXAMPLE_MARGIN)} pp lies outside the interval."
+                        f"  +{fmt(ILLUSTRATIVE_MARGINS[0])} pp remains compatible.")
+        self.show(claims)
         self.mark("whole-interval-claims")
+        self.at("claim", 1)
+        decision = prompt("What would patients gain in exchange?")
+        self.swap(claims, decision)
 
-        self.at("claim", 2)
-        decision = prompt("What would patients gain in return?")
-        self.swap(compatible, decision)
+        self.at("closing", 1)
+        self.hide(decision)
         self.at("closing", 2)
         takeaway = VGroup(label("A hypothesis test cannot make", 0, 1.75, 49, bold=True),
                           label("an arbitrary boundary meaningful.", 0, 1.15, 49, bold=True))
-        self.swap(VGroup(revised, decision), takeaway)
+        self.swap(revised, takeaway)
         self.mark("meaningful-boundary")

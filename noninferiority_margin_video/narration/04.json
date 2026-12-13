@@ -1,41 +1,35 @@
 {
-  "title": "Change only untreated mortality",
+  "title": "Would the treatment choice change?",
   "beats": [
     {
-      "id": "world_a",
+      "id": "world",
       "cues": [
-        "Suppose we know the risks exactly.",
-        "Without treatment, twenty percent die. With standard care, ten percent die.",
-        "With the new treatment, twelve percent die.",
-        "Standard care prevents ten per hundred. The new treatment prevents eight."
-      ]
-    },
-    {
-      "id": "rule",
-      "cues": [
-        "A rule preserving half allows a five-point loss.",
-        "Switching means two more deaths per hundred.",
-        "It also means fifteen fewer serious nonfatal toxicities per hundred.",
-        "The switch meets this rule."
+        "One rule preserves half the historical benefit.",
+        "Twenty percent die without treatment, ten with standard care.",
+        "Twelve percent die on the new treatment.",
+        "The rule allows a five-point loss."
       ]
     },
     {
       "id": "change",
       "cues": [
         "Now thirteen percent die without treatment.",
-        "Active outcomes and preferences stay fixed.",
-        "Would this same switch still meet the rule?"
+        "Your preferences stay the same. Would your choice change?"
       ],
-      "hold": 2.5
+      "hold": 2.4
     },
     {
-      "id": "compare",
+      "id": "consequence",
       "cues": [
-        "The new treatment now preserves one of three lives saved.",
-        "The rule now allows one and a half points.",
-        "The same two-point loss fails.",
-        "Why would untreated risk change the choice between these treatments?",
-        "If going untreated is a real option, that comparison matters."
+        "The rule allows one and a half points. The same switch fails.",
+        "Switching still adds two deaths for fifteen fewer toxicities per hundred."
+      ]
+    },
+    {
+      "id": "availability",
+      "cues": [
+        "Historical efficacy matters when the alternative is no treatment.",
+        "Regulators must justify the benefit they require to offer that option."
       ]
     }
   ]

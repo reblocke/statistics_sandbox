@@ -1,35 +1,31 @@
 {
-  "title": "When a margin earns its place",
+  "title": "When would a threshold matter?",
   "beats": [
     {
-      "id": "tradeoff",
+      "id": "zero",
       "cues": [
-        "How much extra risk of death would this patient accept for fewer toxicities?",
-        "A severe reaction in the past might shape that choice.",
-        "Before the trial, explain whose preferences the margin represents."
+        "Zero separates a mortality increase from a decrease.",
+        "How large a difference would matter?"
       ]
     },
     {
-      "id": "evidence",
+      "id": "patient",
       "cues": [
-        "If fewer toxicities are the reason to switch, measure that benefit."
+        "Suppose a patient wants fewer serious toxicities.",
+        "They would accept fewer than three extra deaths per hundred."
       ]
     },
     {
-      "id": "access",
+      "id": "contrast",
       "cues": [
-        "Now consider someone who cannot take standard treatment.",
-        "Their choice might be the new drug or no treatment.",
-        "A regulator can ask whether the new drug still saves lives."
+        "The interval rules out five. It still includes three.",
+        "The label repeats that result. The patient's question stays open."
       ]
     },
     {
-      "id": "basis",
+      "id": "gain",
       "cues": [
-        "Does the standard treatment’s historical benefit still apply today?",
-        "Could this trial detect a difference if there were one?",
-        "Regulators must justify how much benefit to preserve and assess safety.",
-        "Offering another option leaves the switching decision open."
+        "Did the trial establish the toxicity benefit?"
       ]
     }
   ]

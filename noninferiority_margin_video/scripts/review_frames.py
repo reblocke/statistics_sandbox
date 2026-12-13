@@ -17,10 +17,10 @@ from build import BUILD, CHAPTERS, FPS, NAME, OUT
 
 
 OVERVIEW_MARKS = {
-    "03": "margin-5-settled",
+    "03": "opening-abstract",
     "04": "opposite-rule-verdicts",
-    "05": "n-4000-width-and-reverse-margin",
-    "06": "availability-and-switching",
+    "05": "precision-four-thousand",
+    "06": "protocol-and-patient",
     "10": "whole-interval-claims",
 }
 
